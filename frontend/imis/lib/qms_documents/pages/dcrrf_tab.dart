@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:imis/constant/constant.dart';
 import 'package:imis/qms_documents/dcrrf/models/pap_dcrrf_history.dart';
 import 'package:imis/qms_documents/dcrrf/services/dcrrf_history_service.dart';
+import 'package:imis/qms_documents/print_preview/dcrrf_print_preview.dart';
 import 'package:intl/intl.dart';
 import 'package:motion_toast/motion_toast.dart';
 
@@ -323,6 +324,39 @@ class DcrrfTabState extends State<DcrrfTab> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  void _printPreview() {
+    final d = _collect();
+    DcrrfPrintPreview.open(
+      DcrrfPrintData(
+        initiatorName: d.initiator,
+        date: d.date,
+        referenceNo: d.referenceNo,
+        manualTitle: d.manualTitle,
+        documentTitle: d.documentTitle,
+        documentCode: d.documentCode,
+        revisionNumber: d.revisionNumber,
+        requestType: switch (_type) {
+          DcrrfType.newDoc => DcrrfRequestType.newDoc,
+          DcrrfType.revision => DcrrfRequestType.revision,
+          DcrrfType.deletion => DcrrfRequestType.deletion,
+          null => null,
+        },
+        details: d.details,
+        justification: d.justification,
+        approved: switch (d.decision) {
+          DcrrfDecision.approved => true,
+          DcrrfDecision.denied => false,
+          null => null,
+        },
+        denialReason: d.denialReason,
+        actions: [
+          for (final a in d.actions) (date: a.date, signature: a.signature),
+        ],
+        formCode: 'QP-01-F-01 Rev. 0',
+      ),
+    );
   }
 
   Future<void> _pickActionDate(String label) async {
@@ -709,6 +743,23 @@ class DcrrfTabState extends State<DcrrfTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Row(
+                    //   children: [
+                    //     Expanded(
+                    //       child: Text(
+                    //         'Document Change Request / Revision Form (DCRRF)',
+                    //         style: GoogleFonts.plusJakartaSans(
+                    //           fontSize: 14,
+                    //           fontWeight: FontWeight.w700,
+                    //         ),
+                    //       ),
+                    //     ),
+                    //     const Text(
+                    //       'QP-01-F-01 Rev. 0',
+                    //       style: TextStyle(fontSize: 11, color: Colors.grey),
+                    //     ),
+                    //   ],
+                    // ),
                     Row(
                       children: [
                         Expanded(
@@ -720,6 +771,22 @@ class DcrrfTabState extends State<DcrrfTab> {
                             ),
                           ),
                         ),
+                        OutlinedButton.icon(
+                          onPressed: _printPreview,
+                          icon: const Icon(Icons.print_outlined, size: 18),
+                          label: const Text(
+                            'Print Preview',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.black87,
+                            side: BorderSide(color: Colors.grey.shade300),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
                         const Text(
                           'QP-01-F-01 Rev. 0',
                           style: TextStyle(fontSize: 11, color: Colors.grey),
