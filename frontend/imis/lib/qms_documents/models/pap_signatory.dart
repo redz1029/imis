@@ -15,6 +15,7 @@ class PapSignatory {
   String? status;
   int? orderLevel;
   bool? isNextStatus;
+  String? position;
 
   PapSignatory({
     this.id,
@@ -29,6 +30,7 @@ class PapSignatory {
     this.status,
     this.orderLevel,
     this.isNextStatus,
+    this.position,
   });
 
   factory PapSignatory.fromJson(Map<String, dynamic> json) =>

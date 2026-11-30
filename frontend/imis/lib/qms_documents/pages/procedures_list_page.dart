@@ -549,10 +549,10 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
                   message: 'Edit',
                   child: IconButton(
                     icon: const Icon(Icons.edit_outlined, size: 16),
-                    onPressed: () => _openEditor(proc: p),
+                    onPressed: () => _openEditorById(p.id),
                   ),
                 ),
-                //_openEditorById(p.id),
+                //  _openEditor(proc: p),
                 Tooltip(
                   message: 'Delete',
                   child: IconButton(

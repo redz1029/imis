@@ -539,7 +539,7 @@ class _FormPanel extends StatelessWidget {
                       "Don't have an account?",
                       style: TextStyle(fontSize: 13, color: kMuted),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 2),
                     TextButton(
                       onPressed: () {
                         Navigator.push(
@@ -597,8 +597,8 @@ class _InputField extends StatelessWidget {
   final bool obscure;
   final TextInputType? keyboardType;
   final Widget? suffixIcon;
-  final VoidCallback? onSubmitted; // ← add
-  final TextInputAction? textInputAction; // ← add
+  final VoidCallback? onSubmitted;
+  final TextInputAction? textInputAction;
 
   const _InputField({
     required this.controller,

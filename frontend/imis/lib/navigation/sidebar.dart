@@ -1691,7 +1691,7 @@ class SidebarState extends State<Sidebar> {
             prefixTitle: false,
             children: [
               NavChild('Policy and Procedure Signatory Template', 27),
-              NavChild('Policy and Procedure Template', 28),
+              NavChild('Policy and Procedure Layout', 28),
             ],
           ),
         ],
