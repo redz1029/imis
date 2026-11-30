@@ -8,6 +8,7 @@ import 'package:imis/constant/permissions.dart';
 import 'package:imis/qms_documents/models/pap_history_log.dart';
 import 'package:imis/qms_documents/models/pap_signatory.dart';
 import 'package:imis/qms_documents/models/procedures.dart';
+import 'package:imis/qms_documents/office_document_distribution/pages/document_distribution_tab.dart';
 import 'package:imis/qms_documents/pages/dcrrf_tab.dart';
 import 'package:imis/qms_documents/dcrrf/services/dcrrf_history_service.dart';
 import 'package:imis/qms_documents/pages/flowchart_builder.dart';
@@ -15,7 +16,8 @@ import 'package:imis/qms_documents/policy_procedure_settings/models/policy_proce
 import 'package:imis/qms_documents/policy_procedure_settings/services/policy_procedure_settings_service.dart';
 import 'package:imis/qms_documents/services/pap_history_log_service.dart';
 import 'package:imis/qms_documents/services/procedures_service.dart';
-import 'package:imis/qms_documents/template/qms_template.dart';
+import 'package:imis/qms_documents/print_preview/history_log_print_preview.dart';
+import 'package:imis/qms_documents/print_preview/qms_template.dart';
 import 'package:dio/dio.dart';
 import 'package:imis/utils/auth_util.dart';
 import 'package:imis/utils/permission_service.dart';
@@ -89,7 +91,6 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   final ScrollController _chipsCtrl = ScrollController();
   final Map<int, GlobalKey> _chipKeys = {};
   int _tab = 0;
-
   static const _tabs = [
     'Policy and Procedures',
     'History Log',
@@ -100,7 +101,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   ];
 
   DateTime? _effectivityDate;
-
+  final _distKey = GlobalKey<DocumentDistributionTabState>();
   String? _previewUrl;
   String? _previewViewType;
   int _previewSeq = 0;
@@ -199,6 +200,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
 
   @override
   void dispose() {
+    _chipsCtrl.dispose();
     for (final c in _hdr.values) {
       c.dispose();
     }
@@ -211,7 +213,6 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
     _frameGuard?.cancel();
     if (_previewUrl != null) html.Url.revokeObjectUrl(_previewUrl!);
     super.dispose();
-    _chipsCtrl.dispose();
   }
 
   DateTime? _parseEffectivity(String? s) {
@@ -266,6 +267,28 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       b.write((_secHtml[s.id] ?? '').trim());
     }
     return b.toString();
+  }
+
+  void _printHistory() {
+    _pruneEmptyRows();
+    final h = _history;
+    HistoryLogPrintPreview.open(
+      title:
+          (h?.titleName.isNotEmpty ?? false)
+              ? h!.titleName
+              : _hdr['title']!.text.trim(),
+      date: h?.effectiveDate ?? _effectivityDate,
+      rows: [
+        for (final r in _logRows)
+          HistoryLogPrintRow(
+            code: r.code.text,
+            page: r.page.text,
+            revision: r.revision.text,
+            date: r.date,
+            reasons: r.reasons.text,
+          ),
+      ],
+    );
   }
 
   Future<void> _loadSections() async {
@@ -356,7 +379,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
     });
 
     await _loadSections();
-    // await _hydrateFromServer();
+    await _hydrateFromServer();
     await _loadOffices();
     if ((widget.initialHtml ?? '').isNotEmpty) await _refreshPages();
 
@@ -509,7 +532,6 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       _applySaved(result);
       saved = true;
 
-      // snapshot ng eksaktong sinave + auto-reload ng preview
       _savedSnapshot = (body: htmlText, header: _localHeader());
       if (_step == 2 && _tab == 0) {
         _loadPreview();
@@ -700,6 +722,12 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
         _userId!,
         _buildProcedure(htmlText, isDraft: false),
       );
+
+      // kunin ang updated signatories (may dateSigned na)
+      final fresh = await _service.getById(_id!);
+      _signatories = List<PapSignatory>.from(
+        fresh.papSignatories ?? _signatories,
+      );
       _savedSnapshot = (body: htmlText, header: _localHeader());
 
       if (!mounted) return;
@@ -709,6 +737,8 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
         description: const Text('Confirmed successfully'),
         toastAlignment: Alignment.center,
       ).show(context);
+
+      _loadPreview();
     } catch (e, st) {
       debugPrint('Confirm error: $e\n$st');
       if (!mounted) return;
@@ -768,6 +798,53 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
 </table>''';
   }
 
+  String _buildSignatoryHtml() {
+    const esc = HtmlEscape(HtmlEscapeMode.element);
+    String e(String? s) => esc.convert((s ?? '').trim());
+
+    bool signed(PapSignatory s) =>
+        s.dateSigned != null && s.dateSigned!.year > 1900;
+
+    bool isFirst(PapSignatory s) => (s.orderLevel ?? 0) == 0;
+
+    final sigs =
+        _signatories.where((s) => s.isDeleted != true && signed(s)).toList()
+          ..sort((a, b) => (a.orderLevel ?? 0).compareTo(b.orderLevel ?? 0));
+    if (sigs.isEmpty) return '';
+
+    String header(PapSignatory s) {
+      if (isFirst(s)) return 'Prepared by:';
+      final l = (s.label ?? '').trim();
+      return l.isEmpty ? '' : (l.endsWith(':') ? l : '$l:');
+    }
+
+    String position(PapSignatory s) =>
+        isFirst(s) ? 'Process Owner' : (s.position ?? '').trim();
+
+    String box(PapSignatory s) {
+      final name = e(s.signatoryName);
+      final date =
+          DateFormat('MMMM d, y').format(s.dateSigned!.toLocal()).toUpperCase();
+      return '''
+<table class="sig">
+  <tr><td class="sig-h">${e(header(s))}</td></tr>
+  <tr><td class="sig-name"><b>$name</b></td></tr>
+  <tr><td class="sig-pos">${e(position(s))}</td></tr>
+  <tr><td class="sig-date">Date Signed: $date</td></tr>
+</table>''';
+    }
+
+    final rows = StringBuffer();
+    for (var i = 0; i < sigs.length; i += 2) {
+      final pair = sigs.skip(i).take(2).toList();
+      rows.write(
+        '<div class="sig-row${pair.length == 1 ? ' sig-center' : ''}">'
+        '${pair.map(box).join()}</div>',
+      );
+    }
+    return '<div class="sig-wrap">$rows</div>';
+  }
+
   Future<int?> _countPages(String fullHtml) =>
       _serial(() => _countPagesRaw(fullHtml));
 
@@ -806,9 +883,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
         return;
       }
       final pages = math.max(1, (h / _pageContentHeightPx).ceil());
-      debugPrint(
-        'Pages: contentHeight=$h, page=$_pageContentHeightPx -> $pages',
-      );
+
       done.complete(pages);
     });
 
@@ -840,7 +915,9 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
 
   Future<void> _refreshPages([String? body]) async {
     body ??= sanitize(await _currentHtml());
-    final n = await _countPages(buildPreviewDocument(_buildHeaderHtml(), body));
+    final n = await _countPages(
+      buildPreviewDocument(_buildHeaderHtml(), body, _buildSignatoryHtml()),
+    );
     if (n == null || !mounted) return;
     _hdr['pages']!.text = n <= 1 ? '1' : '1-$n';
   }
@@ -857,7 +934,11 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       final body = sanitize(rawBody);
 
       final n = await _countPages(
-        buildPreviewDocument(_buildHeaderHtml(hdr), body),
+        buildPreviewDocument(
+          _buildHeaderHtml(hdr),
+          body,
+          _buildSignatoryHtml(),
+        ),
       );
       if (n != null) {
         hdr['pages'] = n <= 1 ? '1' : '1-$n';
@@ -865,7 +946,11 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       }
       if (!mounted || req != _previewReq) return;
 
-      final fullHtml = buildPreviewDocument(_buildHeaderHtml(hdr), body);
+      final fullHtml = buildPreviewDocument(
+        _buildHeaderHtml(hdr),
+        body,
+        _buildSignatoryHtml(),
+      );
       _previewHtml = fullHtml;
 
       const hideToolbar = '''
@@ -885,16 +970,18 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
 
       final viewType =
           'procedure-preview-${DateTime.now().microsecondsSinceEpoch}-${_previewSeq++}';
+
       ui_web.platformViewRegistry.registerViewFactory(viewType, (int _) {
         final frame =
             html.IFrameElement()
               ..srcdoc = inlineHtml
               ..style.border = 'none'
               ..style.width = '100%'
-              ..style.height = '100%';
+              ..style.height = '100%'
+              ..setAttribute('width', '100%')
+              ..setAttribute('height', '100%');
         return frame;
       });
-
       setState(() => _previewViewType = viewType);
     } catch (e) {
       debugPrint('Preview failed: $e');
@@ -906,7 +993,6 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   }
 
   Future<(String, Map<String, String>)> _previewSource() async {
-    // 1) Eksaktong huling na-save: walang server roundtrip, laging consistent
     final snap = _savedSnapshot;
     if (snap != null) {
       final hdr = Map<String, String>.from(snap.header);
@@ -916,14 +1002,13 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
 
     final local = _localHeader();
 
-    // 2) Kapag nag-eedit (may draft permission), live/local data ang gamitin
     if (_id == null || !_confirmOnly) {
       return (await _currentHtml(), local);
     }
 
-    // 3) Confirm-only: wala siyang local edits, kaya server ang source
     try {
       final p = await _service.getById(_id!);
+      _signatories = List<PapSignatory>.from(p.papSignatories ?? _signatories);
       final eff = p.effectiveDate;
       final office = (p.officeName ?? '').trim();
       final hdr = <String, String>{
@@ -1050,7 +1135,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
               ? (_confirmOnly ? _buildConfirmFooter() : _buildFooter(isLast))
               : null,
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(10),
         child:
             !_ready
                 ? const Center(
@@ -1060,7 +1145,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildTopTabs(),
-                    const SizedBox(height: 12),
+                    gap8px,
                     Expanded(
                       child: IndexedStack(
                         index: _tab,
@@ -1068,6 +1153,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
                           _buildPolicyBody(isSmall),
                           _buildHistoryTab(),
                           _buildDcrrfTab(),
+                          _buildDistributionTab(),
                           for (int i = 3; i < _tabs.length; i++)
                             _buildPlaceholderTab(_tabs[i]),
                         ],
@@ -1094,6 +1180,11 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       await _hydrateFromServer();
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _dcrrfKey.currentState?.reload(),
+      );
+    }
+    if (i == 3) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _distKey.currentState?.reload(),
       );
     }
     if (i == 0 && _step == 2) _loadPreview();
@@ -1597,6 +1688,22 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  OutlinedButton.icon(
+                    onPressed: _printHistory,
+                    icon: const Icon(Icons.print_outlined, size: 18),
+                    label: const Text(
+                      'Print Preview',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.black87,
+                      side: BorderSide(color: Colors.grey.shade300),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   OutlinedButton.icon(
                     onPressed: _addLogRow,
                     icon: const Icon(Icons.add, size: 18),
@@ -2602,6 +2709,27 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
     );
   }
 
+  Widget _buildDistributionTab() {
+    if (_id == null) return _buildHistoryLocked('Document Distribution List');
+    return DocumentDistributionTab(
+      key: _distKey,
+      procedureId: _id,
+      documentCode: () => _hdr['docCode']!.text.trim(),
+      documentTitle: () => _hdr['title']!.text.trim(),
+      onLoad: (id) async {
+        // TODO: service.getByProcedureId(id)
+        return null;
+      },
+      offices: [
+        for (final o in _offices) DistributionOffice(id: o.id, name: o.name),
+      ],
+      onSave: (doc) async {
+        // TODO: service.save(doc)
+        return doc;
+      },
+    );
+  }
+
   Widget _buildSectionList() {
     return Container(
       decoration: BoxDecoration(
@@ -2637,7 +2765,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
                 fontWeight: active ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
-            onTap: () => setState(() => _activeSec = i),
+            onTap: () => _selectSection(i),
           );
         },
       ),
@@ -2650,12 +2778,12 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _chipKeys[i]?.currentContext;
-      if (ctx == null) return; // wide layout (walang chips)
+      if (ctx == null) return;
       Scrollable.ensureVisible(
         ctx,
-        alignment: 0, // dikit sa kaliwa, kaya kita na ang mga kasunod
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
       );
     });
   }
@@ -2664,25 +2792,81 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
     return SingleChildScrollView(
       controller: _chipsCtrl,
       scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
           for (var i = 0; i < _sections.length; i++) ...[
-            ChoiceChip(
-              key: _chipKeys.putIfAbsent(i, () => GlobalKey()),
-              label: Text(
-                _sections[i].sequence,
-                style: const TextStyle(fontSize: 11),
-              ),
-              avatar:
-                  _hasContent(_sections[i].id)
-                      ? const Icon(Icons.check_circle, size: 14)
-                      : null,
-              selected: i == _activeSec,
-              onSelected: (_) => _selectSection(i),
-            ),
-            const SizedBox(width: 8),
+            _sectionChip(i),
+            if (i != _sections.length - 1) const SizedBox(width: 8),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _sectionChip(int i) {
+    final s = _sections[i];
+    final active = i == _activeSec;
+    final done = _hasContent(s.id);
+
+    final Color fg =
+        active
+            ? Colors.white
+            : done
+            ? primaryColor
+            : Colors.black54;
+
+    return Material(
+      key: _chipKeys.putIfAbsent(i, () => GlobalKey()),
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _selectSection(i),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: active ? primaryColor : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color:
+                  active
+                      ? primaryColor
+                      : done
+                      ? primaryColor.withAlpha(110)
+                      : Colors.grey.shade300,
+            ),
+            boxShadow:
+                active
+                    ? [
+                      BoxShadow(
+                        color: primaryColor.withAlpha(60),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                    : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                done ? Icons.check_circle : Icons.circle_outlined,
+                size: 14,
+                color: fg,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                s.sequence,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: fg,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -2704,8 +2888,6 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                Icon(Icons.lock_outline, size: 16, color: Colors.grey.shade500),
-                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     sec.sequence,
@@ -2716,19 +2898,20 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
                   ),
                 ),
                 TextButton.icon(
-                  onPressed:
-                      i > 0 ? () => setState(() => _activeSec = i - 1) : null,
+                  onPressed: i > 0 ? () => _selectSection(i - 1) : null,
                   icon: const Icon(Icons.chevron_left, size: 18),
                   label: const Text('Prev', style: TextStyle(fontSize: 12)),
+                  style: TextButton.styleFrom(foregroundColor: primaryColor),
                 ),
                 TextButton.icon(
                   onPressed:
                       i < _sections.length - 1
-                          ? () => setState(() => _activeSec = i + 1)
+                          ? () => _selectSection(i + 1)
                           : null,
                   icon: const Icon(Icons.chevron_right, size: 18),
                   label: const Text('Next', style: TextStyle(fontSize: 12)),
                   iconAlignment: IconAlignment.end,
+                  style: TextButton.styleFrom(foregroundColor: primaryColor),
                 ),
               ],
             ),
@@ -2772,7 +2955,10 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
                             toolbarType: ToolbarType.nativeGrid,
                             defaultToolbarButtons: [
                               StyleButtons(),
-                              FontSettingButtons(),
+                              FontSettingButtons(
+                                fontName: false,
+                                fontSizeUnit: false,
+                              ),
                               FontButtons(),
                               ColorButtons(),
                               ListButtons(),
