@@ -184,8 +184,6 @@ final List<WebScript> imageScripts = [
   ),
 ];
 
-// ───────────────────────── PARAGRAPH / BLOCK ─────────────────────────
-
 String blockScript(String apply) => '''
 (function () {
   var ed = document.querySelector('.note-editable');
@@ -446,6 +444,21 @@ function imagesReady(root) {
   return Promise.race([all, new Promise(function (r) { setTimeout(r, 4000); })]);
 }
 
+// signatories: laging sa LAST page; kung hindi kasya, bagong page
+function appendSignatories(container) {
+  var t = document.getElementById('sigTpl');
+  if (!t || !t.innerHTML.trim()) return;
+  var first = t.content.firstElementChild;
+  if (!first) return;
+  var sig = first.cloneNode(true);
+  cur.body.appendChild(sig);
+  if (!fits(cur.body) && cur.body.children.length > 1) {
+    cur.body.removeChild(sig);
+    cur = newPage(container);
+    cur.body.appendChild(sig);
+  }
+}
+
 async function paginate() {
   var my = ++runId;
   var wrap = document.querySelector('.wrap');
@@ -467,6 +480,8 @@ async function paginate() {
     while (queue.length && guard++ < 20000) {
       place(queue.shift(), queue, container);
     }
+
+    appendSignatories(container);
   } catch (e) {
     // fallback: isang tuloy-tuloy na page
     console.error(e);
@@ -475,6 +490,8 @@ async function paginate() {
     cur.section.className = 'pg flow';
     cur.body.style.height = 'auto';
     cur.body.appendChild(document.getElementById('bodyTpl').content.cloneNode(true));
+    var sg = document.getElementById('sigTpl');
+    if (sg && sg.innerHTML.trim()) cur.body.appendChild(sg.content.cloneNode(true));
   }
 
    var pgs = container.querySelectorAll('.pg');
@@ -549,7 +566,11 @@ window.addEventListener('resize', fit);
 window.addEventListener('load', applySize);
 ''';
 
-String buildPreviewDocument(String header, String body) => '''<!DOCTYPE html>
+String buildPreviewDocument(
+  String header,
+  String body, [
+  String signatories = '',
+]) => '''<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
@@ -642,6 +663,26 @@ String buildPreviewDocument(String header, String body) => '''<!DOCTYPE html>
     transform: translate(-50%, -50%);
   }
 
+  /* ---- Signatories (last page) ---- */
+  .pg .sig-wrap { margin-top: 24pt; }
+  .pg .sig-row { display: flex; gap: 12px; margin-bottom: 14pt; }
+  .pg .sig-row.sig-center { justify-content: center; }
+  .pg table.sig {
+    flex: 1 1 0; max-width: 50%; width: auto;
+    border-collapse: collapse; table-layout: fixed;
+    font-size: 10pt; line-height: 1.15;
+    border: 1px solid #999;
+  }
+  .pg .sig-center table.sig { flex: 0 0 50%; }
+  .pg table.sig td { border: 1px solid #999; padding: 2px 6px; }
+  .pg table.sig td.sig-h { background: #d9d9d9; font-weight: bold; }
+  .pg table.sig td.sig-name {
+    height: 56px; vertical-align: bottom; text-align: center;
+    text-transform: uppercase;
+  }
+  .pg table.sig td.sig-pos,
+  .pg table.sig td.sig-date { text-align: left; font-size: 10pt; }
+
   @media print {
     html { background: #fff; }
     .bar, #src { display: none; }
@@ -682,6 +723,7 @@ String buildPreviewDocument(String header, String body) => '''<!DOCTYPE html>
   <div id="src"></div>
   <template id="hdrTpl">$header</template>
   <template id="bodyTpl">$body</template>
+  <template id="sigTpl">$signatories</template>
 
   <script>$_previewScript</script>
 </body>
