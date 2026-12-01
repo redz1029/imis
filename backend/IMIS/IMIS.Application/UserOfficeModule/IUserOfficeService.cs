@@ -12,5 +12,7 @@ namespace IMIS.Application.UserOfficeModule
         Task<List<UserOfficeDto>?> GetAllAsync(CancellationToken cancellationToken);
         Task<bool> SoftDeleteAsync(int id, CancellationToken cancellationToken);
         Task<List<UserOfficeDto>?> FilteByName(string name, int noOfResults, CancellationToken cancellationToken);
+
+        Task<UserOfficeDto?> GetOfficeHeadAsync(int officeId, CancellationToken cancellationToken);
     }
 }

@@ -1,6 +1,9 @@
 ﻿using Base.Auths.Permissions;
 using Carter;
+using IMIS.Application.PolicyAndProcedureHistoryLogModule;
 using IMIS.Application.PolicyAndProcedureOfficeDocumentDistributionModule;
+using IMIS.Application.UserOfficeModule;
+using IMIS.Domain;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -36,9 +39,27 @@ namespace IMIS.Presentation.PolicyAndProcedureOfficeDocumentDistributionModule
                     return Results.NotFound(ex.Message);
                 }
             })
-          .WithTags(_policyAndProcedureOfficeDocumentDistribution)
-          .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _policyAndProcedureOfficeDocumentDistributionPermission.Add));
-            
+            .WithTags(_policyAndProcedureOfficeDocumentDistribution)
+            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _policyAndProcedureOfficeDocumentDistributionPermission.Add));
+
+            app.MapGet("/office/{officeId}/head", async (int officeId, IUserOfficeService service, CancellationToken cancellationToken) =>
+            {
+                var officeHead = await service.GetOfficeHeadAsync(officeId, cancellationToken).ConfigureAwait(false);
+                return officeHead != null ? Results.Ok(officeHead) : Results.NotFound();
+            })
+            .WithTags(_policyAndProcedureOfficeDocumentDistribution)
+            .CacheOutput(builder => builder.Expire(TimeSpan.FromMinutes(0)).Tag(_policyAndProcedureOfficeDocumentDistribution), true)
+            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _policyAndProcedureOfficeDocumentDistributionPermission.View));
+
+            app.MapGet("/PolicyAndProcedure/{policyAndProcedureId:long}/historyrevisions", async (long policyAndProcedureId, IPolicyAndProcedureHistoryLogService service, CancellationToken ct) =>
+            {
+                var result = await service.GetRevisionsByPolicyAndProcedureIdAsync(policyAndProcedureId, ct).ConfigureAwait(false);
+                return Results.Ok(result);
+            })
+            .WithTags(_policyAndProcedureOfficeDocumentDistribution)
+            .CacheOutput(builder => builder.Expire(TimeSpan.FromMinutes(0)).Tag(_policyAndProcedureOfficeDocumentDistribution), true)
+            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _policyAndProcedureOfficeDocumentDistributionPermission.View));
+
         }
     }
 }

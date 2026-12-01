@@ -1,6 +1,7 @@
 ﻿using Base.Primitives;
 using IMIS.Application.PolicyAndProcedureDCRRFModule;
 using IMIS.Application.PolicyAndProcedureHistoryLogModule;
+using IMIS.Application.PolicyAndProcedureOfficeDocumentDistributionModule;
 using IMIS.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,7 +15,21 @@ namespace IMIS.Persistence.PolicyAndProcedureHistoryLogModule
         {
             _repository = repository;
         }
+        public async Task<List<PAPOfficeDocumentDistributionHistoryRevisionDto>> GetRevisionsByPolicyAndProcedureIdAsync(long policyAndProcedureId, CancellationToken cancellationToken)
+        {
+            var historyLogId = await _repository
+                .GetHistoryLogIdByPolicyAndProcedureIdAsync(policyAndProcedureId, cancellationToken)
+                .ConfigureAwait(false);
 
+            if (historyLogId == null)
+            {
+                return new List<PAPOfficeDocumentDistributionHistoryRevisionDto>();
+            }
+
+            return await _repository
+                .GetRevisionsByHistoryLogIdAsync(historyLogId.Value, cancellationToken)
+                .ConfigureAwait(false);
+        }
         public async Task<PolicyAndProcedureHistoryLogDto?> GetByIdAsync(long id, CancellationToken cancellationToken)
         {
             var entity = await _repository.GetByIdWithListAsync(id, cancellationToken).ConfigureAwait(false);

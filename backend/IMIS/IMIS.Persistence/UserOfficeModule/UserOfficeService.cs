@@ -17,6 +17,32 @@ namespace IMIS.Persistence.UserOfficeModule
             _repository = repository;
             _userManager = userManager;
         }
+        public async Task<UserOfficeDto?> GetOfficeHeadAsync(int officeId, CancellationToken cancellationToken)
+        {
+            var userOffice = await _repository.GetOfficeHeadAsync(officeId, cancellationToken).ConfigureAwait(false);
+
+            if (userOffice == null)
+            {
+                return null;
+            }
+
+            var user = await _userManager.FindByIdAsync(userOffice.UserId);
+
+            return new UserOfficeDto
+            {
+                Id = userOffice.Id,
+                UserId = userOffice.UserId,
+                OfficeId = userOffice.OfficeId,
+                IsActive = userOffice.IsActive,
+                IsOfficeHead = userOffice.IsOfficeHead,
+                FirstName = user?.FirstName,
+                MiddleName = user?.MiddleName,
+                LastName = user?.LastName,
+                Prefix = user?.Prefix,
+                Suffix = user?.Suffix,
+                Position = user?.Position
+            };
+        }
         public async Task<List<UserOfficeDto>?> FilteByName(string name, int userOfficeNoOfResults, CancellationToken cancellationToken)
         {
             var userOffice = await _repository.FilteByName(name, userOfficeNoOfResults, cancellationToken).ConfigureAwait(false);
