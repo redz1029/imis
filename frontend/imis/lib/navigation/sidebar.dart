@@ -1646,8 +1646,6 @@ class SidebarState extends State<Sidebar> {
           NavChild('Office', 7),
           NavChild('Role', 10),
           NavChild('Team', 11),
-          NavChild('IQA Signatory Template', 25),
-          NavChild('Audit Standard', 26),
 
           NavChild(
             'User Management',
@@ -1661,7 +1659,7 @@ class SidebarState extends State<Sidebar> {
             ],
           ),
           NavChild(
-            'PGS Modules',
+            'PGS Management',
             null,
             prefixTitle: false,
             children: [
@@ -1680,17 +1678,26 @@ class SidebarState extends State<Sidebar> {
             ],
           ),
           NavChild(
-            'SPAM Modules',
+            'SPAM Management',
             null,
             prefixTitle: false,
             children: [NavChild('SPAM Signatory Template', 24)],
           ),
           NavChild(
-            'QMS Modules',
+            'QMS Management',
             null,
             prefixTitle: false,
             children: [
               NavChild('Policy and Procedure Signatory Template', 27),
+              NavChild('Policy and Procedure Layout', 28),
+            ],
+          ),
+          NavChild(
+            'ISO Management',
+            null,
+            prefixTitle: false,
+            children: [
+              NavChild('Audit Standard', 26),
               NavChild('Policy and Procedure Layout', 28),
             ],
           ),
