@@ -34,13 +34,12 @@ extension FlowShapeX on FlowShape {
   };
 
   Size get size => switch (this) {
-    FlowShape.terminator => const Size(84, 32),
-    FlowShape.process => const Size(100, 42),
+    FlowShape.terminator => const Size(140, 48),
+    FlowShape.process => const Size(154, 54), // was 154x70
     FlowShape.decision => const Size(108, 68),
     FlowShape.io => const Size(100, 42),
     FlowShape.connector => const Size(30, 30),
   };
-
   String get defaultText => switch (this) {
     FlowShape.terminator => 'Start',
     FlowShape.process => 'Process',
@@ -58,15 +57,18 @@ extension FlowShapeX on FlowShape {
   };
 
   double get textWidth => switch (this) {
-    FlowShape.decision => size.width * 0.58,
+    FlowShape.process => size.width - 10,
+    FlowShape.decision => size.width * 0.60,
     FlowShape.io => size.width * 0.72,
     FlowShape.connector => size.width * 0.7,
     _ => size.width - 16,
   };
 
+  bool get leftAlign => this == FlowShape.process;
+
   int get maxLines {
     final usableH =
-        this == FlowShape.decision ? size.height * 0.6 : size.height - 10;
+        this == FlowShape.decision ? size.height * 0.6 : size.height - 8;
     return math.max(1, (usableH / _kLine).floor());
   }
 
