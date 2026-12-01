@@ -138,6 +138,116 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
 
   bool _ready = false;
 
+  static const _autoDelay = Duration(milliseconds: 800);
+  Timer? _autoTimer;
+  Timer? _pollTimer;
+  bool _polling = false;
+  bool _dirty = false;
+  bool _autoSaving = false;
+  bool _autoEnabled = false;
+  bool _submitted = false;
+  String _lastSig = '';
+  DateTime? _lastAutoSave;
+
+  bool get _canAutoSave =>
+      !_submitted &&
+      _canDraft &&
+      _userId != null &&
+      _sectionId != null &&
+      _hdr['title']!.text.trim().isNotEmpty &&
+      _hdr['docCode']!.text.trim().isNotEmpty;
+
+  String _signature() => jsonEncode([
+    for (final k in _headerKeys)
+      if (k != 'pages') _hdr[k]!.text.trim(),
+    _sectionId,
+    _composeSections(),
+  ]);
+
+  void _markDirty() {
+    if (!_autoEnabled || !_canDraft || _submitted) return;
+
+    _dirty = true;
+    _autoTimer?.cancel();
+    _autoTimer = Timer(_autoDelay, () {
+      if (mounted && _dirty && !_submitted) {
+        _autoSave();
+      }
+    });
+  }
+
+  void _startAutoPoll() {
+    _lastSig = _signature();
+    _pollTimer?.cancel();
+    _pollTimer = Timer.periodic(const Duration(seconds: 1), (_) async {
+      if (_polling) return;
+      if (!mounted || !_autoEnabled || _submitted) return;
+      if (_saving || _autoSaving || !_canAutoSave) return;
+
+      _polling = true;
+      try {
+        if (_tab == 0 && _step == 1) await _captureEditor();
+        if (_signature() == _lastSig) {
+          _dirty = false;
+          return;
+        }
+        _dirty = true;
+        await _autoSave();
+      } finally {
+        _polling = false;
+      }
+    });
+  }
+
+  Future<void> _autoSave() async {
+    if (!mounted || !_canAutoSave || _submitted) return;
+
+    // A manual save/submit or another autosave is already running.
+    // Keep the dirty flag; the finally block will schedule another attempt.
+    if (_saving || _autoSaving) return;
+
+    _autoTimer?.cancel();
+    _autoSaving = true;
+
+    try {
+      // Read the latest content from every mounted HTML editor and combine
+      // it with the latest header and flowchart data before sending the draft.
+      final htmlText = await _currentHtml();
+      final sig = _signature();
+
+      if (sig == _lastSig) {
+        _dirty = false;
+        return;
+      }
+
+      final result = await _service.saveDraft(
+        _userId!,
+        _buildProcedure(htmlText, isDraft: true),
+      );
+
+      _applySaved(result);
+      _lastSig = sig;
+      _dirty = false;
+
+      if (mounted) {
+        setState(() => _lastAutoSave = DateTime.now());
+      }
+      debugPrint('Procedure draft autosaved successfully.');
+    } catch (e, st) {
+      debugPrint('Autosave failed: $e\n$st');
+    } finally {
+      _autoSaving = false;
+
+      if (mounted && !_submitted && _canAutoSave && _signature() != _lastSig) {
+        _dirty = true;
+        _autoTimer?.cancel();
+        _autoTimer = Timer(_autoDelay, () {
+          if (mounted && _dirty && !_submitted) _autoSave();
+        });
+      }
+    }
+  }
+
   bool get _confirmOnly => _canConfirm && !_canDraft;
   Future<void> _lock = Future.value();
   Future<T> _serial<T>(Future<T> Function() fn) {
@@ -200,6 +310,8 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
 
   @override
   void dispose() {
+    _autoTimer?.cancel();
+    _pollTimer?.cancel();
     _chipsCtrl.dispose();
     for (final c in _hdr.values) {
       c.dispose();
@@ -378,10 +490,17 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       _ready = true;
     });
 
-    await _loadSections();
-    await _hydrateFromServer();
-    await _loadOffices();
-    if ((widget.initialHtml ?? '').isNotEmpty) await _refreshPages();
+    try {
+      await _loadSections();
+      await _hydrateFromServer();
+      await _loadOffices();
+      if ((widget.initialHtml ?? '').isNotEmpty) await _refreshPages();
+    } catch (e) {
+      debugPrint('Init failed: $e');
+    } finally {
+      _autoEnabled = true;
+      if (!confirmOnly && !_submitted) _startAutoPoll();
+    }
 
     if (confirmOnly && mounted) {
       await _loadPreview();
@@ -399,6 +518,11 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
         final name = (p.officeName ?? '').trim();
         if (name.isNotEmpty) _hdr['section']!.text = name;
         if ((p.rowVersion ?? '').isNotEmpty) _rowVersion = p.rowVersion!;
+        if (p.isDraft == false) {
+          _submitted = true;
+          _autoTimer?.cancel();
+          _pollTimer?.cancel();
+        }
         if (_signatories.isEmpty && p.papSignatories != null) {
           _signatories = List<PapSignatory>.from(p.papSignatories!);
         }
@@ -460,6 +584,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       _sectionId = id;
       if (matches.isNotEmpty) _hdr['section']!.text = matches.first.name;
     });
+    _markDirty();
   }
 
   Future<String> _currentHtml() async {
@@ -504,6 +629,12 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   Future<void> _save({bool close = false}) async {
     if (_saving) return;
 
+    // pigilan ang autosave at hintayin kung may tumatakbo
+    _autoTimer?.cancel();
+    while (_autoSaving) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+
     if (_userId == null) {
       MotionToast.error(
         title: const Text('User Not Found'),
@@ -531,6 +662,8 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       );
       _applySaved(result);
       saved = true;
+      _dirty = false;
+      _lastSig = _signature();
 
       _savedSnapshot = (body: htmlText, header: _localHeader());
       if (_step == 2 && _tab == 0) {
@@ -586,6 +719,12 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   Future<void> _submit() async {
     if (_saving) return;
 
+    // pigilan ang autosave at hintayin kung may tumatakbo
+    _autoTimer?.cancel();
+    while (_autoSaving) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+
     if (_userId == null) {
       MotionToast.error(
         title: const Text('User Not Found'),
@@ -639,6 +778,10 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
         _buildProcedure(htmlText, isDraft: false),
       );
       submitted = true;
+      _submitted = true;
+      _dirty = false;
+      _autoTimer?.cancel();
+      _pollTimer?.cancel();
 
       _savedSnapshot = (body: htmlText, header: _localHeader());
 
@@ -731,6 +874,9 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       _savedSnapshot = (body: htmlText, header: _localHeader());
 
       if (!mounted) return;
+      _submitted = true;
+      _autoTimer?.cancel();
+      _pollTimer?.cancel();
       setState(() => _confirmed = true);
       MotionToast.success(
         title: const Text('Success'),
@@ -978,8 +1124,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
               ..style.border = 'none'
               ..style.width = '100%'
               ..style.height = '100%'
-              ..setAttribute('width', '100%')
-              ..setAttribute('height', '100%');
+              ..style.display = 'block';
         return frame;
       });
       setState(() => _previewViewType = viewType);
@@ -1061,6 +1206,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       _effectivityDate = d;
       _hdr['effectivity']!.text = '${months[d.month - 1]} ${d.day}, ${d.year}';
     });
+    _markDirty();
   }
 
   bool _headerValid() => _formKey.currentState?.validate() ?? true;
@@ -1127,6 +1273,18 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
             fontWeight: FontWeight.w600,
           ),
         ),
+        actions: [
+          if (_lastAutoSave != null && !_submitted)
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Center(
+                child: Text(
+                  'Auto-saved ${DateFormat('h:mm:ss a').format(_lastAutoSave!)}',
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
+                ),
+              ),
+            ),
+        ],
       ),
       bottomNavigationBar:
           !_ready
@@ -2374,6 +2532,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
           controller: _hdr[key],
           readOnly: readOnly,
           onTap: onTap,
+          onChanged: (_) => _markDirty(),
           minLines: 1,
           maxLines: readOnly ? 1 : null,
           keyboardType: TextInputType.multiline,
@@ -2932,7 +3091,10 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
                               _syncListMarkers(c);
                             },
                             onChangeContent: (s) {
-                              if (s != null) _secHtml[sec.id] = s;
+                              if (s != null && s != _secHtml[sec.id]) {
+                                _secHtml[sec.id] = s;
+                                _markDirty();
+                              }
                               _syncListMarkers(c);
                             },
                             onChangeSelection: (_) => _syncListMarkers(c),
@@ -2994,6 +3156,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       onChanged: (d) {
         _secFlow[sec.id] = d;
         _secHtml[sec.id] = FlowchartCodec.toHtml(d);
+        _markDirty();
         if (mounted) setState(() {});
       },
     );
