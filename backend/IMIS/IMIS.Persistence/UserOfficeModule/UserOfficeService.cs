@@ -28,6 +28,17 @@ namespace IMIS.Persistence.UserOfficeModule
 
             var user = await _userManager.FindByIdAsync(userOffice.UserId);
 
+            var fullName = user == null
+                ? null
+                : string.Join(" ", new[]
+                {
+                    user.Prefix,
+                    user.FirstName,
+                    user.MiddleName,
+                    user.LastName,
+                    user.Suffix
+                }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
             return new UserOfficeDto
             {
                 Id = userOffice.Id,
@@ -35,11 +46,7 @@ namespace IMIS.Persistence.UserOfficeModule
                 OfficeId = userOffice.OfficeId,
                 IsActive = userOffice.IsActive,
                 IsOfficeHead = userOffice.IsOfficeHead,
-                FirstName = user?.FirstName,
-                MiddleName = user?.MiddleName,
-                LastName = user?.LastName,
-                Prefix = user?.Prefix,
-                Suffix = user?.Suffix,
+                FullName = fullName,
                 Position = user?.Position
             };
         }

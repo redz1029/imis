@@ -16,6 +16,7 @@ namespace IMIS.Application.UserOfficeModule
         public string? Suffix { get; set; }
         public string? Position { get; set; }
         public bool IsOfficeHead { get; set; }
+        public string? FullName { get; set; }
 
         public UserOfficeDto() { }
         [SetsRequiredMembers]      
