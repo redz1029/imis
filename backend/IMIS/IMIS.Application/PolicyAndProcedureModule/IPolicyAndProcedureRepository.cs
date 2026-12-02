@@ -12,5 +12,6 @@ namespace IMIS.Application.PolicyAndProcedureModule
         Task<PolicyAndProcedure?> GetByIdAsync(long id, CancellationToken cancellationToken);
         Task<PolicyAndProcedure?> GetWithIncludesAsync(long id, CancellationToken cancellationToken);
         Task<List<PolicyAndProcedure>> GetFilteredCandidatesAsync(PolicyAndProcedureFilter filter, string userId, bool viewAll, bool includeChildOffices, CancellationToken cancellationToken);
+        Task<HashSet<long>> GetCopyHolderPapIdsAsync(string userId, CancellationToken cancellationToken);
     }
 }

@@ -51,11 +51,10 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
             return true;
         }
-
+      
         public async Task<DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long>> GetFilteredAsync(PolicyAndProcedureFilter filter, string roleId, CancellationToken cancellationToken)
         {
-            DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long> Empty() =>
-                DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long>.Create(new List<PolicyAndProcedure>(), filter.page, filter.pageSize, 0);
+            DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long> Empty() => DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long>.Create(new List<PolicyAndProcedure>(), filter.page, filter.pageSize, 0);
 
             var currentUser = await GetCurrentUserAsync();
 
@@ -87,7 +86,13 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
             var viewAll = isAdmin || isPgsManager || isTWG || isOSM || isMSGC || isPgsAuditorHead;
 
-            var candidates = await _repository.GetFilteredCandidatesAsync(filter, uid, viewAll, includeChildOffices: isPgsServiceHead, cancellationToken).ConfigureAwait(false);
+            var candidates = await _repository.GetFilteredCandidatesAsync(
+                filter, uid, viewAll, includeChildOffices: isPgsServiceHead, cancellationToken)
+                .ConfigureAwait(false);
+
+            var copyHolderPapIds = viewAll
+                ? new HashSet<long>()
+                : await _repository.GetCopyHolderPapIdsAsync(uid, cancellationToken).ConfigureAwait(false);
 
             var visible = new List<PolicyAndProcedure>();
             var nextForMe = new HashSet<long>();
@@ -102,9 +107,7 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                     continue;
                 }
 
-                var (all, isDraft) = await ResolveAsync(
-                    pap,
-                    cancellationToken);
+                var (all, _) = await ResolveAsync(pap, cancellationToken);
 
                 var activeSignatories = pap.PAPSignatories?
                     .Where(s => !s.IsDeleted)
@@ -117,17 +120,17 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
                 var isSignatory = mine.Count > 0 || hasSignatoryRecord;
 
-                var firstSignatory = all.OrderBy(s => s.OrderLevel).ThenBy(s => s.Id).FirstOrDefault();
+                var orderedSignatories = all.OrderBy(s => s.OrderLevel).ThenBy(s => s.Id).ToList();
+
+                var firstSignatory = orderedSignatories.FirstOrDefault();
 
                 var isFirstSignatory = firstSignatory != null && firstSignatory.SignatoryId == uid;
 
                 var isNext = mine.Any(s => s.IsNextStatus && s.Status == PolicyAndProcedureStatus.Pending);
 
                 var allSignatoriesCompleted = all.Count > 0 && all.All(s => s.Status == PolicyAndProcedureStatus.Prepared);
-             
-                var firstTwoSignatoryIds = all
-                    .OrderBy(s => s.OrderLevel)
-                    .ThenBy(s => s.Id)
+
+                var firstTwoSignatoryIds = orderedSignatories
                     .Take(2)
                     .Select(s => s.SignatoryId)
                     .ToList();
@@ -142,7 +145,16 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
                 var canViewAsSectionUser = isAssignedToSection && !isSignatory;
 
-                var canView = isFirstSignatory || isNext || canViewCompletedAsSignatory || canViewAsParent || canViewAsSectionUser;
+                var canViewAsCopyHolder = pap.IsMasterCopy == true
+                    && pap.IsControlledCopy == true
+                    && copyHolderPapIds.Contains(pap.Id);
+
+                var canView = isFirstSignatory
+                    || isNext
+                    || canViewCompletedAsSignatory
+                    || canViewAsParent
+                    || canViewAsSectionUser
+                    || canViewAsCopyHolder;
 
                 if (!canView)
                     continue;
@@ -153,11 +165,17 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                     nextForMe.Add(pap.Id);
             }
 
-            var ordered = visible.OrderByDescending(p => nextForMe.Contains(p.Id)).ThenByDescending(p => p.Id).ToList();
+            var sorted = visible
+                .OrderByDescending(p => nextForMe.Contains(p.Id))
+                .ThenByDescending(p => p.Id)
+                .ToList();
 
-            var totalCount = ordered.Count;
+            var totalCount = sorted.Count;
 
-            var pageEntities = ordered.Skip((filter.page - 1) * filter.pageSize).Take(filter.pageSize).ToList();
+            var pageEntities = sorted
+                .Skip((filter.page - 1) * filter.pageSize)
+                .Take(filter.pageSize)
+                .ToList();
 
             var result = DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long>.Create(pageEntities, filter.page, filter.pageSize, totalCount);
 
@@ -180,6 +198,7 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
             return result;
         }
+
 
         private async Task<User?> GetCurrentUserAsync()
         {

@@ -19,7 +19,31 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                 .Where(x => x.PAPId == papId)
                 .ToListAsync(cancellationToken);
         }
-        
+      
+        public async Task<HashSet<long>> GetCopyHolderPapIdsAsync(string userId, CancellationToken cancellationToken)
+        {
+            var ids = await ReadOnlyDbContext
+                .Set<PolicyAndProcedureOfficeDocumentDistributionList>()
+                .AsNoTracking()
+                .Where(l => !l.IsDeleted
+                    && l.PolicyAndProcedureOfficeDocumentDistribution != null
+                    && !l.PolicyAndProcedureOfficeDocumentDistribution.IsDeleted
+                    && l.PolicyAndProcedureOfficeDocumentDistribution.PolicyAndProcedure != null
+                    && !l.PolicyAndProcedureOfficeDocumentDistribution.PolicyAndProcedure.IsDeleted
+                    && l.PolicyAndProcedureOfficeDocumentDistribution.PolicyAndProcedure.IsMasterCopy == true
+                    && l.PolicyAndProcedureOfficeDocumentDistribution.PolicyAndProcedure.IsControlledCopy == true
+                    && (l.CopyHolderUserId == userId
+                        || (l.Office != null
+                            && l.Office.UserOffices!.Any(u =>
+                                u.UserId == userId && u.IsActive && !u.IsDeleted))))
+                .Select(l => l.PolicyAndProcedureOfficeDocumentDistribution!.PolicyAndProcedureId)
+                .Distinct()
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            return ids.ToHashSet();
+        }
+
         public async Task<List<PolicyAndProcedure>> GetFilteredCandidatesAsync(PolicyAndProcedureFilter filter, string userId, bool viewAll, bool includeChildOffices, CancellationToken cancellationToken)
         {
             IQueryable<PolicyAndProcedure> query = _entities
@@ -37,14 +61,19 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                         p.Section.ParentOffice != null &&
                         p.Section.ParentOffice.UserOffices!.Any(u => u.UserId == userId && u.IsActive && !u.IsDeleted))
 
-                    || p.PAPSignatories.Any(s => !s.IsDeleted));
+                    || p.PAPSignatories.Any(s => !s.IsDeleted)
+
+                    || (p.IsMasterCopy == true
+                        && p.IsControlledCopy == true
+                        && p.OfficeDocumentDistributions.Any(d => !d.IsDeleted
+                        && d.OfficeDocumentDistributionList.Any(l => !l.IsDeleted
+                        && (l.CopyHolderUserId == userId || (l.Office != null
+                        && l.Office.UserOffices!.Any(u => u.UserId == userId && u.IsActive && !u.IsDeleted)))))));
             }
 
             if (filter.sectionId.HasValue)
             {
-                query = query.Where(p =>
-                    p.SectionId == filter.sectionId.Value ||
-                    p.Section!.ParentOfficeId == filter.sectionId.Value);
+                query = query.Where(p => p.SectionId == filter.sectionId.Value || p.Section!.ParentOfficeId == filter.sectionId.Value);
             }
 
             if (filter.fromDate.HasValue)
