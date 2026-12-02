@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:imis/constant/constant.dart';
+import 'package:imis/qms_documents/dcrrf/models/pap_dcrrf.dart';
 import 'package:imis/qms_documents/dcrrf/models/pap_dcrrf_history.dart';
 import 'package:imis/qms_documents/dcrrf/services/dcrrf_history_service.dart';
 import 'package:imis/qms_documents/print_preview/dcrrf_print_preview.dart';
@@ -11,87 +12,14 @@ enum DcrrfType { newDoc, revision, deletion }
 
 enum DcrrfDecision { denied, approved }
 
-class DcrrfAction {
-  final String label;
-  final DateTime? date;
-  final String signature;
-  const DcrrfAction({
-    required this.label,
-    required this.date,
-    required this.signature,
-  });
-
-  Map<String, dynamic> toJson() => {
-    'label': label,
-    'date': date?.toIso8601String(),
-    'signature': signature,
-  };
-}
-
-class DcrrfData {
-  final int? id;
-  final int? procedureId;
-  final String initiator;
-  final DateTime date;
-  final String referenceNo;
-  final String manualTitle;
-  final String documentTitle;
-  final String documentCode;
-  final String revisionNumber;
-  final DcrrfType type;
-  final String details;
-  final String justification;
-  final DcrrfDecision? decision;
-  final String denialReason;
-  final List<DcrrfAction> actions;
-
-  const DcrrfData({
-    this.id,
-    this.procedureId,
-    required this.initiator,
-    required this.date,
-    required this.referenceNo,
-    required this.manualTitle,
-    required this.documentTitle,
-    required this.documentCode,
-    required this.revisionNumber,
-    required this.type,
-    required this.details,
-    required this.justification,
-    required this.decision,
-    required this.denialReason,
-    required this.actions,
-  });
-
-  Map<String, dynamic> toJson() => {
-    'id': id ?? 0,
-    'policyAndProcedureId': procedureId,
-    'initiator': initiator,
-    'date': date.toIso8601String(),
-    'referenceNo': referenceNo,
-    'manualTitle': manualTitle,
-    'documentTitle': documentTitle,
-    'documentCode': documentCode,
-    'revisionNumber': revisionNumber,
-    'type': type.name,
-    'details': details,
-    'justification': justification,
-    'decision': decision?.name,
-    'denialReason': denialReason,
-    'actions': [for (final a in actions) a.toJson()],
-  };
-}
-
 class DcrrfTab extends StatefulWidget {
   final int? procedureId;
-
   final Map<String, String> Function() header;
   final String initiatorName;
+  final String? initiatorUserId;
   final PapDcrrfService service;
-
-  final DcrrfData? existing;
-
-  final Future<void> Function(DcrrfData data)? onSave;
+  final PapDcrrf? existing;
+  final void Function(PapDcrrf saved)? onSaved;
 
   const DcrrfTab({
     super.key,
@@ -99,8 +27,9 @@ class DcrrfTab extends StatefulWidget {
     required this.header,
     required this.initiatorName,
     required this.service,
+    this.initiatorUserId,
     this.existing,
-    this.onSave,
+    this.onSaved,
   });
 
   @override
@@ -108,12 +37,11 @@ class DcrrfTab extends StatefulWidget {
 }
 
 class DcrrfTabState extends State<DcrrfTab> {
-  static const _actionLabels = [
-    'Document Amended/Prepared',
-    'Revision History Log Updated',
-    'Master list Updated',
-    'Document Issued',
-  ];
+  static const _aAmended = 'Document Amended/Prepared';
+  static const _aHistory = 'Revision History Log Updated';
+  static const _aMaster = 'Master list Updated';
+  static const _aIssued = 'Document Issued';
+  static const _actionLabels = [_aAmended, _aHistory, _aMaster, _aIssued];
 
   final _formKey = GlobalKey<FormState>();
   final _initiator = TextEditingController();
@@ -132,6 +60,7 @@ class DcrrfTabState extends State<DcrrfTab> {
     for (final a in _actionLabels) a: null,
   };
 
+  PapDcrrf? _record;
   DateTime _date = DateTime.now();
   DcrrfType? _type;
   DcrrfDecision? _decision;
@@ -142,11 +71,12 @@ class DcrrfTabState extends State<DcrrfTab> {
   bool _dirty = false;
   String? _error;
 
-  bool get _locked => widget.existing == null;
+  bool get _locked => _record == null || (_record!.id ?? 0) == 0;
 
   @override
   void initState() {
     super.initState();
+    _record = widget.existing;
     WidgetsBinding.instance.addPostFrameCallback((_) => reload());
   }
 
@@ -180,6 +110,8 @@ class DcrrfTabState extends State<DcrrfTab> {
     return s;
   }
 
+  DateTime? _valid(DateTime? d) => (d == null || d.year < 2000) ? null : d;
+
   Future<void> reload() async {
     if (_dirty || !mounted) return;
     setState(() {
@@ -188,39 +120,47 @@ class DcrrfTabState extends State<DcrrfTab> {
     });
 
     List<PapDcrrfHistoryLog> rows = const [];
+    PapDcrrf? fetched;
     String? error;
     final id = widget.procedureId;
     if (id != null) {
       try {
-        final hist = await widget.service.getHistory(id);
+        final results = await Future.wait([
+          widget.service.getHistory(id),
+          widget.service.getByProcedureId(id),
+        ]);
+        final hist = results[0] as PapDcrrfHistory;
+        fetched = results[1] as PapDcrrf?;
         rows = _sorted([
           for (final r
               in hist.policyAndProcedureLogList ?? const <PapDcrrfHistoryLog>[])
             if (r.isDeleted != true) r,
         ]);
       } catch (e) {
-        error = 'Failed to load history log';
+        error = 'Failed to load DCRRF';
       }
     }
     if (!mounted) return;
 
     final h = widget.header();
     final latest = rows.isEmpty ? null : rows.last;
-    final e = widget.existing;
+    final rec = fetched ?? _record;
 
     setState(() {
+      _record = rec;
       _history = rows.reversed.toList();
       _error = error;
 
-      if (e != null) {
-        _applyExisting(e);
+      _docTitle.text = h['title'] ?? '';
+      final code = (h['docCode'] ?? '').trim();
+      _docCode.text = code.isNotEmpty ? code : (latest?.documentCode ?? '');
+
+      if (rec != null) {
+        _applyRecord(rec, h);
       } else {
         final owner = (h['owner'] ?? '').trim();
         _initiator.text = owner.isNotEmpty ? owner : widget.initiatorName;
         _date = DateTime.now();
-        _docTitle.text = h['title'] ?? '';
-        final code = (h['docCode'] ?? '').trim();
-        _docCode.text = code.isNotEmpty ? code : (latest?.documentCode ?? '');
 
         if (latest == null) {
           _type = DcrrfType.newDoc;
@@ -236,51 +176,67 @@ class DcrrfTabState extends State<DcrrfTab> {
     });
   }
 
-  void _applyExisting(DcrrfData e) {
-    _initiator.text = e.initiator;
-    _date = e.date;
-    _reference.text = e.referenceNo;
-    _manualTitle.text = e.manualTitle;
-    _docTitle.text = e.documentTitle;
-    _docCode.text = e.documentCode;
-    _revNo.text = e.revisionNumber;
-    _type = e.type;
-    _details.text = e.details;
-    _justification.text = e.justification;
-    _decision = e.decision;
-    _denialReason.text = e.denialReason;
-    for (final a in e.actions) {
-      if (_actDate.containsKey(a.label)) {
-        _actDate[a.label] = a.date;
-        _sig[a.label]?.text = a.signature;
-      }
-    }
+  void _applyRecord(PapDcrrf e, Map<String, String> h) {
+    final owner = (h['owner'] ?? '').trim();
+    _initiator.text = owner.isNotEmpty ? owner : widget.initiatorName;
+    _date = _valid(e.date) ?? DateTime.now();
+    _reference.text = e.referenceNo ?? '';
+    _manualTitle.text =
+        (e.manualTitle ?? '').isEmpty ? 'QMS-DOCUMENTS' : e.manualTitle!;
+    _revNo.text = e.revisionNo ?? '';
+    _justification.text = e.justification ?? '';
+    _denialReason.text = e.suggestionForRevision ?? '';
+
+    _type =
+        e.isNew == true
+            ? DcrrfType.newDoc
+            : e.isRevision == true
+            ? DcrrfType.revision
+            : e.isDeletion == true
+            ? DcrrfType.deletion
+            : null;
+
+    _decision =
+        e.isRequestApproved == true
+            ? DcrrfDecision.approved
+            : e.isRequestDenied == true
+            ? DcrrfDecision.denied
+            : null;
+
+    _actDate[_aAmended] = _valid(e.documentAmendedDate);
+    _actDate[_aHistory] = _valid(e.revisionHistoryLogUpdatedDate);
+    _actDate[_aMaster] = _valid(e.masterListUpdatedDate);
+    _actDate[_aIssued] = _valid(e.documentIssuedDate);
   }
 
-  DcrrfData _collect() => DcrrfData(
-    id: widget.existing?.id,
-    procedureId: widget.procedureId,
-    initiator: _initiator.text.trim(),
-    date: _date,
-    referenceNo: _reference.text.trim(),
-    manualTitle: _manualTitle.text.trim(),
-    documentTitle: _docTitle.text.trim(),
-    documentCode: _docCode.text.trim(),
-    revisionNumber: _revNo.text.trim(),
-    type: _type ?? DcrrfType.newDoc,
-    details: _details.text.trim(),
-    justification: _justification.text.trim(),
-    decision: _decision,
-    denialReason: _denialReason.text.trim(),
-    actions: [
-      for (final a in _actionLabels)
-        DcrrfAction(
-          label: a,
-          date: _actDate[a],
-          signature: _sig[a]!.text.trim(),
-        ),
-    ],
-  );
+  PapDcrrf _collect() {
+    final rec = _record;
+    return PapDcrrf(
+      id: rec?.id ?? 0,
+      isDeleted: false,
+      rowVersion: rec?.rowVersion,
+      policyAndProcedureId: widget.procedureId,
+      initiatorUserId: rec?.initiatorUserId ?? widget.initiatorUserId,
+      date: _date,
+      referenceNo: _reference.text.trim(),
+      manualTitle: _manualTitle.text.trim(),
+      isNew: _type == DcrrfType.newDoc,
+      isRevision: _type == DcrrfType.revision,
+      isDeletion: _type == DcrrfType.deletion,
+      revisionNo: _revNo.text.trim(),
+      justification: _justification.text.trim(),
+      isRequestDenied: _decision == DcrrfDecision.denied,
+      isRequestApproved: _decision == DcrrfDecision.approved,
+      suggestionForRevision: _denialReason.text.trim(),
+      approvedByUserId: rec?.approvedByUserId,
+      documentAmendedDate: _actDate[_aAmended],
+      revisionHistoryLogUpdatedDate: _actDate[_aHistory],
+      masterListUpdatedDate: _actDate[_aMaster],
+      documentIssuedDate: _actDate[_aIssued],
+      postingDate: rec?.postingDate,
+    );
+  }
+
   Future<void> _save() async {
     if (_saving) return;
     if (!_formKey.currentState!.validate()) return;
@@ -294,11 +250,10 @@ class DcrrfTabState extends State<DcrrfTab> {
       return;
     }
 
-    final save = widget.onSave;
-    if (save == null) {
+    if (widget.procedureId == null) {
       MotionToast.warning(
-        title: const Text('Not connected'),
-        description: const Text('DCRRF save endpoint is not connected yet.'),
+        title: const Text('Save the document first'),
+        description: const Text('Save the procedure before saving the DCRRF.'),
         toastAlignment: Alignment.center,
       ).show(context);
       return;
@@ -306,9 +261,13 @@ class DcrrfTabState extends State<DcrrfTab> {
 
     setState(() => _saving = true);
     try {
-      await save(_collect());
+      final saved = await widget.service.save(_collect());
       if (!mounted) return;
-      _dirty = false;
+      setState(() {
+        _record = saved;
+        _dirty = false;
+      });
+      widget.onSaved?.call(saved);
       MotionToast.success(
         title: const Text('Success'),
         description: const Text('DCRRF saved'),
@@ -327,32 +286,32 @@ class DcrrfTabState extends State<DcrrfTab> {
   }
 
   void _printPreview() {
-    final d = _collect();
     DcrrfPrintPreview.open(
       DcrrfPrintData(
-        initiatorName: d.initiator,
-        date: d.date,
-        referenceNo: d.referenceNo,
-        manualTitle: d.manualTitle,
-        documentTitle: d.documentTitle,
-        documentCode: d.documentCode,
-        revisionNumber: d.revisionNumber,
+        initiatorName: _initiator.text.trim(),
+        date: _date,
+        referenceNo: _reference.text.trim(),
+        manualTitle: _manualTitle.text.trim(),
+        documentTitle: _docTitle.text.trim(),
+        documentCode: _docCode.text.trim(),
+        revisionNumber: _revNo.text.trim(),
         requestType: switch (_type) {
           DcrrfType.newDoc => DcrrfRequestType.newDoc,
           DcrrfType.revision => DcrrfRequestType.revision,
           DcrrfType.deletion => DcrrfRequestType.deletion,
           null => null,
         },
-        details: d.details,
-        justification: d.justification,
-        approved: switch (d.decision) {
+        details: _details.text.trim(),
+        justification: _justification.text.trim(),
+        approved: switch (_decision) {
           DcrrfDecision.approved => true,
           DcrrfDecision.denied => false,
           null => null,
         },
-        denialReason: d.denialReason,
+        denialReason: _denialReason.text.trim(),
         actions: [
-          for (final a in d.actions) (date: a.date, signature: a.signature),
+          for (final a in _actionLabels)
+            (date: _actDate[a], signature: _sig[a]!.text.trim()),
         ],
         formCode: 'QP-01-F-01 Rev. 0',
       ),
@@ -743,23 +702,6 @@ class DcrrfTabState extends State<DcrrfTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Row(
-                    //   children: [
-                    //     Expanded(
-                    //       child: Text(
-                    //         'Document Change Request / Revision Form (DCRRF)',
-                    //         style: GoogleFonts.plusJakartaSans(
-                    //           fontSize: 14,
-                    //           fontWeight: FontWeight.w700,
-                    //         ),
-                    //       ),
-                    //     ),
-                    //     const Text(
-                    //       'QP-01-F-01 Rev. 0',
-                    //       style: TextStyle(fontSize: 11, color: Colors.grey),
-                    //     ),
-                    //   ],
-                    // ),
                     Row(
                       children: [
                         Expanded(
