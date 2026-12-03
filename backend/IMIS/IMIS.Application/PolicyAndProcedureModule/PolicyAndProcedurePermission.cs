@@ -11,5 +11,6 @@ namespace IMIS.Application.PolicyAndProcedureModule
         public string Confirm => $"Confirm{ModuleName}";
         public string Draft => $"Draft{ModuleName}";
         public string Delete => $"Delete{ModuleName}";
+        public string ApprovalRequest => $"ApprovalRequest{ModuleName}";
     }
 }
