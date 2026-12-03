@@ -445,6 +445,7 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                 pap.IsMasterCopy = dto.IsMasterCopy;
                 pap.IsControlledCopy = dto.IsControlledCopy;
                 pap.IsReceived = dto.IsReceived;
+                pap.LocationForDocument = dto.LocationForDocument;
                 pap.MinutesAttachmentPath = dto.MinutesAttachmentPath;
             }
 

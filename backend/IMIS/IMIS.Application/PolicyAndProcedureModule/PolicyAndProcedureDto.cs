@@ -19,13 +19,13 @@ namespace IMIS.Application.PolicyAndProcedureModule
         public bool? IsMasterCopy { get; set; }
         public bool? IsControlledCopy { get; set; }
         public bool? IsReceived { get; set; }
+        public string? LocationForDocument { get; set; }
         public string? MinutesAttachmentPath { get; set; }
+
        
         public List<PolicyAndProcedureSignatoryDto>? PAPSignatories { get; set; }
         public bool IsDraft { get; set; } = true;
-
         public bool ForSignature { get; set; }
-
         public PolicyAndProcedureDto() { }
 
         [SetsRequiredMembers]
@@ -44,6 +44,7 @@ namespace IMIS.Application.PolicyAndProcedureModule
             this.IsMasterCopy = policyAndProcedure.IsMasterCopy;
             this.IsControlledCopy = policyAndProcedure.IsControlledCopy;
             this.IsReceived = policyAndProcedure.IsReceived;
+            this.LocationForDocument = policyAndProcedure.LocationForDocument;
             this.MinutesAttachmentPath = policyAndProcedure.MinutesAttachmentPath;
             this.IsDeleted = policyAndProcedure.IsDeleted;
             this.RowVersion = policyAndProcedure.RowVersion;
@@ -65,6 +66,7 @@ namespace IMIS.Application.PolicyAndProcedureModule
                 IsMasterCopy = IsMasterCopy,
                 IsControlledCopy = IsControlledCopy,
                 IsReceived = IsReceived,
+                LocationForDocument = LocationForDocument,
                 MinutesAttachmentPath = MinutesAttachmentPath,
                 RowVersion = this.RowVersion
             };
