@@ -1,14 +1,17 @@
 import 'dart:math' as math;
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:imis/common_services/common_service.dart';
 import 'package:imis/constant/constant.dart';
 import 'package:imis/qms_documents/office_document_distribution/models/office_document_distribution.dart';
 import 'package:imis/qms_documents/office_document_distribution/models/policy_and_procedure_office_document.dart';
+import 'package:imis/qms_documents/office_document_distribution/services/office_document_distribution_service.dart';
+import 'package:imis/qms_documents/office_document_distribution/services/office_head_service.dart';
+import 'package:imis/qms_documents/print_preview/office_distribution_print_preview.dart';
 import 'package:intl/intl.dart';
 import 'package:motion_toast/motion_toast.dart';
 
-/// Option sa Copy Holder dropdown. Kung walang laman ang `holders`,
-/// text field (user id) ang lalabas.
 class DistributionHolder {
   final String userId;
   final String name;
@@ -20,7 +23,6 @@ class DistributionHolder {
   });
 }
 
-/// Option sa Office dropdown.
 class DistributionOffice {
   final int id;
   final String name;
@@ -31,7 +33,10 @@ class DocumentDistributionTab extends StatefulWidget {
   final int? procedureId;
   final String Function() documentCode;
   final String Function() documentTitle;
+  final DateTime? Function() effectivityDate;
+  final String Function() revision;
   final List<DistributionHolder> holders;
+
   final List<DistributionOffice> offices;
   final Future<PolicyAndProcedureOfficeDocument?> Function(int procedureId)
   onLoad;
@@ -45,6 +50,8 @@ class DocumentDistributionTab extends StatefulWidget {
     required this.procedureId,
     required this.documentCode,
     required this.documentTitle,
+    required this.effectivityDate,
+    required this.revision,
     required this.onLoad,
     required this.onSave,
     this.holders = const [],
@@ -57,13 +64,12 @@ class DocumentDistributionTab extends StatefulWidget {
 }
 
 class DocumentDistributionTabState extends State<DocumentDistributionTab> {
-  // flex per column (Copy No | Holder | Office | I-Date | I-Rev | I-Sig | R-Date | R-Rev | R-Sig)
   static const _fNo = 2;
   static const _fHolder = 7;
   static const _fOffice = 7;
   static const _fDate = 4;
   static const _fRev = 3;
-  static const _fSig = 4;
+  // static const _fSig = 4;
   static const double _actionW = 44;
   static const double _minTableW = 1200;
 
@@ -78,19 +84,53 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
   bool _saving = false;
   bool _dirty = false;
   String? _error;
-
   bool get dirty => _dirty;
+  final _documentDistribution = OfficeDocumentDistributionService(Dio());
+  final _headService = OfficeHeadService(Dio());
+  final Map<String, String> _holderNames = {};
+  final _common = CommonService(Dio());
+  List<DistributionOffice> _offices = [];
+  bool _officesLoading = false;
+
+  List<DistributionOffice> get _officeOptions =>
+      _offices.isNotEmpty ? _offices : widget.offices;
+
+  Future<void> _loadOffices() async {
+    setState(() => _officesLoading = true);
+    try {
+      final list = await _common.fetchAlloffices();
+      if (!mounted) return;
+
+      final byId = <int, DistributionOffice>{};
+      for (final o in list) {
+        final id = o.id;
+        byId[id] = DistributionOffice(id: id, name: (o.name).trim());
+      }
+      final sorted =
+          byId.values.toList()..sort(
+            (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+          );
+
+      setState(() => _offices = sorted);
+    } catch (e) {
+      debugPrint('Load offices failed: $e');
+    } finally {
+      if (mounted) setState(() => _officesLoading = false);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    _loadOffices();
     if (widget.procedureId != null) reload();
   }
 
   @override
-  void didUpdateWidget(covariant DocumentDistributionTab old) {
-    super.didUpdateWidget(old);
-    if (old.procedureId != widget.procedureId && widget.procedureId != null) {
+  void didUpdateWidget(covariant DocumentDistributionTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.procedureId != widget.procedureId &&
+        widget.procedureId != null) {
       reload();
     }
   }
@@ -137,6 +177,7 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
             if (!e.isDeleted) _DistRow.fromModel(e, _validDate),
         ];
         _dirty = false;
+        _loadHolderNames();
       });
     } catch (e) {
       debugPrint('Distribution load failed: $e');
@@ -210,7 +251,12 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
         isControlledCopy: _controlled,
         isMasterCopy: _master,
         officeDocumentDistributionList: [
-          for (final r in _rows) r.toModel(parentId),
+          for (final r in _rows)
+            r.toModel(
+              parentId,
+              effectivity: widget.effectivityDate(),
+              revision: widget.revision(),
+            ),
           for (final r in _removed) r.toModel(parentId, deleted: true),
         ],
       );
@@ -236,7 +282,194 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
     }
   }
 
-  // ───────────────────────── UI ─────────────────────────
+  void _printPreview() {
+    String officeName(int? id) {
+      if (id == null) return '';
+      final match = _officeOptions.where((o) => o.id == id);
+      return match.isNotEmpty ? match.first.name : '';
+    }
+
+    String holderName(String? userId) {
+      if (userId == null || userId.isEmpty) return '';
+      final match = widget.holders.where((h) => h.userId == userId);
+      if (match.isNotEmpty) return match.first.name;
+      return _holderNames[userId] ?? '';
+    }
+
+    DistributionPrintPreview.open(
+      DistributionPrintData(
+        documentCode: widget.documentCode(),
+        documentTitle: widget.documentTitle(),
+        rows: [
+          for (var i = 0; i < _rows.length; i++)
+            DistributionPrintRow(
+              copyNo: '${i + 1}',
+              office: officeName(_rows[i].officeId),
+              holderName: holderName(_rows[i].userId),
+              issuanceDate: widget.effectivityDate() ?? _rows[i].issuanceDate,
+              issuanceRevision:
+                  widget.revision().trim().isNotEmpty
+                      ? widget.revision()
+                      : _rows[i].issuanceRev.text,
+              retrievalDate: _rows[i].retrievalDate,
+              retrievalRevision: _rows[i].retrievalRev.text,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickOffice(_DistRow r) async {
+    final options = _officeOptions;
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (ctx) {
+        String q = '';
+        return StatefulBuilder(
+          builder: (ctx, setS) {
+            final list =
+                options
+                    .where(
+                      (o) => o.name.toLowerCase().contains(q.toLowerCase()),
+                    )
+                    .toList();
+            return Dialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 420,
+                  maxHeight: 480,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: TextField(
+                        autofocus: true,
+                        onChanged: (v) => setS(() => q = v.trim()),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 12),
+                        decoration: _dec(
+                          hint: 'Search office…',
+                          suffix: const Icon(Icons.search, size: 18),
+                        ),
+                      ),
+                    ),
+                    Divider(height: 1, color: Colors.grey.shade200),
+                    Expanded(
+                      child:
+                          list.isEmpty
+                              ? Center(
+                                child: Text(
+                                  'No office found',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey.shade500,
+                                  ),
+                                ),
+                              )
+                              : ListView.builder(
+                                itemCount: list.length,
+                                itemBuilder: (_, i) {
+                                  final o = list[i];
+                                  final sel = o.id == r.officeId;
+                                  return ListTile(
+                                    dense: true,
+                                    selected: sel,
+                                    selectedTileColor: primaryColor.withAlpha(
+                                      25,
+                                    ),
+                                    title: Text(
+                                      o.name,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 12,
+                                        fontWeight:
+                                            sel
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                      ),
+                                    ),
+                                    trailing:
+                                        sel
+                                            ? Icon(
+                                              Icons.check,
+                                              size: 16,
+                                              color: primaryColor,
+                                            )
+                                            : null,
+                                    onTap: () => Navigator.pop(ctx, o.id),
+                                  );
+                                },
+                              ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (picked == null) return;
+    setState(() {
+      r.officeId = picked;
+      _dirty = true;
+    });
+    await _applyOfficeHead(r, picked);
+  }
+
+  Future<void> _applyOfficeHead(_DistRow r, int officeId) async {
+    try {
+      final h = await _headService.getOfficeHead(officeId);
+      if (!mounted || r.officeId != officeId) return;
+
+      if (h == null) {
+        setState(() {
+          r.userId = null;
+          r.holderText.text = '';
+        });
+        MotionToast.warning(
+          title: const Text('No Office Head'),
+          description: const Text('This office has no assigned head.'),
+          toastAlignment: Alignment.center,
+        ).show(context);
+        return;
+      }
+
+      setState(() {
+        r.userId = h.userId;
+        r.holderText.text = h.userId;
+        _holderNames[h.userId] = h.fullName;
+        _dirty = true;
+      });
+    } catch (e) {
+      debugPrint('Fetch office head failed: $e');
+      if (!mounted) return;
+      MotionToast.error(
+        title: const Text('Failed'),
+        description: const Text('Could not load the office head.'),
+        toastAlignment: Alignment.center,
+      ).show(context);
+    }
+  }
+
+  // para lumabas ang pangalan ng mga existing rows pagka-load
+  Future<void> _loadHolderNames() async {
+    final ids = _rows.map((r) => r.officeId).whereType<int>().toSet();
+    await Future.wait(
+      ids.map((id) async {
+        try {
+          final h = await _headService.getOfficeHead(id);
+          if (h != null) _holderNames[h.userId] = h.fullName;
+        } catch (_) {}
+      }),
+    );
+    if (mounted) setState(() {});
+  }
 
   OutlineInputBorder _outline(Color c) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(8),
@@ -345,23 +578,24 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
     );
   }
 
-  Widget _check(String label, bool value, ValueChanged<bool> onChanged) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Checkbox(
-          value: value,
-          activeColor: primaryColor,
-          visualDensity: VisualDensity.compact,
-          onChanged: (v) {
-            onChanged(v ?? false);
-            _markDirty();
-          },
-        ),
-        Text(label, style: GoogleFonts.plusJakartaSans(fontSize: 12)),
-      ],
-    );
-  }
+  //Dont delete//
+  // Widget _check(String label, bool value, ValueChanged<bool> onChanged) {
+  //   return Row(
+  //     mainAxisSize: MainAxisSize.min,
+  //     children: [
+  //       Checkbox(
+  //         value: value,
+  //         activeColor: primaryColor,
+  //         visualDensity: VisualDensity.compact,
+  //         onChanged: (v) {
+  //           onChanged(v ?? false);
+  //           _markDirty();
+  //         },
+  //       ),
+  //       Text(label, style: GoogleFonts.plusJakartaSans(fontSize: 12)),
+  //     ],
+  //   );
+  // }
 
   Widget _hCell(String t, int flex, {bool blank = false}) => Expanded(
     flex: flex,
@@ -394,24 +628,24 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
         Row(
           children: [
             _hCell('Copy No.', _fNo),
-            _hCell('Copy Holder', _fHolder),
             _hCell('Office', _fOffice),
-            _hCell('Issuance', _fDate + _fRev + _fSig),
-            _hCell('Retrieval', _fDate + _fRev + _fSig),
+            _hCell('Copy Holder', _fHolder),
+            // _hCell('Issuance', _fDate + _fRev),
+            // _hCell('Retrieval', _fDate + _fRev),
             const SizedBox(width: _actionW),
           ],
         ),
         Row(
           children: [
             _hCell('', _fNo, blank: true),
-            _hCell('', _fHolder, blank: true),
             _hCell('', _fOffice, blank: true),
-            _hCell('Date', _fDate),
-            _hCell('Revision', _fRev),
-            _hCell('Signature', _fSig),
-            _hCell('Date', _fDate),
-            _hCell('Revision', _fRev),
-            _hCell('Signature', _fSig),
+            _hCell('', _fHolder, blank: true),
+            // _hCell('Date', _fDate),
+            // _hCell('Revision', _fRev),
+            // // _hCell('Signature', _fSig),
+            // _hCell('Date', _fDate),
+            // _hCell('Revision', _fRev),
+            // _hCell('Signature', _fSig),
             const SizedBox(width: _actionW),
           ],
         ),
@@ -449,26 +683,30 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
     decoration: _dec(hint: 'e.g. 00'),
   );
 
-  // Signature ay pinipirmahan sa printed copy, kaya blank box lang dito.
-  Widget _sigCell() => Container(
-    height: 40,
-    decoration: BoxDecoration(
-      color: Colors.grey.shade50,
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: Colors.grey.shade300),
-    ),
-  );
+  //Dont delete
+  // Widget _sigCell() => Container(
+  //   height: 40,
+  //   decoration: BoxDecoration(
+  //     color: Colors.grey.shade50,
+  //     borderRadius: BorderRadius.circular(8),
+  //     border: Border.all(color: Colors.grey.shade300),
+  //   ),
+  // );
 
   Widget _holderCell(_DistRow r) {
     if (widget.holders.isEmpty) {
-      return TextField(
-        controller: r.holderText,
-        onChanged: (v) {
-          r.userId = v.trim();
-          _markDirty();
-        },
-        style: GoogleFonts.plusJakartaSans(fontSize: 12),
-        decoration: _dec(hint: 'Copy holder (user id)'),
+      final id = r.userId;
+      final name = (id == null || id.isEmpty) ? null : (_holderNames[id] ?? id);
+      return InputDecorator(
+        decoration: _dec(),
+        child: Text(
+          name ?? 'Auto (office head)',
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 12,
+            color: name == null ? Colors.grey.shade500 : Colors.black87,
+          ),
+        ),
       );
     }
 
@@ -518,50 +756,44 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
   }
 
   Widget _officeCell(_DistRow r) {
-    if (widget.offices.isEmpty) {
+    final options = _officeOptions;
+
+    if (options.isEmpty) {
       return InputDecorator(
         decoration: _dec(),
         child: Text(
-          r.officeId == null ? '—' : 'Office #${r.officeId}',
-          style: GoogleFonts.plusJakartaSans(fontSize: 12),
+          _officesLoading
+              ? 'Loading offices…'
+              : (r.officeId == null ? '—' : 'Office #${r.officeId}'),
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 12,
+            color: Colors.grey.shade600,
+          ),
         ),
       );
     }
 
-    final items = <DropdownMenuItem<int>>[
-      for (final o in widget.offices)
-        DropdownMenuItem<int>(
-          value: o.id,
-          child: Text(o.name, overflow: TextOverflow.ellipsis),
-        ),
-    ];
     final cur = r.officeId;
-    if (cur != null && !widget.offices.any((o) => o.id == cur)) {
-      items.insert(
-        0,
-        DropdownMenuItem<int>(value: cur, child: Text('Office #$cur')),
-      );
-    }
+    final match = options.where((o) => o.id == cur);
+    final label =
+        cur == null
+            ? 'Select office…'
+            : (match.isNotEmpty ? match.first.name : 'Office #$cur');
 
-    return DropdownButtonFormField<int>(
-      key: ValueKey('off-${identityHashCode(r)}-$cur'),
-      value: cur,
-      isExpanded: true,
-      dropdownColor: Colors.white,
-      style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.black87),
-      hint: Text(
-        'Select office…',
-        style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => _pickOffice(r),
+      child: InputDecorator(
+        decoration: _dec(suffix: const Icon(Icons.arrow_drop_down, size: 20)),
+        child: Text(
+          label,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 12,
+            color: cur == null ? Colors.grey.shade500 : Colors.black87,
+          ),
+        ),
       ),
-      decoration: _dec(),
-      items: items,
-      onChanged: (v) {
-        if (v == null) return;
-        setState(() {
-          r.officeId = v;
-          _dirty = true;
-        });
-      },
     );
   }
 
@@ -584,27 +816,25 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
             ),
           ),
         ),
-        Expanded(flex: _fHolder, child: _holderCell(r)),
-        gap,
         Expanded(flex: _fOffice, child: _officeCell(r)),
         gap,
-        Expanded(
-          flex: _fDate,
-          child: _dateCell(r.issuanceDate, (d) => r.issuanceDate = d),
-        ),
+        Expanded(flex: _fHolder, child: _holderCell(r)),
         gap,
-        Expanded(flex: _fRev, child: _revCell(r.issuanceRev)),
-        gap,
-        Expanded(flex: _fSig, child: _sigCell()),
-        gap,
-        Expanded(
-          flex: _fDate,
-          child: _dateCell(r.retrievalDate, (d) => r.retrievalDate = d),
-        ),
-        gap,
-        Expanded(flex: _fRev, child: _revCell(r.retrievalRev)),
-        gap,
-        Expanded(flex: _fSig, child: _sigCell()),
+
+        // Expanded(
+        //   flex: _fDate,
+        //   child: _dateCell(r.issuanceDate, (d) => r.issuanceDate = d),
+        // ),
+        // gap,
+        // Expanded(flex: _fRev, child: _revCell(r.issuanceRev)),
+        // gap,
+        // Expanded(
+        //   flex: _fDate,
+        //   child: _dateCell(r.retrievalDate, (d) => r.retrievalDate = d),
+        // ),
+        // gap,
+        // Expanded(flex: _fRev, child: _revCell(r.retrievalRev)),
+        // gap,
         SizedBox(
           width: _actionW,
           child: IconButton(
@@ -676,6 +906,22 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
                 ),
               ),
               const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: _printPreview,
+                icon: const Icon(Icons.print_outlined, size: 18),
+                label: const Text(
+                  'Print Preview',
+                  style: TextStyle(fontSize: 12),
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: primaryColor,
+                  side: BorderSide(color: primaryColor),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
               ElevatedButton(
                 onPressed: _saving ? null : save,
                 style: ElevatedButton.styleFrom(
@@ -711,13 +957,13 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
                 width: 320,
                 child: _info('Document Title', widget.documentTitle()),
               ),
-              SizedBox(width: 170, child: _postingDateField()),
-              _check('Controlled Copy', _controlled, (v) {
-                setState(() => _controlled = v);
-              }),
-              _check('Master Copy', _master, (v) {
-                setState(() => _master = v);
-              }),
+              // SizedBox(width: 170, child: _postingDateField()),
+              // _check('Controlled Copy', _controlled, (v) {
+              //   setState(() => _controlled = v);
+              // }),
+              // _check('Master Copy', _master, (v) {
+              //   setState(() => _master = v);
+              // }),
             ],
           ),
           Padding(
@@ -804,20 +1050,28 @@ class _DistRow {
     retrievalDate: validDate(m.retrievalDate),
   );
 
-  OfficeDocumentDistribution toModel(int parentId, {bool deleted = false}) =>
-      OfficeDocumentDistribution(
-        id: source?.id ?? 0,
-        isDeleted: deleted,
-        rowVersion: source?.rowVersion,
-        policyAndProcedureOfficeDocumentDistributionId:
-            source?.policyAndProcedureOfficeDocumentDistributionId ?? parentId,
-        copyHolderUserId: userId,
-        officeId: officeId,
-        issuanceDate: issuanceDate,
-        issuanceRevision: issuanceRev.text.trim(),
-        retrievalDate: retrievalDate,
-        retrievalRevision: retrievalRev.text.trim(),
-      );
+  // Issuance comes from the policy's effectivity date and revision.
+  OfficeDocumentDistribution toModel(
+    int parentId, {
+    bool deleted = false,
+    DateTime? effectivity,
+    String? revision,
+  }) => OfficeDocumentDistribution(
+    id: source?.id ?? 0,
+    isDeleted: deleted,
+    rowVersion: source?.rowVersion,
+    policyAndProcedureOfficeDocumentDistributionId:
+        source?.policyAndProcedureOfficeDocumentDistributionId ?? parentId,
+    copyHolderUserId: userId,
+    officeId: officeId,
+    issuanceDate: effectivity ?? issuanceDate,
+    issuanceRevision:
+        (revision?.trim().isNotEmpty ?? false)
+            ? revision!.trim()
+            : issuanceRev.text.trim(),
+    retrievalDate: retrievalDate,
+    retrievalRevision: retrievalRev.text.trim(),
+  );
 
   void dispose() {
     holderText.dispose();
