@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -9,6 +11,7 @@ import 'package:imis/qms_documents/models/pap_history_log.dart';
 import 'package:imis/qms_documents/models/pap_signatory.dart';
 import 'package:imis/qms_documents/models/procedures.dart';
 import 'package:imis/qms_documents/office_document_distribution/pages/document_distribution_tab.dart';
+import 'package:imis/qms_documents/office_document_distribution/services/office_document_distribution_service.dart';
 import 'package:imis/qms_documents/pages/dcrrf_tab.dart';
 import 'package:imis/qms_documents/dcrrf/services/dcrrf_history_service.dart';
 import 'package:imis/qms_documents/pages/flowchart_builder.dart';
@@ -77,6 +80,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   final _papHistoryLog = PapHistoryLogService(Dio());
   final _dcrrfKey = GlobalKey<DcrrfTabState>();
   final _dcrrfService = PapDcrrfService(Dio());
+  final _distService = OfficeDocumentDistributionService(Dio());
   String _initiatorName = '';
 
   final _policyService = PolicyProcedureService(Dio());
@@ -137,7 +141,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   bool _hydrated = false;
 
   bool _ready = false;
-
+  bool _loaded = false;
   static const _autoDelay = Duration(milliseconds: 800);
   Timer? _autoTimer;
   Timer? _pollTimer;
@@ -148,7 +152,22 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   bool _submitted = false;
   String _lastSig = '';
   DateTime? _lastAutoSave;
+  static const _spacingCss = '''
+<style>
+  p, li, h1, h2, h3, h4, h5, h6, p span, li span, p font, li font {
+    line-height: 1.35 !important;
+  }
+  p, h1, h2, h3, h4, h5, h6, ul, ol {
+    margin-top: 6pt !important;
+    margin-bottom: 6pt !important;
+  }
+  li, li p {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+</style>''';
 
+  String _cleanBody(String raw) => '$_spacingCss${sanitize(raw)}';
   bool get _canAutoSave =>
       !_submitted &&
       _canDraft &&
@@ -202,16 +221,12 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   Future<void> _autoSave() async {
     if (!mounted || !_canAutoSave || _submitted) return;
 
-    // A manual save/submit or another autosave is already running.
-    // Keep the dirty flag; the finally block will schedule another attempt.
     if (_saving || _autoSaving) return;
 
     _autoTimer?.cancel();
     _autoSaving = true;
 
     try {
-      // Read the latest content from every mounted HTML editor and combine
-      // it with the latest header and flowchart data before sending the draft.
       final htmlText = await _currentHtml();
       final sig = _signature();
 
@@ -490,6 +505,17 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       _ready = true;
     });
 
+    // try {
+    //   await _loadSections();
+    //   await _hydrateFromServer();
+    //   await _loadOffices();
+    //   if ((widget.initialHtml ?? '').isNotEmpty) await _refreshPages();
+    // } catch (e) {
+    //   debugPrint('Init failed: $e');
+    // } finally {
+    //   _autoEnabled = true;
+    //   if (!confirmOnly && !_submitted) _startAutoPoll();
+    // }
     try {
       await _loadSections();
       await _hydrateFromServer();
@@ -500,8 +526,8 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
     } finally {
       _autoEnabled = true;
       if (!confirmOnly && !_submitted) _startAutoPoll();
+      if (mounted) setState(() => _loaded = true);
     }
-
     if (confirmOnly && mounted) {
       await _loadPreview();
     }
@@ -1060,7 +1086,8 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   }
 
   Future<void> _refreshPages([String? body]) async {
-    body ??= sanitize(await _currentHtml());
+    // body ??= sanitize(await _currentHtml());
+    body ??= _cleanBody(await _currentHtml());
     final n = await _countPages(
       buildPreviewDocument(_buildHeaderHtml(), body, _buildSignatoryHtml()),
     );
@@ -1077,8 +1104,8 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
     });
     try {
       final (rawBody, hdr) = await _previewSource();
-      final body = sanitize(rawBody);
-
+      // final body = sanitize(rawBody);
+      final body = _cleanBody(rawBody);
       final n = await _countPages(
         buildPreviewDocument(
           _buildHeaderHtml(hdr),
@@ -1292,6 +1319,35 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
               : _tab == 0
               ? (_confirmOnly ? _buildConfirmFooter() : _buildFooter(isLast))
               : null,
+
+      // body: Padding(
+      //   padding: const EdgeInsets.all(10),
+      //   child:
+      //       !_ready
+      //           ? const Center(
+      //             child: CircularProgressIndicator(color: primaryColor),
+      //           )
+      //           : Column(
+      //             crossAxisAlignment: CrossAxisAlignment.stretch,
+      //             children: [
+      //               _buildTopTabs(),
+      //               gap8px,
+      //               Expanded(
+      //                 child: IndexedStack(
+      //                   index: _tab,
+      //                   children: [
+      //                     _buildPolicyBody(isSmall),
+      //                     _buildHistoryTab(),
+      //                     _buildDcrrfTab(),
+      //                     _buildDistributionTab(),
+      //                     for (int i = 3; i < _tabs.length; i++)
+      //                       _buildPlaceholderTab(_tabs[i]),
+      //                   ],
+      //                 ),
+      //               ),
+      //             ],
+      //           ),
+      // ),
       body: Padding(
         padding: const EdgeInsets.all(10),
         child:
@@ -1305,15 +1361,33 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
                     _buildTopTabs(),
                     gap8px,
                     Expanded(
-                      child: IndexedStack(
-                        index: _tab,
+                      child: Stack(
                         children: [
-                          _buildPolicyBody(isSmall),
-                          _buildHistoryTab(),
-                          _buildDcrrfTab(),
-                          _buildDistributionTab(),
-                          for (int i = 3; i < _tabs.length; i++)
-                            _buildPlaceholderTab(_tabs[i]),
+                          Offstage(
+                            offstage: !_loaded,
+                            child: IndexedStack(
+                              index: _tab,
+                              children: [
+                                _buildPolicyBody(isSmall),
+                                _buildHistoryTab(),
+                                _buildDcrrfTab(),
+                                _buildDistributionTab(),
+                                for (int i = 3; i < _tabs.length; i++)
+                                  _buildPlaceholderTab(_tabs[i]),
+                              ],
+                            ),
+                          ),
+                          if (!_loaded)
+                            const Positioned.fill(
+                              child: ColoredBox(
+                                color: mainBgColor,
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                    color: primaryColor,
+                                  ),
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -1862,22 +1936,22 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  OutlinedButton.icon(
-                    onPressed: _addLogRow,
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text(
-                      'Add Row',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: primaryColor,
-                      side: BorderSide(color: primaryColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
+                  // OutlinedButton.icon(
+                  //   onPressed: _addLogRow,
+                  //   icon: const Icon(Icons.add, size: 18),
+                  //   label: const Text(
+                  //     'Add Row',
+                  //     style: TextStyle(fontSize: 12),
+                  //   ),
+                  //   style: OutlinedButton.styleFrom(
+                  //     foregroundColor: primaryColor,
+                  //     side: BorderSide(color: primaryColor),
+                  //     shape: RoundedRectangleBorder(
+                  //       borderRadius: BorderRadius.circular(8),
+                  //     ),
+                  //   ),
+                  // ),
+                  // const SizedBox(width: 8),
                   ElevatedButton(
                     onPressed: _savingLog ? null : _saveHistory,
                     style: ElevatedButton.styleFrom(
@@ -2026,6 +2100,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       procedureId: _id,
       header: _localHeader,
       initiatorName: _initiatorName,
+      initiatorUserId: _userId,
       service: _dcrrfService,
     );
   }
@@ -2875,17 +2950,13 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       procedureId: _id,
       documentCode: () => _hdr['docCode']!.text.trim(),
       documentTitle: () => _hdr['title']!.text.trim(),
-      onLoad: (id) async {
-        // TODO: service.getByProcedureId(id)
-        return null;
-      },
+      effectivityDate: () => _effectivityDate,
+      revision: () => _hdr['revision']!.text.trim(),
+      onLoad: (id) => _distService.getByProcedureId(id),
+      onSave: (doc) => _distService.save(doc),
       offices: [
         for (final o in _offices) DistributionOffice(id: o.id, name: o.name),
       ],
-      onSave: (doc) async {
-        // TODO: service.save(doc)
-        return doc;
-      },
     );
   }
 
