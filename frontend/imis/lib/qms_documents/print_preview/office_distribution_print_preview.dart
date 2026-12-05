@@ -30,6 +30,7 @@ class DistributionPrintData {
   final List<DistributionPrintRow> rows;
   final String formCode;
 
+  /// Pads with blank rows up to this count (for handwritten entries).
   final int minRows;
 
   const DistributionPrintData({
@@ -93,7 +94,7 @@ class DistributionPrintPreview {
 <head>
 <meta charset="utf-8">
 <title>Document Distribution List</title>
-<style>@page { size: 297mm 210mm; margin: 0; }</style>
+<style>@page { size: landscape; margin: 0; }</style>
 <style>$_css</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -121,8 +122,8 @@ class DistributionPrintPreview {
     <table class="dist">
       <colgroup>
         <col style="width:5.3%"><col style="width:12%"><col style="width:13.1%">
-        <col style="width:8%"><col style="width:7.1%"><col style="width:16.4%">
-        <col style="width:8%"><col style="width:10%"><col style="width:20.1%">
+        <col style="width:10%"><col style="width:8.5%"><col style="width:16.3%">
+        <col style="width:10%"><col style="width:8.5%"><col style="width:16.3%">
       </colgroup>
       <tbody>
         <tr>
@@ -189,7 +190,7 @@ class DistributionPrintPreview {
   .top .lines { text-align: center; line-height: 1.15; padding-top: 2mm; font-size: 12pt; }
   .top .lines .center { font-weight: bold; text-transform: uppercase; }
   .logo-box {
-    position: absolute; left: 50mm; top: 0;
+    position: absolute; left: calc(50% - 85mm); top: 0;
     width: 22mm; height: 22mm; overflow: hidden;
   }
   .logo-box img {
@@ -221,6 +222,9 @@ class DistributionPrintPreview {
       break-after: page; page-break-after: always;
     }
     .pg:last-child { break-after: auto; page-break-after: auto; }
+    /* follow whatever paper size is selected in the print dialog */
+    .pg { width: 100%; height: auto; overflow: visible; padding: 12mm 12mm 0; }
+    table.dist tr { break-inside: avoid; page-break-inside: avoid; }
   }
 ''';
 
@@ -255,14 +259,20 @@ function fit() {
   wrap.style.zoom = Math.min(1, window.innerWidth / need);
 }
 
-async function downloadPdf() {
-  var btn = document.getElementById('btnPdf');
+function downloadPdf() {
+  return makePdf('btnPdf', function (pdf) {
+    pdf.save('document-distribution-list.pdf');
+  });
+}
+
+async function makePdf(buttonId, done) {
+  var btn = document.getElementById(buttonId);
   var label = btn.textContent;
   var wrap = document.querySelector('.wrap');
   var oldZoom = wrap.style.zoom;
 
   if (!window.jspdf || !window.html2canvas) {
-    alert('Unable to load the PDF library. Check your internet connection, or use Print instead.');
+    alert('Unable to load the PDF library. Check your internet connection.');
     return;
   }
 
@@ -280,10 +290,10 @@ async function downloadPdf() {
       });
       pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 297, 209);
     }
-    pdf.save('document-distribution-list.pdf');
+    done(pdf);
   } catch (e) {
     console.error(e);
-    alert('Failed to generate the PDF. Try Print and choose Save as PDF.');
+    alert('Failed to generate the PDF. Please try again.');
   } finally {
     wrap.style.zoom = oldZoom;
     btn.disabled = false;
