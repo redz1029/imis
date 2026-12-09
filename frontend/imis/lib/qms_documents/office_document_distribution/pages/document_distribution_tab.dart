@@ -6,10 +6,8 @@ import 'package:imis/common_services/common_service.dart';
 import 'package:imis/constant/constant.dart';
 import 'package:imis/qms_documents/office_document_distribution/models/office_document_distribution.dart';
 import 'package:imis/qms_documents/office_document_distribution/models/policy_and_procedure_office_document.dart';
-import 'package:imis/qms_documents/office_document_distribution/services/office_document_distribution_service.dart';
 import 'package:imis/qms_documents/office_document_distribution/services/office_head_service.dart';
 import 'package:imis/qms_documents/print_preview/office_distribution_print_preview.dart';
-import 'package:intl/intl.dart';
 import 'package:motion_toast/motion_toast.dart';
 
 class DistributionHolder {
@@ -67,8 +65,8 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
   static const _fNo = 2;
   static const _fHolder = 7;
   static const _fOffice = 7;
-  static const _fDate = 4;
-  static const _fRev = 3;
+  // static const _fDate = 4;
+  // static const _fRev = 3;
   // static const _fSig = 4;
   static const double _actionW = 44;
   static const double _minTableW = 1200;
@@ -85,7 +83,6 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
   bool _dirty = false;
   String? _error;
   bool get dirty => _dirty;
-  final _documentDistribution = OfficeDocumentDistributionService(Dio());
   final _headService = OfficeHeadService(Dio());
   final Map<String, String> _holderNames = {};
   final _common = CommonService(Dio());
@@ -189,10 +186,6 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
     }
   }
 
-  void _markDirty() {
-    if (!_dirty) setState(() => _dirty = true);
-  }
-
   void _addRow() => setState(() {
     _rows.add(_DistRow());
     _dirty = true;
@@ -207,15 +200,6 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
     }
     _dirty = true;
   });
-
-  Future<DateTime?> _pick(DateTime? current) {
-    return showDatePicker(
-      context: context,
-      initialDate: current ?? DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-  }
 
   String? _validate() {
     for (var i = 0; i < _rows.length; i++) {
@@ -536,46 +520,46 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
     ],
   );
 
-  Widget _postingDateField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Posting Date',
-          style: TextStyle(fontSize: 11, color: Colors.grey),
-        ),
-        const SizedBox(height: 4),
-        InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: () async {
-            final d = await _pick(_postingDate);
-            if (d == null) return;
-            setState(() {
-              _postingDate = d;
-              _dirty = true;
-            });
-          },
-          child: InputDecorator(
-            decoration: _dec(
-              suffix: const Icon(Icons.calendar_today_outlined, size: 16),
-            ),
-            child: Text(
-              _postingDate == null
-                  ? 'Select date'
-                  : DateFormat('MMM d, y').format(_postingDate!),
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                color:
-                    _postingDate == null
-                        ? Colors.grey.shade500
-                        : Colors.black87,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  // Widget _postingDateField() {
+  //   return Column(
+  //     crossAxisAlignment: CrossAxisAlignment.start,
+  //     children: [
+  //       const Text(
+  //         'Posting Date',
+  //         style: TextStyle(fontSize: 11, color: Colors.grey),
+  //       ),
+  //       const SizedBox(height: 4),
+  //       InkWell(
+  //         borderRadius: BorderRadius.circular(8),
+  //         onTap: () async {
+  //           final d = await _pick(_postingDate);
+  //           if (d == null) return;
+  //           setState(() {
+  //             _postingDate = d;
+  //             _dirty = true;
+  //           });
+  //         },
+  //         child: InputDecorator(
+  //           decoration: _dec(
+  //             suffix: const Icon(Icons.calendar_today_outlined, size: 16),
+  //           ),
+  //           child: Text(
+  //             _postingDate == null
+  //                 ? 'Select date'
+  //                 : DateFormat('MMM d, y').format(_postingDate!),
+  //             style: GoogleFonts.plusJakartaSans(
+  //               fontSize: 12,
+  //               color:
+  //                   _postingDate == null
+  //                       ? Colors.grey.shade500
+  //                       : Colors.black87,
+  //             ),
+  //           ),
+  //         ),
+  //       ),
+  //     ],
+  //   );
+  // }
 
   //Dont delete//
   // Widget _check(String label, bool value, ValueChanged<bool> onChanged) {
@@ -652,35 +636,35 @@ class DocumentDistributionTabState extends State<DocumentDistributionTab> {
     );
   }
 
-  Widget _dateCell(DateTime? value, ValueChanged<DateTime> onPicked) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: () async {
-        final d = await _pick(value);
-        if (d == null) return;
-        onPicked(d);
-        setState(() => _dirty = true);
-      },
-      child: InputDecorator(
-        decoration: _dec(),
-        child: Text(
-          value == null ? 'Select' : DateFormat('MMM d, y').format(value),
-          overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 12,
-            color: value == null ? Colors.grey.shade500 : Colors.black87,
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _dateCell(DateTime? value, ValueChanged<DateTime> onPicked) {
+  //   return InkWell(
+  //     borderRadius: BorderRadius.circular(8),
+  //     onTap: () async {
+  //       final d = await _pick(value);
+  //       if (d == null) return;
+  //       onPicked(d);
+  //       setState(() => _dirty = true);
+  //     },
+  //     child: InputDecorator(
+  //       decoration: _dec(),
+  //       child: Text(
+  //         value == null ? 'Select' : DateFormat('MMM d, y').format(value),
+  //         overflow: TextOverflow.ellipsis,
+  //         style: GoogleFonts.plusJakartaSans(
+  //           fontSize: 12,
+  //           color: value == null ? Colors.grey.shade500 : Colors.black87,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
-  Widget _revCell(TextEditingController c) => TextField(
-    controller: c,
-    onChanged: (_) => _markDirty(),
-    style: GoogleFonts.plusJakartaSans(fontSize: 12),
-    decoration: _dec(hint: 'e.g. 00'),
-  );
+  // Widget _revCell(TextEditingController c) => TextField(
+  //   controller: c,
+  //   onChanged: (_) => _markDirty(),
+  //   style: GoogleFonts.plusJakartaSans(fontSize: 12),
+  //   decoration: _dec(hint: 'e.g. 00'),
+  // );
 
   //Dont delete
   // Widget _sigCell() => Container(
