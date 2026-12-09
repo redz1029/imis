@@ -4,10 +4,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:imis/constant/constant.dart';
+import 'package:imis/qms_documents/models/pap_signatory.dart';
 import 'package:imis/qms_documents/models/procedures.dart';
 import 'package:imis/qms_documents/services/procedures_service.dart';
 import 'package:imis/widgets/common/pagination_controls.dart';
 import 'package:imis/widgets/dialog/delete_dialog.dart';
+import 'package:intl/intl.dart';
 import 'package:motion_toast/motion_toast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/auth_util.dart';
@@ -26,8 +28,8 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
 
   late final ProceduresService _service = ProceduresService(Dio());
 
-  List<Procedures> _items = [];
-  int _totalItems = 0;
+  List<Procedures> _allItems = [];
+  String _statusFilter = 'All';
   bool _isLoading = false;
   int _currentPage = 1;
   String _query = '';
@@ -36,6 +38,8 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
   bool _editing = false;
   Procedures? _editingProc;
   int _editorSeed = 0;
+
+  static const _statusTabs = ['All', 'Draft', 'Pending', 'Approved'];
 
   static const _months = [
     'January',
@@ -99,7 +103,60 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
     'effectivity': _fmtDate(p.effectiveDate),
   };
 
-  bool _isDraft(Procedures p) => p.isDraft ?? true;
+  // ---------------- Status ----------------
+
+  bool _isSigned(PapSignatory s) =>
+      s.dateSigned != null && s.dateSigned!.year > 1900;
+
+  List<PapSignatory> _signatoriesOf(Procedures p) =>
+      (p.papSignatories ?? <PapSignatory>[])
+          .where((s) => s.isDeleted != true)
+          .toList()
+        ..sort((a, b) => (a.orderLevel ?? 0).compareTo(b.orderLevel ?? 0));
+
+  PapSignatory? _nextSignatory(Procedures p) {
+    for (final s in _signatoriesOf(p)) {
+      if (!_isSigned(s)) return s;
+    }
+    return null;
+  }
+
+  String _statusOf(Procedures p) {
+    if (p.isDraft ?? true) return 'Draft';
+    if (_signatoriesOf(p).isEmpty || _nextSignatory(p) != null) {
+      return 'Pending';
+    }
+    return 'Approved';
+  }
+
+  Color _statusColor(String status) => switch (status) {
+    'Approved' => kSuccess,
+    'Pending' => Colors.orange.shade600,
+    'Draft' => Colors.grey.shade600,
+    _ => primaryColor,
+  };
+
+  IconData _statusIcon(String status) => switch (status) {
+    'Draft' => Icons.edit_note_rounded,
+    'Pending' => Icons.pending_actions_rounded,
+    'Approved' => Icons.check_circle_rounded,
+    _ => Icons.list_alt_rounded,
+  };
+
+  String _cleanName(String? name) => (name ?? '').replaceAll('..', '.').trim();
+
+  List<Procedures> get _filtered =>
+      _statusFilter == 'All'
+          ? _allItems
+          : _allItems.where((p) => _statusOf(p) == _statusFilter).toList();
+
+  int _countOf(String status) =>
+      status == 'All'
+          ? _allItems.length
+          : _allItems.where((p) => _statusOf(p) == status).length;
+
+  List<Procedures> get _pageItems =>
+      _filtered.skip((_currentPage - 1) * _pageSize).take(_pageSize).toList();
 
   void _toast(String msg, {bool error = false}) {
     if (!mounted) return;
@@ -111,18 +168,22 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
     try {
       final result = await _service.getProceduresList(
-        page: _currentPage,
-        pageSize: _pageSize,
+        page: 1,
+        pageSize: 1000,
         search: _query.trim().isEmpty ? null : _query.trim(),
         roleId: _roleId,
       );
       if (!mounted) return;
       setState(() {
-        _items = result.items.toList();
-        _totalItems = result.totalCount;
+        _allItems = result.items.toList();
+        final lastPage = (_filtered.length / _pageSize).ceil();
+        if (_currentPage > lastPage) {
+          _currentPage = lastPage < 1 ? 1 : lastPage;
+        }
       });
     } catch (e) {
       _toast('$e', error: true);
@@ -178,13 +239,251 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
               try {
                 await _service.delete(p.id!);
                 _toast('Procedure deleted successfully');
-                if (_items.length == 1 && _currentPage > 1) _currentPage--;
                 await _load();
               } catch (e) {
                 _toast('$e', error: true);
               }
             },
           ),
+    );
+  }
+
+  void _showTimeline(Procedures p) {
+    final status = _statusOf(p);
+    final signatories = _signatoriesOf(p);
+    final next = _nextSignatory(p);
+    final nextIndex = next == null ? -1 : signatories.indexOf(next);
+
+    showDialog(
+      context: context,
+      builder:
+          (ctx) => Dialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380, maxHeight: 560),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: _statusColor(status).withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(
+                            Icons.route_outlined,
+                            color: _statusColor(status),
+                            size: 18,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Approval Timeline',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close, size: 18),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      p.title ?? '',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Divider(height: 1),
+                    const SizedBox(height: 12),
+                    Flexible(
+                      child:
+                          status == 'Draft' || signatories.isEmpty
+                              ? _timelineEmpty(
+                                status == 'Draft'
+                                    ? 'This document is still in Draft stage.'
+                                    : 'No signatories found',
+                              )
+                              : ListView.builder(
+                                shrinkWrap: true,
+                                itemCount: signatories.length,
+                                itemBuilder:
+                                    (_, i) => _timelineTile(
+                                      signatories[i],
+                                      isDone: _isSigned(signatories[i]),
+                                      isPending: i == nextIndex,
+                                      isLast: i == signatories.length - 1,
+                                    ),
+                              ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+    );
+  }
+
+  Widget _timelineEmpty(String message) {
+    return Center(
+      heightFactor: 1,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.hourglass_empty, size: 40, color: Colors.grey.shade400),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _timelineTile(
+    PapSignatory s, {
+    required bool isDone,
+    required bool isPending,
+    required bool isLast,
+  }) {
+    final color =
+        isDone
+            ? kSuccess
+            : isPending
+            ? Colors.orange.shade600
+            : Colors.grey.shade400;
+
+    final rawLabel = (s.label ?? '').trim();
+    final label =
+        (s.orderLevel ?? 0) == 0
+            ? 'Prepared by'
+            : rawLabel.isEmpty
+            ? 'Signatory'
+            : rawLabel;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 28,
+            child: Column(
+              children: [
+                Container(
+                  width: 14,
+                  height: 14,
+                  margin: const EdgeInsets.only(top: 2),
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                  child:
+                      isDone
+                          ? const Icon(
+                            Icons.check,
+                            size: 9,
+                            color: Colors.white,
+                          )
+                          : null,
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.symmetric(vertical: 2),
+                      color: isDone ? kSuccess : Colors.grey.shade200,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _cleanName(s.signatoryName),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1A1D23),
+                    ),
+                  ),
+                  if (isDone)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        'Signed on ${DateFormat('MMMM d, y').format(s.dateSigned!.toLocal())}',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontStyle: FontStyle.italic,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ),
+                  gap8px,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      isDone
+                          ? 'Done'
+                          : isPending
+                          ? 'Pending'
+                          : 'Waiting',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: color,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -204,7 +503,8 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
     }
 
     final isMobile = MediaQuery.of(context).size.width < 600;
-    final rows = _items;
+    final rows = _pageItems;
+    final total = _filtered.length;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
@@ -235,6 +535,7 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    _buildStatusTabs(),
                     if (!isMobile) _buildTableHeader(),
                     const SizedBox(height: 5),
                     Expanded(
@@ -277,18 +578,16 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
                         children: [
                           PaginationInfo(
                             currentPage: _currentPage,
-                            totalItems: _totalItems,
+                            totalItems: total,
                             itemsPerPage: _pageSize,
                           ),
                           PaginationControls(
                             currentPage: _currentPage,
-                            totalItems: _totalItems,
+                            totalItems: total,
                             itemsPerPage: _pageSize,
                             isLoading: _isLoading,
-                            onPageChanged: (page) {
-                              setState(() => _currentPage = page);
-                              _load();
-                            },
+                            onPageChanged:
+                                (page) => setState(() => _currentPage = page),
                           ),
                           const SizedBox(width: 60),
                         ],
@@ -309,6 +608,172 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
                 child: const Icon(Icons.add, color: Colors.white),
               )
               : null,
+    );
+  }
+
+  Widget _buildStatusTabs() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [for (final label in _statusTabs) _statusTab(label)],
+        ),
+      ),
+    );
+  }
+
+  Widget _statusTab(String label) {
+    final selected = _statusFilter == label;
+    final color =
+        selected
+            ? primaryColor
+            : label == 'All'
+            ? Colors.grey.shade600
+            : _statusColor(label);
+    final textColor = selected ? primaryColor : Colors.grey.shade600;
+
+    return InkWell(
+      onTap:
+          () => setState(() {
+            _statusFilter = label;
+            _currentPage = 1;
+          }),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        margin: const EdgeInsets.only(right: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: selected ? primaryColor : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(_statusIcon(label), size: 14, color: color),
+            const SizedBox(width: 5),
+            Text(
+              label == 'Pending' ? 'For Approval' : label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: textColor,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color:
+                    selected
+                        ? primaryColor.withValues(alpha: 0.12)
+                        : Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                '${_countOf(label)}',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _statusCell(Procedures p) {
+    final status = _statusOf(p);
+    final draft = status == 'Draft';
+    final color = _statusColor(status);
+    final nextName =
+        status == 'Pending' ? _cleanName(_nextSignatory(p)?.signatoryName) : '';
+
+    return Tooltip(
+      message: 'View approval timeline',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _showTimeline(p),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color:
+                      draft
+                          ? Colors.grey.shade200
+                          : color.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      status,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: draft ? FontWeight.w500 : FontWeight.w600,
+                        color: color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (nextName.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 3, left: 10),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'Awaiting ',
+                          style: TextStyle(color: Colors.grey.shade500),
+                        ),
+                        TextSpan(
+                          text: nextName,
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -336,7 +801,7 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
     final width = MediaQuery.of(context).size.width;
     final isSmall = width < 900;
     final isXSmall = width < 700;
-    final count = _totalItems;
+    final count = _allItems.length;
 
     return Container(
       width: double.infinity,
@@ -431,47 +896,48 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             child: Row(
               children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 400),
-                  child: SizedBox(
-                    height: 38,
-                    width: 400,
-                    child: TextField(
-                      controller: _searchCtrl,
-                      style: GoogleFonts.plusJakartaSans(fontSize: 12),
-                      onChanged: _onSearchChanged,
-                      decoration: InputDecoration(
-                        hintText: 'Search title, doc. code, section...',
-                        hintStyle: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade500,
-                        ),
-                        prefixIcon: const Icon(Icons.search, size: 18),
-                        suffixIcon:
-                            _query.isEmpty
-                                ? null
-                                : IconButton(
-                                  icon: const Icon(Icons.close, size: 16),
-                                  onPressed: () {
-                                    _searchCtrl.clear();
-                                    _onSearchChanged('');
-                                  },
-                                ),
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: primaryColor),
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 400),
+                    child: SizedBox(
+                      height: 38,
+                      child: TextField(
+                        controller: _searchCtrl,
+                        style: GoogleFonts.plusJakartaSans(fontSize: 12),
+                        onChanged: _onSearchChanged,
+                        decoration: InputDecoration(
+                          hintText: 'Search title, doc. code, section...',
+                          hintStyle: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade500,
+                          ),
+                          prefixIcon: const Icon(Icons.search, size: 18),
+                          suffixIcon:
+                              _query.isEmpty
+                                  ? null
+                                  : IconButton(
+                                    icon: const Icon(Icons.close, size: 16),
+                                    onPressed: () {
+                                      _searchCtrl.clear();
+                                      _onSearchChanged('');
+                                    },
+                                  ),
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(color: primaryColor),
+                          ),
                         ),
                       ),
                     ),
@@ -507,18 +973,6 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
     );
   }
 
-  Widget _statusText(Procedures p, {double size = 12}) {
-    final draft = _isDraft(p);
-    return Text(
-      draft ? 'Draft' : 'Submitted',
-      style: TextStyle(
-        fontSize: size,
-        fontWeight: FontWeight.w600,
-        color: draft ? Colors.orange.shade700 : Colors.green.shade700,
-      ),
-    );
-  }
-
   Widget _buildDesktopRow(int no, Procedures p) {
     const cell = TextStyle(fontSize: 12);
     return Container(
@@ -538,7 +992,7 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
             flex: 2,
             child: Align(
               alignment: Alignment.centerLeft,
-              child: _statusText(p),
+              child: _statusCell(p),
             ),
           ),
           Expanded(
@@ -552,7 +1006,6 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
                     onPressed: () => _openEditorById(p.id),
                   ),
                 ),
-                //  _openEditor(proc: p),
                 Tooltip(
                   message: 'Delete',
                   child: IconButton(
@@ -593,7 +1046,7 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
                 color: Theme.of(context).cardColor,
                 icon: const Icon(Icons.more_vert),
                 onSelected: (v) {
-                  if (v == 'edit') _openEditor(proc: p);
+                  if (v == 'edit') _openEditorById(p.id);
                   if (v == 'delete') _confirmDelete(p);
                 },
                 itemBuilder:
@@ -627,6 +1080,8 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
             ],
           ),
           const SizedBox(height: 8),
+          _statusCell(p),
+          const SizedBox(height: 8),
           Text('Title: ${p.title ?? ''}', style: const TextStyle(fontSize: 12)),
           const SizedBox(height: 4),
           Text(
@@ -637,13 +1092,6 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
           Text(
             'Section: ${p.officeName ?? ''}',
             style: const TextStyle(fontSize: 12),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              const Text('Status: ', style: TextStyle(fontSize: 12)),
-              _statusText(p),
-            ],
           ),
         ],
       ),
