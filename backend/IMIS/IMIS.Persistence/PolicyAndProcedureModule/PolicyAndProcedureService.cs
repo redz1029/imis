@@ -267,6 +267,7 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
             EnsureHistoryLog(pap);
             EnsureDCRRF(pap);
             EnsureOfficeDocumentDistribution(pap);
+            EnsureOverAllOfficeDocumentDistribution(pap);
 
             await _repository.GetDbContext().SaveChangesAsync(cancellationToken);
 
@@ -320,6 +321,7 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
             var historyLog = EnsureHistoryLog(pap);
             var distribution = EnsureOfficeDocumentDistribution(pap);
+            var overalldistribution = EnsureOverAllOfficeDocumentDistribution(pap);
 
             if (isLastTemplateSignatory)
             {
@@ -331,6 +333,10 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
                 distribution.IsMasterCopy = true;
                 distribution.IsControlledCopy = true;
+
+                overalldistribution.IsMasterCopy = true;
+                overalldistribution.IsControlledCopy = true;
+
             }
 
             EnsureDCRRF(pap);
@@ -414,6 +420,29 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
             return distribution;
         }
 
+        private PolicyAndProcedureOverAllDocumentsDistribution EnsureOverAllOfficeDocumentDistribution(PolicyAndProcedure pap)
+        {
+            pap.OverAllDocumentDistributionList ??= new List<PolicyAndProcedureOverAllDocumentsDistribution>();
+
+            var distribution = pap.OverAllDocumentDistributionList
+                .Where(d => !d.IsDeleted)
+                .OrderByDescending(d => d.Id)
+                .FirstOrDefault();
+
+            if (distribution == null)
+            {
+                distribution = new PolicyAndProcedureOverAllDocumentsDistribution
+                {
+                    Id = 0,
+                    PolicyAndProcedureId = pap.Id
+                };
+
+                pap.OverAllDocumentDistributionList.Add(distribution);
+            }
+
+            return distribution;
+        }
+
 
         private async Task<PolicyAndProcedure> SaveFieldsAsync(PolicyAndProcedureDto dto, CancellationToken ct)
         {
@@ -427,6 +456,7 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                 pap.HistoryLogs = new List<PolicyAndProcedureHistoryLog>();
                 pap.DCRRFs = new List<PolicyAndProcedureDCRRF>();
                 pap.OfficeDocumentDistributions = new List<PolicyAndProcedureOfficeDocumentDistribution>();
+                pap.OverAllDocumentDistributionList = new List<PolicyAndProcedureOverAllDocumentsDistribution>();
                 context.Set<PolicyAndProcedure>().Add(pap);
             }
             else

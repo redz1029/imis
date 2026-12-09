@@ -16690,6 +16690,89 @@ namespace IMIS.Persistence.Migrations
                     b.ToTable("PolicyAndProcedureOfficeDocumentDistributionList");
                 });
 
+            modelBuilder.Entity("IMIS.Domain.PolicyAndProcedureOverAllDocumentsDistribution", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool?>("IsControlledCopy")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("IsMasterCopy")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("PolicyAndProcedureId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("PostingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PolicyAndProcedureId");
+
+                    b.ToTable("PolicyAndProcedureOverAllDocumentsDistribution");
+                });
+
+            modelBuilder.Entity("IMIS.Domain.PolicyAndProcedureOverAllDocumentsDistributionList", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CopyHolderUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("IssuanceDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("IssuanceRevision")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("OfficeId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("PolicyAndProcedureOverAllDocumentsDistributionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("RetrievalDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RetrievalRevision")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CopyHolderUserId");
+
+                    b.HasIndex("OfficeId");
+
+                    b.HasIndex("PolicyAndProcedureOverAllDocumentsDistributionId");
+
+                    b.ToTable("PolicyAndProcedureOverAllDocumentsDistributionList");
+                });
+
             modelBuilder.Entity("IMIS.Domain.PolicyAndProcedureSectionNumbering", b =>
                 {
                     b.Property<int>("Id")
@@ -17664,7 +17747,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "f7cf5c73-16d9-4da8-9e0a-cc149b34fbbd",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "00639f75-967c-4f72-8a5a-57fa71fe1fdf",
+                            ConcurrencyStamp = "2bc78ffe-21f6-463e-adb9-b0026c15781d",
                             Email = "marcrejohncastillano@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Marc Rejohn",
@@ -17673,10 +17756,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "Ballares",
                             NormalizedEmail = "MARCREJOHNCASTILLANO@GMAIL.COM",
                             NormalizedUserName = "CASTILLANO.MRB",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMyhMAx8/7gxK2FEJkyC/c+q2BPgfL6ZCn2lxowgiGhjybPeyYrEz0oBJGtLMR7OxA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELT2c3RS1hBSPwrf6cJOa8RSCJJ4itDVtce31TBLNoh63fu6aTHGdpCcdTjU2domDA==",
                             PhoneNumber = "09959283775",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "0da30274-848f-4103-8804-48eda704a32a",
+                            SecurityStamp = "ae061b11-23a3-4a1b-b5cf-06d7e9486085",
                             TwoFactorEnabled = false,
                             UserName = "castillano.mrb"
                         },
@@ -17684,7 +17767,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "176bcfeb-f12a-4d42-b790-5d2312660801",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "468540f0-45c4-4899-979d-09d45ffd0b0c",
+                            ConcurrencyStamp = "3d04e542-268b-4bfb-9193-5abfbb9e0ce8",
                             Email = "earlmaerama@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Earlene Mae",
@@ -17693,10 +17776,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "Gallos",
                             NormalizedEmail = "EARLMAERAMA@GMAIL.COM",
                             NormalizedUserName = "RAMA.EMG",
-                            PasswordHash = "AQAAAAIAAYagAAAAENztienw5c1hhWd22XEhfv9OhlqrC8OOKmk7ZxgFf3DPh+AQuVgPySXiEOoJL3knCA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEEJP33nm9PN0Vm0B+vElCNL+10fbIgDuC877StHbshpRyv35QKAC9YzSKejNUnKkqw==",
                             PhoneNumber = "09128293036",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "ddc4b2b0-bf9d-41ce-b24e-cc9d81f467cd",
+                            SecurityStamp = "a61a022d-d1dc-43fd-9467-e9bbd5d5d96b",
                             TwoFactorEnabled = false,
                             UserName = "rama.emg"
                         },
@@ -17704,7 +17787,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "fb385d60-eaee-4ea2-8bf1-b5cc0723c17a",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "16c9e109-538b-4e20-82ae-42e21a5a1842",
+                            ConcurrencyStamp = "39a52ddf-c7b6-494b-a542-8d186d130a77",
                             Email = "wilburpimentel09@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Wilbur",
@@ -17713,10 +17796,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "Bello",
                             NormalizedEmail = "WILBURPIMENTEL09@GMAIL.COM",
                             NormalizedUserName = "PIMENTEL.WB",
-                            PasswordHash = "AQAAAAIAAYagAAAAEOfQ79u4xmqzG/5D0d9U/BtV4pQZYUQ+FfltaD8d6QlGi0BRbGT5h14UA54PfaLwcQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGAQaBVh0kgVPBjbWnNbgPr3HaHXyjQGnbWrdrFi9QO0XcfIKSy0H5oyzWePEccYGw==",
                             PhoneNumber = "09069043375",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "1169d2ce-feec-46ea-8719-2c3d204cb047",
+                            SecurityStamp = "3f922682-5851-466b-995e-2c18e073d129",
                             TwoFactorEnabled = false,
                             UserName = "pimentel.wb"
                         },
@@ -17724,7 +17807,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "537d9fcd-b505-4f93-afc6-17eb8eddff83",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "13ae1903-f877-4fe8-9370-930311db6ff1",
+                            ConcurrencyStamp = "c811aca7-e5e8-47da-8f6c-f3bf98620604",
                             Email = "Nolan1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Nolan",
@@ -17733,12 +17816,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "",
                             NormalizedEmail = "NOLAN1234@GMAIL.COM",
                             NormalizedUserName = "NOLAN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMoJ88ZZm8Z01tOCOeF9qSJtZXEPO1YjWwcjs7cNjr9IAg3pjlZub+lxx4dpLFP1/Q==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJcVaGddsO2YrkjKouXF7FxIqc5v222egTZHhNSPQXrvnZBn8r6DTJqjEGZs/xp3Eg==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Integrated Hospital Operations and Management Program",
                             Prefix = "Mr.",
-                            SecurityStamp = "5a26533c-207c-49a6-8b1d-4d56024571f7",
+                            SecurityStamp = "5c6c4c93-a679-42e7-97b4-c336f91cf0ff",
                             TwoFactorEnabled = false,
                             UserName = "Nolan"
                         },
@@ -17746,7 +17829,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "743b9807-3441-47c1-9285-5ff8dfd7acb9",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "81630515-2f37-4e6e-99b3-957de0c5d835",
+                            ConcurrencyStamp = "46fc2628-7ee2-4fc8-98a5-e3debe79d8f0",
                             Email = "Sheila1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Sheila farisha",
@@ -17755,12 +17838,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "K.",
                             NormalizedEmail = "SHEILA1234@GMAIL.COM",
                             NormalizedUserName = "SHEILA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEL0KVA6tE42MWZiOXnebmFABjUrGSJ7kNFZuBlwVYoOWOFJzNsjcMkT5EKGyFG0KgQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEB6m2f/QcHg3dVTHhow9eTt7nX/yGVvUNi/TpdgjRxrpG7oPDn/5URr4LBnmu5xC9g==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Office for Strategy Management",
                             Prefix = "Dr.",
-                            SecurityStamp = "63246322-655d-4070-baf4-b3e9c9e00168",
+                            SecurityStamp = "9b0653cc-61cb-4518-9a12-deb581fec0a9",
                             TwoFactorEnabled = false,
                             UserName = "Sheila"
                         },
@@ -17768,7 +17851,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "7acb06ae-c2de-4fa1-8b62-53c1d63121f0",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "5c781e4e-788a-43cf-bc91-94d877eb6bbc",
+                            ConcurrencyStamp = "734ba5a6-f9e7-4600-ad9f-63e032d6d638",
                             Email = "Johari1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Johari",
@@ -17777,11 +17860,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "P.",
                             NormalizedEmail = "JOHARI1234@GMAIL.COM",
                             NormalizedUserName = "JOHARI",
-                            PasswordHash = "AQAAAAIAAYagAAAAENnXrP9YIe8gqHIl9qsBSrDeIRT5s6E0EGYeYlsxUxwNuVyMIU3fVrUPnZJdg6yBBg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEKdjlI8iWLwyVy+VdHfDrdwlmEEufjGYcMynPIPs3gmJZte/9B8nk2Ef8Y9syL4wzw==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Prefix = "Atty.",
-                            SecurityStamp = "50812ead-66c7-4524-a893-0a96002b3f89",
+                            SecurityStamp = "0ae8c6d8-03c6-4cb8-9954-ae9049fd0e1e",
                             TwoFactorEnabled = false,
                             UserName = "Johari"
                         },
@@ -17789,7 +17872,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "7eee5b08-df0d-4ac0-a8db-39d924dd30b7",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "fe7bfbd9-6a20-4a10-b378-318fcaddcac8",
+                            ConcurrencyStamp = "fe600bf9-082c-4cc8-b30c-c9142c95a2a7",
                             Email = "Linda1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Linda",
@@ -17798,12 +17881,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "P.",
                             NormalizedEmail = "LINDA1234@GMAIL.COM",
                             NormalizedUserName = "LINDA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEHCwfGcucbvGFmeqOpI9oToOsUcN6BAdexA5hR8vNa9qTNKP+8Ff+9M5NofYgP1qGQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGVU7jsH/IJWGf8eb0Qk/rEhvkCayJLJAj8jEDjS+eW5x+PkbOn8N2q+PrJ287KNQA==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Budget Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "3974da63-eda6-4149-93fe-169f1493323d",
+                            SecurityStamp = "38069011-4f67-40d4-9d35-33f02bb28de3",
                             TwoFactorEnabled = false,
                             UserName = "Linda"
                         },
@@ -17811,7 +17894,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "8fa3f3e4-b8a2-4375-9dc8-91b6fbc55e4a",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "78ac9ac0-0c90-42b3-b39d-0c7691d13764",
+                            ConcurrencyStamp = "289b3607-5c56-47a1-9ee8-30f2b6a91e22",
                             Email = "Java1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Sergio",
@@ -17820,12 +17903,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "C.",
                             NormalizedEmail = "JAVA1234@GMAIL.COM",
                             NormalizedUserName = "JAVA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFTgg0oIYxXvMfGhMYulCdvGXYFbyPnzuwGM1wgIwjHmyTwvmvTrpp0cQYB/Ri+tXQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJ922Sby/gKwbNbU6VDeo1CB+Q0R+KocoT9DBYZD1A2FZ+s5K9OatLVxmVlxZEHOIg==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Chief Administrative Officer",
                             Prefix = "Mr.",
-                            SecurityStamp = "c7a39a91-da66-4cd1-9f3a-ea2b4b93fd4e",
+                            SecurityStamp = "ec024b8f-81e4-4f88-9f56-d4c565f1fdd6",
                             TwoFactorEnabled = false,
                             UserName = "Java"
                         },
@@ -17833,7 +17916,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "a6866933-92a9-41e7-9100-8bee51ed0ada",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "8fac82fc-28e4-4845-93c9-6f990d06432c",
+                            ConcurrencyStamp = "e1a863d2-4492-4442-8620-5439cf180aa5",
                             Email = "John1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "John",
@@ -17842,11 +17925,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "O.",
                             NormalizedEmail = "JOHN1234@GMAIL.COM",
                             NormalizedUserName = "JOHN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEAXStzFPw7I6vWePOB8Ry9FgGAJbg4C096OQ/cC8tAhNgBq35rvfD888bg+rj021IA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEE8TZcPRRbwKm/lGtCNbZ1DmIc2FtihfpeuoGWjVaY1h6a1Fbq+k47yVs2G9VFT4Ig==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Prefix = "Dr.",
-                            SecurityStamp = "06b0c698-e502-482c-a577-a462960ad49b",
+                            SecurityStamp = "3cb95081-83ae-4545-abeb-e9c422a52653",
                             TwoFactorEnabled = false,
                             UserName = "John"
                         },
@@ -17854,7 +17937,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "cade94b1-d0d9-4ded-a46f-c8473d9fbc00",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a4488735-d5c8-45c0-89de-f96a9efe54d7",
+                            ConcurrencyStamp = "e4bb13e1-fea0-44f4-a257-ed408e6c6aec",
                             Email = "scibrahimtan@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Scheherazade",
@@ -17863,12 +17946,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "I.",
                             NormalizedEmail = "SCRIBRAHIMTAN@GMAIL.COM",
                             NormalizedUserName = "TAN.SI",
-                            PasswordHash = "AQAAAAIAAYagAAAAEDsT9GlsqGpAgxRU9DgIvpaR4Im6K0rAwmKlw61ndkbkIauafZZAGculgfBKoZ8tsA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJTS+KcECcmlgzxU+O9V64Fydz2nYHPFYwpzCxpZdVFCwR93Vimtvy0xKUSUJHLfGg==",
                             PhoneNumber = "09178663037",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Out-Patient Department",
                             Prefix = "Dr.",
-                            SecurityStamp = "075d3068-4252-41e2-a680-a693a7e09012",
+                            SecurityStamp = "b6ce57a7-c2ea-4373-b9f9-8bff8aed8f0b",
                             TwoFactorEnabled = false,
                             UserName = "tan.si"
                         },
@@ -17876,7 +17959,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "e1a3ac20-1d20-4f37-8826-242657a746c7",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "83215b74-243c-49f9-a5db-d9fc1c33756d",
+                            ConcurrencyStamp = "ba67a7d2-343c-4b9b-9e0b-ccae691be4de",
                             Email = "Dimaren1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Ishmael",
@@ -17885,12 +17968,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "R.",
                             NormalizedEmail = "DIMAREN1234@GMAIL.COM",
                             NormalizedUserName = "DIMAREN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEKlC9TLS09lZucFrwKBJwIHUneOls/kAyNlZpWb7dW6IFPxMCdh69gz3cW7A6eAZhw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAECJzt/U/V85670HEFPK6KkQwhT1Ie/SagpuXU56Bih+iB9gJBd9PWAI5QzXYM6Lmkw==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Medical Center Chief II",
                             Prefix = "Dr.",
-                            SecurityStamp = "62b693dd-97ee-458f-84ed-ae7e165f6f2f",
+                            SecurityStamp = "d3efd3e8-98bf-484c-8b32-40cadf8e7976",
                             TwoFactorEnabled = false,
                             UserName = "Dimaren"
                         },
@@ -17898,7 +17981,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "e9bcc340-e63f-40e6-8326-8fe86cbef923",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "3e22c864-30c4-46b2-83dd-e6111d050156",
+                            ConcurrencyStamp = "90f51436-050e-4937-9caf-c08d6e5d8b33",
                             Email = "Precious1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Precious Love",
@@ -17907,12 +17990,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "Y.",
                             NormalizedEmail = "PRECIOUS1234@GMAIL.COM",
                             NormalizedUserName = "PRECIOUS",
-                            PasswordHash = "AQAAAAIAAYagAAAAEAxM20anmpeRWrkaBo1KBhtjaXcUVWDvFPPnk8bEekxs89LdMZGoH6nyFpTfgh70FQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPx8VM11ixSoPqIg+cY4DxE3uMZCcXhrDoeg/F8gdzpsPrTdIT917UFOlA3a40k2ew==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Chief Administrative Officer",
                             Prefix = "Ms.",
-                            SecurityStamp = "58951ed2-8b36-41fa-9abd-f8fa0729f012",
+                            SecurityStamp = "920b0d96-1341-48b1-ab7d-8c7a6a9268b8",
                             TwoFactorEnabled = false,
                             UserName = "Precious"
                         },
@@ -17920,7 +18003,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "18b4151f-bff9-4525-b787-7a7e009757c3",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "6bea3a93-2812-400d-bcf5-c2c23cc61715",
+                            ConcurrencyStamp = "3f37863f-6e94-488f-833f-158a33d16ddf",
                             Email = "Singgon1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Bai Samirah",
@@ -17929,12 +18012,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "A.",
                             NormalizedEmail = "SINGGON1234@GMAIL.COM",
                             NormalizedUserName = "SINGGON",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMr/09Cs7u8ohMUJTaCLyrd4abqzTgiVSCPi4v/PacbW13lqurnZ/L6MT8lqnL65Gg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEKgBFxOphJEH4M7Kho75h/D8Ybqy6f985+gLlqPGdf6ls9wFEzbrMYbCPyIhuv1whw==",
                             PhoneNumber = "09177220668",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Department of Pediatrics",
                             Prefix = "Dr.",
-                            SecurityStamp = "5720bd39-0cd3-4902-9f2b-64769c055af5",
+                            SecurityStamp = "4525adfd-b021-4a04-8fec-259e759d6fcc",
                             TwoFactorEnabled = false,
                             UserName = "Singgon"
                         },
@@ -17942,7 +18025,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "399f5e43-93d8-4a28-b113-d23eccd2ea15",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d917806a-13e2-4522-a247-9561d679263b",
+                            ConcurrencyStamp = "60a8084e-eae0-46ba-be9d-7450ab34f889",
                             Email = "npmangansakan@rocketmail.com",
                             EmailConfirmed = false,
                             FirstName = "NORHAN",
@@ -17951,10 +18034,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "PIANG",
                             NormalizedEmail = "NPMANGANSAKAN@ROCKETMAIL.COM",
                             NormalizedUserName = "MANGANSAKAN.NORHAN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEGWwl4u8fpr1AhAlm31z4fYsX30sCLDpeIFuHrd0r2vj91YKrHbZKZ0rIEtLhXUIVw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEFx+KzZbY/YaOzPtTqOGZgAIsPAiv2HyUqq1cxPN9YIx+XZGy4hSo1M7ZHd/occLiQ==",
                             PhoneNumber = "09166629909",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "e690f037-4738-4dd1-9e11-753898c0bf63",
+                            SecurityStamp = "2c181109-c0a9-431c-96d8-ef5ddd5e5712",
                             TwoFactorEnabled = false,
                             UserName = "mangansakan.norhan"
                         },
@@ -17962,7 +18045,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "e765e1f5-bc17-49b1-9c3f-8c5c2c18b420",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "de14aac8-969a-4f37-89ba-d8bbf96d3055",
+                            ConcurrencyStamp = "c5a26f02-485c-4623-ace9-51e1f94ca28e",
                             Email = "nurlinda_06@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "NURLINDA",
@@ -17971,12 +18054,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "PANGILAN",
                             NormalizedEmail = "NURLINDA_06@YAHOO.COM",
                             NormalizedUserName = "ARUMPAC.NURLINDA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEBZ60iTE2En2JYy2wfS8ujTVq+Hd7JlIkgHsKmwfnsIOfG4cMmmfCg0XT29pKk9woQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEORTk6yk4mDtzuTLVmFKT/s/hRuFXn10sEzD3EGEumdF9/nsIhfy9oYEu9erjX6WEw==",
                             PhoneNumber = "09177266885",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Women and Child Protection Unit",
                             Prefix = "Dr.",
-                            SecurityStamp = "750fb764-f5a1-4398-897f-0042ce1e8dc7",
+                            SecurityStamp = "124aa47e-52aa-4b81-bda7-42a710f23a9d",
                             TwoFactorEnabled = false,
                             UserName = "arumpac.nurlinda"
                         },
@@ -17984,7 +18067,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "b4d73e5f-f530-4a4d-9c3d-0b364236da6f",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d3e0a561-8300-4998-b0bf-a5d5513cef17",
+                            ConcurrencyStamp = "ccca2fc3-b3cb-41dc-9a63-fa21d7ce0a52",
                             Email = "jrbedol@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "LINTANG",
@@ -17993,11 +18076,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BUAN",
                             NormalizedEmail = "JRBEDOL@GMAIL.COM",
                             NormalizedUserName = "BEDOL.LINTANG",
-                            PasswordHash = "AQAAAAIAAYagAAAAEKSm44UdZqEP2+4KFWYnzcdjpuaYLZM/rzHjiMlWHovHFwAoafAGBNIErRYKYwuH4A==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJPb3woNfksUBLZPQ6Lc6v7QJ2HXV+wQpbZgCQ3GyG1+PphiNRs2k6/2yLSG0l5sgA==",
                             PhoneNumber = "09226218394",
                             PhoneNumberConfirmed = false,
                             Prefix = "Dr.",
-                            SecurityStamp = "358dff6f-dfbb-47d1-bdec-93e43cb1b352",
+                            SecurityStamp = "a0af5d84-5671-499c-ba01-698a20c7d0e8",
                             TwoFactorEnabled = false,
                             UserName = "bedol.lintang"
                         },
@@ -18005,7 +18088,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "f8a17354-91b3-4c0e-9b71-d6af05f4e11e",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "21292598-d610-45e8-88f7-45589ab5ea8e",
+                            ConcurrencyStamp = "d98189e6-be12-4518-9a9e-8f454ae6f302",
                             Email = "rhkadil@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "RONALD",
@@ -18014,10 +18097,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "HIPONIA",
                             NormalizedEmail = "RHKADIL@GMAIL.COM",
                             NormalizedUserName = "KADIL.RONALD",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMajj45UISGo/x9G4gzQHLvctu2rjBkE1G8fMlQMtMSTPwLK2Ug7S+VtAqKszOISVA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHns5yBDdJqPoXRY2hiR5Bx1LlSBdMKPkty/tH6PamYGEStPF75ngayimlcWXGfXPg==",
                             PhoneNumber = "09175333922",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "eab5591f-b7bb-4a10-ac0e-d7ce57b570fa",
+                            SecurityStamp = "d862eca9-c158-4f63-aefd-bfeeb40f7b7c",
                             TwoFactorEnabled = false,
                             UserName = "kadil.ronald"
                         },
@@ -18025,7 +18108,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "9b6d73e5-ff27-44bb-a9d0-f7c58b31c4a1",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d9d0169a-e998-4c55-8585-c934484db23b",
+                            ConcurrencyStamp = "dd302009-8fe1-4f41-8124-70fdabc45970",
                             Email = "madz.karao@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "MOHAMAD",
@@ -18034,12 +18117,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "DUMBI",
                             NormalizedEmail = "MADZ.KARAO@GMAIL.COM",
                             NormalizedUserName = "KARAO.MOHAMAD",
-                            PasswordHash = "AQAAAAIAAYagAAAAEInLrP54kyCxIV1/t9oJsKpllKkXpYVtEfHLWj3pHfpP73jWSDnhTpTjirFyMrK/bg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEL5D0OiAXaiDVOBGECUldelSQl2zCFlXySTyaBF6L95KKH9zbnEfSJs+CggKN+cxZA==",
                             PhoneNumber = "09363769315",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Public Health Unit-Health Promotion Unit",
                             Prefix = "Mr.",
-                            SecurityStamp = "821a7a47-69f4-479c-92a7-6b2584680f16",
+                            SecurityStamp = "126105da-3582-4f42-ac2f-9525555159bd",
                             TwoFactorEnabled = false,
                             UserName = "karao.mohamad"
                         },
@@ -18047,7 +18130,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "a1f6d353-df11-4a17-b2be-49371b8c223d",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "81923230-007d-4a98-b261-2810136d00cc",
+                            ConcurrencyStamp = "5d089acc-b303-4376-b4ea-dc46a851b469",
                             Email = "don_astillero@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "ADONIS",
@@ -18056,11 +18139,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CHAN",
                             NormalizedEmail = "DON_ASTILLERO@YAHOO.COM",
                             NormalizedUserName = "ASTILLERO.ADONIS",
-                            PasswordHash = "AQAAAAIAAYagAAAAENGF+UOpHBdWhSO6Df1L8cE6pikwgtMaJASDHryJCRLmWyLNtIpcwaQBaZ1twu25Dw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHOHqJvFNj/4qqk9Rd2Fs6a9Vkz06T90yue/eo+HU3nE8Dwd3lebNNMhqudBVfceuQ==",
                             PhoneNumber = "09176261812",
                             PhoneNumberConfirmed = false,
                             Prefix = "Mr.",
-                            SecurityStamp = "76bae400-fd40-49b5-b1ae-c02985f96b0e",
+                            SecurityStamp = "200eb855-3106-4c9f-9a01-ee47d3301c2b",
                             TwoFactorEnabled = false,
                             UserName = "astillero.adonis"
                         },
@@ -18068,7 +18151,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "f2b28c8e-58cf-47b2-8245-33a7a98a7344",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "68f726b7-d099-415c-8e55-7f81859f39c8",
+                            ConcurrencyStamp = "82eaa4a7-5331-466e-a434-cb2cdb08f8dc",
                             Email = "abantasfaizah@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "BBGIRL FAIZAH",
@@ -18077,12 +18160,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "SHARIF",
                             NormalizedEmail = "ABANTASFAIZAH@GMAIL.COM",
                             NormalizedUserName = "ABANTAS.BBGIRL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEAQ1UbW3Tcz2pQvxvU0tngCZflP1NTyrd5ZThdNAd/FWc1nn78Ps9JvCqlAtTv/ijA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEP2gQaC6QQg88IARjh8Ep/Wtny03ikW5hPt4AoWZEwMLaeebvdS9yclQOm7+1egYng==",
                             PhoneNumber = "09618235949",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Claims Section",
                             Prefix = "Dr.",
-                            SecurityStamp = "c4e4f346-004c-4301-a0e4-72d3153695c5",
+                            SecurityStamp = "a142507f-c8a9-4662-9a89-2881bd4a2c45",
                             TwoFactorEnabled = false,
                             UserName = "abantas.bbgirl"
                         },
@@ -18090,7 +18173,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "6db39f4a-9d19-4fc2-b3ab-2aa37851bb71",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "766a45da-8a29-466d-b93d-c18269ade571",
+                            ConcurrencyStamp = "253e45ed-a9e4-43e0-b763-eb8037d64164",
                             Email = "anidaabubakar5@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ANIDA",
@@ -18099,12 +18182,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "PENDALIDAY",
                             NormalizedEmail = "ANIDAABUBAKAR5@GMAIL.COM",
                             NormalizedUserName = "ABUBAKAR.ANIDA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMFQPCxY1WMBydPvP9PYxRiNfCC9L1zkpp1VQ6x0OygHZ45aeEVUZduTWxWQ+kDD0g==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELIe6Scl3EVktWfBk0qEmmtMl1tMlbpK+cUzQ/JLsyONIZ0hPg2Rbc2TicBnz1231Q==",
                             PhoneNumber = "09177234338",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Emergency Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "9eb9d9e7-7e0e-4f35-a575-a7ca7b51af6b",
+                            SecurityStamp = "483ff7f7-9553-4ebf-a081-6c547d0a06f2",
                             TwoFactorEnabled = false,
                             UserName = "abubakar.anida"
                         },
@@ -18112,7 +18195,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "c54d18f2-9a21-4f72-92eb-1f5d6e8f58de",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a0e36d6f-487e-4690-aa4b-b31ccac45913",
+                            ConcurrencyStamp = "086e8080-5516-4045-8908-b4da62ec04e5",
                             Email = "bashegal23@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ALIBASHER",
@@ -18121,10 +18204,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ABO",
                             NormalizedEmail = "BASHEGAL23@GMAIL.COM",
                             NormalizedUserName = "ADANG.ALIBASHER",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJ+t/Y3fRnHL9N7kV1fMD3Z83wcq5gVX5TqivnIuQHSJBF1CcA+BTw550juxfJsD9w==",
+                            PasswordHash = "AQAAAAIAAYagAAAAENJ9jne1Iax8M2AHXl3DVWOSYsaUAg+y68pKDkIAolq6nvNbz5AxoWCCnb6H3/qdpA==",
                             PhoneNumber = "09369833653",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "40fc9671-2c89-46a8-9294-5137f1fb9488",
+                            SecurityStamp = "41c628df-e44e-4a8c-8096-232df80b4cc6",
                             TwoFactorEnabled = false,
                             UserName = "adang.alibasher"
                         },
@@ -18132,7 +18215,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "a1a6e8f1-4749-4a8e-8f9b-0b6b2f05f38b",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "ef28ba08-9498-4431-837f-6acb391222a9",
+                            ConcurrencyStamp = "0ca4f0e2-a4d6-42ce-a494-7c46c06a2c8f",
                             Email = "lailakaliaagting@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "LAILA",
@@ -18141,12 +18224,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "KALI",
                             NormalizedEmail = "LAILAKALIAAGTING@GMAIL.COM",
                             NormalizedUserName = "AGTING.LAILA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEIZL9d9Z75/OCuq+PBQliTDYxqSYRHJHjZPn5FITamL/7FIDZoslPybK2AaMGd8ipg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMtdeTuvVIdgJs04cAI25SDKCSm7i1jjDzrfXzK2oLeZge55/JI6rgVrROjd7egmnA==",
                             PhoneNumber = "09177124579",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Sec. Ona Wing",
                             Prefix = "Ms.",
-                            SecurityStamp = "35836689-e957-42e1-93d7-22c64a45903b",
+                            SecurityStamp = "6e546f78-306c-4a50-ac30-608f4bb06c12",
                             TwoFactorEnabled = false,
                             UserName = "agting.laila"
                         },
@@ -18154,7 +18237,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "f79e34aa-f6a2-4ff1-b2e0-4a7c8194e61c",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "6c7b227f-884a-42b0-8592-1e7d64bc7d4b",
+                            ConcurrencyStamp = "f6d961c2-59a7-470e-a482-962ad8f9287b",
                             Email = "miemarandakan@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "AMERA",
@@ -18163,10 +18246,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MARANDACAN",
                             NormalizedEmail = "MIEMARANDAKAN@GMAIL.COM",
                             NormalizedUserName = "AKMAD.AMERA",
-                            PasswordHash = "AQAAAAIAAYagAAAAENKCPp9VwgKJaZcPumWw3KyB6Qd+7oT6Db3YWtL0DZ0igunqPCvf2EdiNN9fadz/KQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEBbwTJqs3nSY+0Hdtb2n+p1WLxnAYznZgdB9XiefJEdb80d+vSiuDwGyNq8FFQL7OQ==",
                             PhoneNumber = "09560537326",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "9dda50e8-c90b-4e10-8d76-905b53bff595",
+                            SecurityStamp = "f614d345-2aac-46af-aeda-4910b046ce3c",
                             TwoFactorEnabled = false,
                             UserName = "akmad.amera"
                         },
@@ -18174,7 +18257,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "1b8a5144-b8a6-4df5-bb98-0136d7ebdf24",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "1ab3f461-3ed4-426b-8e93-98cf798d9ab6",
+                            ConcurrencyStamp = "5a251f8b-1876-4966-aedb-8855a8d1402d",
                             Email = "maraguia44@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ABDUL",
@@ -18183,11 +18266,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MARAGUIAL",
                             NormalizedEmail = "MARAGUIA44@GMAIL.COM",
                             NormalizedUserName = "AKMAD.ABDUL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEIcfxH7aq7oXJSogf9W+jsyiwG1sG4l4ib5bGiz421CMz/jEsEMgqJ88zB4dDITarQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEKaYyNCgfxE71aMSu1tY217fkJp89yAZiReUFQFBxVJgeytjaAZDJnuMmxkc0M73qA==",
                             PhoneNumber = "09209177429",
                             PhoneNumberConfirmed = false,
                             Position = "Head, EEG",
-                            SecurityStamp = "d6bb4b44-0f1f-4037-be30-fcde1d21a2b3",
+                            SecurityStamp = "1a0f4381-84f9-40e9-8b9a-f7a3b367bc33",
                             TwoFactorEnabled = false,
                             UserName = "akmad.abdul"
                         },
@@ -18195,7 +18278,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "6c8454ef-fd19-4db5-9f88-dcd7b13e5c55",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "ce7ee1d4-66b4-4c56-bfb6-1445914d225d",
+                            ConcurrencyStamp = "cdcf4707-e14f-4166-8ef8-fbacab97d069",
                             Email = "rosarioalojipan@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ROSARIO",
@@ -18204,12 +18287,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "DELA CRUZ",
                             NormalizedEmail = "ROSARIOALOJIPAN@GMAIL.COM",
                             NormalizedUserName = "ALOJIPAN.ROSARIO",
-                            PasswordHash = "AQAAAAIAAYagAAAAEH11A0HPsKmxMU7mTGe6Wtwl9/qp1K0NqLUOQeJ91j8+T0XxLQ1VQnN5fwB+SLAVgQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEETQmWbktKpuX2cYcKQZ/iCCNzqHhdqLjif7itGp1/p/3D0LzcFZmqcPBI0PvqSg7Q==",
                             PhoneNumber = "09178202970",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Operating Room",
                             Prefix = "Ms.",
-                            SecurityStamp = "2ac004df-f9ff-49eb-8ccc-f316d62dc832",
+                            SecurityStamp = "d20cab7f-ebba-4542-9ce0-b3c0b6a02fdf",
                             TwoFactorEnabled = false,
                             UserName = "alojipan.rosario"
                         },
@@ -18217,7 +18300,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "4f5b9c31-d406-4036-b8cd-37cb92d6b211",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "cc750d7a-0f5c-4f73-b956-aa50b45a0042",
+                            ConcurrencyStamp = "9bddfeeb-dc65-4088-8d89-a16d3a1399c3",
                             Email = "yashou_07@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "YASSER FARID",
@@ -18226,10 +18309,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MAMA",
                             NormalizedEmail = "YASHOU_07@YAHOO.COM",
                             NormalizedUserName = "ANDAL.YASSER",
-                            PasswordHash = "AQAAAAIAAYagAAAAEDyEt1WIACzcONV0JZi7H3Qb/p5Kd8a68UWA83fKmhLLN0/PCHAlntFKojHff9QX1A==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJ4PcXZ5H6vbfnPZEfGHrOTxM04FeAZH/9edCjrfycQB0wJb/hQPKmu8gE+vdwC0kw==",
                             PhoneNumber = "09173085559",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "5d47607b-3dbf-458c-9570-0ea9bd7dcea4",
+                            SecurityStamp = "26d47b3a-9cff-4f02-bfbd-c4f742f4ef20",
                             TwoFactorEnabled = false,
                             UserName = "andal.yasser"
                         },
@@ -18237,7 +18320,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "0b91d20a-0ab3-4820-b3f2-fbcf01c0af26",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "9a55adec-d340-49a0-b362-8cd4a2cce174",
+                            ConcurrencyStamp = "646baecc-9748-4074-a195-076cd6f987ba",
                             Email = "racsandamen13@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "RAHMA",
@@ -18246,10 +18329,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "KALID",
                             NormalizedEmail = "RACSANDAMEN13@GMAIL.COM",
                             NormalizedUserName = "ANDAMEN.RAHMA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEfIRaupoUQ5rVkDIH9u/Lclr0KzRYrXeaJqOAGiqWZCUhPOg2gIBxviwZc51jrhHA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHVbb3J59nQziO4e5XEylyfXr6epZFyz64MQiUdhptWCR/K0jlppRuB5Dr2p/GzpXA==",
                             PhoneNumber = "09456829380",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "5aa12e0f-2123-4f16-9976-9b417d4d25cd",
+                            SecurityStamp = "4a2efa89-4c52-4487-a0b7-d63416ba188c",
                             TwoFactorEnabled = false,
                             UserName = "andamen.rahma"
                         },
@@ -18257,7 +18340,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "2489fce0-858f-43af-b82a-65ee42cb2e33",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "dac117ff-b2ad-40a8-ba4b-1c0f7f5c65a4",
+                            ConcurrencyStamp = "b1c531d6-5c98-4961-b691-f20958668b95",
                             Email = "aljazzerangas@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "AL-JAZZER",
@@ -18266,11 +18349,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MAULANA",
                             NormalizedEmail = "ALJAZZERANGAS@YAHOO.COM",
                             NormalizedUserName = "ANGAS.AL-JAZZER",
-                            PasswordHash = "AQAAAAIAAYagAAAAEHEAYF9kVfdTVvojfT2vuS5YV+ZtmMZZXZTDiguJd3O6e0AUXMI6c/O+ai6HuWBIBw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHPomfUUqJE2CvNa1qVnLD8DUZUpVwrFCVsFDCTY482kF0qE7iqc+Ec5QCDK8Qdb3g==",
                             PhoneNumber = "09179755770",
                             PhoneNumberConfirmed = false,
                             Prefix = "Dr.",
-                            SecurityStamp = "39a2ba7d-0e64-48d1-aa97-f454293848ab",
+                            SecurityStamp = "94ff5316-4e4a-4617-9ef6-50a64a813326",
                             TwoFactorEnabled = false,
                             UserName = "angas.al-jazzer"
                         },
@@ -18278,16 +18361,16 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "5ff58cb5-9d0c-44b2-bc2a-5f96a3c9d621",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d4afdf42-a936-483c-94b1-ec608c56f07e",
+                            ConcurrencyStamp = "4ac81b5b-8913-4795-bfed-bd335c438006",
                             EmailConfirmed = false,
                             FirstName = "RENANTE",
                             LastName = "ARIAS",
                             LockoutEnabled = false,
                             MiddleName = "ZIA",
                             NormalizedUserName = "ARIAS.RENANTE",
-                            PasswordHash = "AQAAAAIAAYagAAAAENaLafrAnM6hT7pUQ24xMC2mHd19IYVK2H4vzV3ZQkpxKzS38UaNwraC45h0hyn/fg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEK6fT36m4sTPjmBgxd03W9HO0qpalzknPiNM/V/OD5D9aS0n0QLvj64zKZ+eEgaNrA==",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "e8ae8d9f-7e42-4a83-b2e7-bd037b9a0c2d",
+                            SecurityStamp = "160845a6-4f75-40ca-94c1-d6e866637b2a",
                             TwoFactorEnabled = false,
                             UserName = "arias.renante"
                         },
@@ -18295,7 +18378,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "cc505df2-3586-41a1-9d44-b5fc8f28e3a9",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "27472efd-bb2c-40e6-9a5f-3ce781c207ec",
+                            ConcurrencyStamp = "e503e911-0978-4c11-b542-0aafe51e66cb",
                             Email = "shiedhe@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "SHIEDHE",
@@ -18304,12 +18387,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "KEMBUAN",
                             NormalizedEmail = "SHIEDHE@YAHOO.COM",
                             NormalizedUserName = "BANGEN.SHIEDHE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEBbLtH0QzvfrdXEmYfx+q3L+Nt9BBN5rsSUNgb8BabmZ6xrcOL2EtJS0p86/zJG7XA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEEPCwbCanwMikBdDlLLdgQbnJWQ6/Z4TiQP1n5iXul4HRkXbdE8U2D+BkeI05Y0wBA==",
                             PhoneNumber = "09396526665",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Procurement Department",
                             Prefix = "Mr.",
-                            SecurityStamp = "f9019a8e-9926-47f6-a2bc-1f16b712d4b1",
+                            SecurityStamp = "37df9864-41c7-4f1c-9679-ab84fc89e1d4",
                             TwoFactorEnabled = false,
                             UserName = "bangen.shiedhe"
                         },
@@ -18317,7 +18400,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "8ea08a3f-066a-41ac-9ef0-ffb47d3657d9",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "3043bbba-19c3-4393-b0e3-a2f695188a07",
+                            ConcurrencyStamp = "cd0f6830-f0ec-41c8-8e08-1e596f5395b0",
                             Email = "dannyfherbantilan@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "DANNY FHER",
@@ -18326,10 +18409,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BANQUIAO",
                             NormalizedEmail = "DANNYFHERBANTILAN@YAHOO.COM",
                             NormalizedUserName = "BANTILAN.DANNY",
-                            PasswordHash = "AQAAAAIAAYagAAAAEP8UQcP24Bs2bxIkl/4wGVAH9ufg7vMcC6//khUlkCpuqOD4Bpk5AiaVaFP3OX1siA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELFQXOObNn/xjAq57UGG9k/X8n6HGsX3dzd5S1NM1RRfPWyi54SFKHctm0ekiEXKhw==",
                             PhoneNumber = "09272727645",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "9de37c1b-ed70-471d-9db8-91708669362b",
+                            SecurityStamp = "6c6ef6f9-3b3c-4d2a-98bd-f80c13939d56",
                             TwoFactorEnabled = false,
                             UserName = "bantilan.danny"
                         },
@@ -18337,7 +18420,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "c79be729-47b3-4907-88e1-0a67dd4e48b1",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "27f5b7fb-334b-4cf0-9abe-6a98acb66e11",
+                            ConcurrencyStamp = "893049ae-6646-45a1-a0b7-c2eba0009c54",
                             Email = "zahidabationgbassal2018@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ZAHIDA",
@@ -18346,10 +18429,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BATIONG",
                             NormalizedEmail = "ZAHIDABATIONGBASSAL2018@GMAIL.COM",
                             NormalizedUserName = "BASSAL.ZAHIDA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEIJD0dC+wqBRBfX2fV+SqryTCqwRJUULNbpf5A99uXj2N2DxJ2CBaTDRtb0Wot6jqw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEDRdaJO73/cXe3j/QTYSr5j/2HeueOwzmUlwwWFdzH52RgQ/asZ0rmIhHpWTedcVtg==",
                             PhoneNumber = "09161012599",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "04485490-1dc2-4e6b-88ad-f764f09007ec",
+                            SecurityStamp = "a575610e-82e5-4902-b2a4-c25deba53910",
                             TwoFactorEnabled = false,
                             UserName = "bassal.zahida"
                         },
@@ -18357,7 +18440,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "de17cb47-83e7-4a6b-b97c-13808e14a7ff",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "0e524c59-f1f8-480b-8f1b-c65fa445e081",
+                            ConcurrencyStamp = "2907a270-2d47-4e1a-97ee-d3a2b51b601e",
                             Email = "acocalbo@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "ANABELLE",
@@ -18366,10 +18449,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "COCAL",
                             NormalizedEmail = "ACOCALBO@YAHOO.COM",
                             NormalizedUserName = "BONES.ANABELLE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEDDVWUxLK5p/N8nzrz+L59dveFDpv06tmz7pxfKb58ic8rlY5+Z4dKR7onY+7vTYMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELmuLYnJIzk3pBeTqdSm1sWknnIsJObCVjVwWNlXhjqGXVgDtFxq/WMfA4Wj9x6lXQ==",
                             PhoneNumber = "09483207824",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "29c8f34c-4782-4cdd-9c47-aa0ee4da47b1",
+                            SecurityStamp = "c71c2685-d524-42f5-b2f1-7db9d8dd2b0f",
                             TwoFactorEnabled = false,
                             UserName = "bones.anabelle"
                         },
@@ -18377,7 +18460,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "0ed1f88a-8859-4d6c-9a1f-84aaf19cc45c",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d5eecd67-0d19-40ed-b72d-106f61e2a15a",
+                            ConcurrencyStamp = "9ccb9145-230c-4182-b277-741ac5d91a8a",
                             Email = "amybonite09@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "EMELIA",
@@ -18386,12 +18469,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "YU",
                             NormalizedEmail = "AMYBONITE09@YAHOO.COM",
                             NormalizedUserName = "BONITE.EMELIA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEy5b9VULgkiVCJ7uQM63BIpnoKCbnJw0uILMO0s1X0f3EuGtn5G2e057jW2LOfEXQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEOM8mrxwzMNDlgB1jNqxY3XgKQ0omfx+CSLKI3SANy5x0fSgmwbYgP4IePbjmyXK8Q==",
                             PhoneNumber = "09055207141",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Billing Section",
                             Prefix = "Ms.",
-                            SecurityStamp = "395a757c-15d8-42f8-95c0-5d9c1dac00e9",
+                            SecurityStamp = "c0994811-e564-49a4-8397-ed4780b598b4",
                             TwoFactorEnabled = false,
                             UserName = "bonite.emelia"
                         },
@@ -18399,7 +18482,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "74c35794-54d9-44a4-baf0-b8fa23e2d481",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "6458d3d6-1b4b-45ef-a0d7-0aed8f070ae0",
+                            ConcurrencyStamp = "aaf9b09e-5fde-49ea-ada0-8633cfa3d3d0",
                             Email = "Mulcaldea@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "MAYLENE",
@@ -18408,10 +18491,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ULOG",
                             NormalizedEmail = "MULCALDEA@GMAIL.COM",
                             NormalizedUserName = "CALDEA.MAYLENE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEPiA6vpc6f0349NaqKM3Q/xIda3fFeQs1IJLxBKIr43flOQSLYzI5qf4pW4q0PdUtg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPN+S3k/GcpT/OzRX3ZXHkzLQWBbLERtnJrxn5DJge8YXQaSQfhtooU1bDApfEUZFw==",
                             PhoneNumber = "09953048269",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "673d52bb-f194-44c6-a366-16c695c3750a",
+                            SecurityStamp = "47690d18-aa53-4a6d-966a-c19064e81b42",
                             TwoFactorEnabled = false,
                             UserName = "caldea.maylene"
                         },
@@ -18419,7 +18502,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "53a2b071-d36f-4f1f-bf8e-3f7dbf7b8c7b",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "cde42c84-e49e-47aa-acbc-2f14a4fc368d",
+                            ConcurrencyStamp = "624fb107-51dd-47b5-be5a-b4573ef7c25a",
                             Email = "naughty_candao@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "ABDULBAYAN",
@@ -18428,10 +18511,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BAYAO",
                             NormalizedEmail = "NAUGHTY_CANDAO@YAHOO.COM",
                             NormalizedUserName = "CANDÃO.ABDULBAYAN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEHEt468J2ghtLfaPUl64JMH4qDFQQVTHTcfAoJaI0MRxWjDikSpJqhfSrjoETaCXYw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAENN2c+s3sVyBpLug9EnPB2OP0nCQdkFMYeMZJM4rt52AxSe1L60UkKfvG9NKD1qR9w==",
                             PhoneNumber = "09564021897",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "49907ef3-e04d-4a0c-a269-1cabd3a65a07",
+                            SecurityStamp = "8b0cfc56-7c46-48c1-9ed1-e845be71055c",
                             TwoFactorEnabled = false,
                             UserName = "candao.abdulbayan"
                         },
@@ -18439,7 +18522,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "28a2a313-bc8e-4225-b8c2-85c2935b315e",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a018e745-2295-4e9b-9591-8c8951b2b8d3",
+                            ConcurrencyStamp = "ee3e6743-2eb7-40be-a4a3-92c6b03bef34",
                             Email = "marcrejohncastillano@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "MARC REJOHN",
@@ -18448,10 +18531,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BALLARES",
                             NormalizedEmail = "MARCREJOHNCASTILLANO@GMAIL.COM",
                             NormalizedUserName = "CASTILLANO.MARC",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMBfv0Tr0m2ctutGQTxt3Ilpqj90/vi+InnO+as5zkqqTDLLAT3WAM8Q7Cn42gbqsw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEDK7jjHZRybPaLt9VxH16scwlFINyeKwdOSOBPdbEK9LTOXwOjG72Q1WLKuqj26m4g==",
                             PhoneNumber = "09959283775",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "7a9e2e9d-84a7-4c6b-8c43-cb7a52283a47",
+                            SecurityStamp = "f7d8bd9b-ce99-420f-98ac-a3c4fb5e9c3e",
                             TwoFactorEnabled = false,
                             UserName = "castillano.marc"
                         },
@@ -18459,17 +18542,17 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "35159a7c-2120-46f6-9135-8a8469b9c7b1",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "048182d4-1f31-4636-b704-41102aa50af0",
+                            ConcurrencyStamp = "3896711f-8550-4b7d-b613-5c1594f5b189",
                             EmailConfirmed = false,
                             FirstName = "JOBERT",
                             LastName = "CASTILLON",
                             LockoutEnabled = false,
                             MiddleName = "ARMADA",
                             NormalizedUserName = "CASTILLON.JOBERT",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEGVdH2ZzNTvntleatGntdPPkABdyR3xEOSr5m74tA6mVSK7vS+KZ5fEJ+WGV4eahg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEEs+3O2v5xZQxHCIotrLfP+h9cylONhBYw1MM6FNEP0LsMe8epmgEMlo8bD7xjIPOA==",
                             PhoneNumber = "09395055897",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "53a329ec-5660-41d1-9ec6-0135d2fc7137",
+                            SecurityStamp = "8357d609-7e43-45f6-a2ca-b9091084bba1",
                             TwoFactorEnabled = false,
                             UserName = "castillon.jobert"
                         },
@@ -18477,7 +18560,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "ec4219b7-dfc6-4966-bf2a-3f1eecf17391",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "f34fb3a2-5209-4c23-9b4a-17c6a3abee61",
+                            ConcurrencyStamp = "0a9004b2-d4f2-4a3a-9fbb-5993ae2e8469",
                             Email = "rndmpa@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ANTHONY",
@@ -18486,10 +18569,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CULAB",
                             NormalizedEmail = "RNDMPA@GMAIL.COM",
                             NormalizedUserName = "CUYONG.ANTHONY",
-                            PasswordHash = "AQAAAAIAAYagAAAAEC5YfKlfli6qtSZ9ZUc/YREe4i9KlFWVcbmC9Iso5jZFSU4ElenVMjnstOu7WmaAtw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMHn9G0zIEh3xh+TsPvjZPboSu987qTiMMLyFwTKwklIuwjPy+WW+lB9Jq8RCxmw1w==",
                             PhoneNumber = "09453040405",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "1134785a-1385-4c91-ae8f-0f94d08813d1",
+                            SecurityStamp = "d5b030cf-e2b2-429a-af7b-91cb2058fa5d",
                             TwoFactorEnabled = false,
                             UserName = "cuyong.anthony"
                         },
@@ -18497,7 +18580,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "1a9d8654-1c19-4b60-9491-4e33c176cc64",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "72c6d08b-e8df-4aa7-82b4-8f31e5ca44db",
+                            ConcurrencyStamp = "77852aa6-c797-4040-8d7d-54189d12f333",
                             Email = "gloriacalubiran79@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "GLORIA",
@@ -18506,12 +18589,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CALUBIRAN",
                             NormalizedEmail = "GLORIACALUBIRAN79@GMAIL.COM",
                             NormalizedUserName = "DELOSREYES.GLORIA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEF85pXL9c0A3985LirK6ig7W09+3U3A704BgifhJTo5/wNYcCaeI6ce382svdktVTw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJHP9AK9KWOC+wreoEz2YscYW4z+rphOkQ0zkYI9MxqrHLcWkVJZxQ2q3zl9wyw5Sg==",
                             PhoneNumber = "09363304534",
                             PhoneNumberConfirmed = false,
                             Position = "Head, SHTH",
                             Prefix = "Ms.",
-                            SecurityStamp = "220eb262-b44e-47dc-8499-a6f58a95fd7a",
+                            SecurityStamp = "d9adca7e-7722-4c44-ad8d-0eebdd855728",
                             TwoFactorEnabled = false,
                             UserName = "delosreyes.gloria"
                         },
@@ -18519,7 +18602,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "1a9d8654-1c19-4b50-9431-4e23c174cc60",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "46f92a0a-801f-4c36-b26c-3aea26ac5259",
+                            ConcurrencyStamp = "2791812f-92b6-41bf-bec7-1a58551a4a29",
                             Email = "Biloa1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Andul Hanif",
@@ -18528,10 +18611,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "B.",
                             NormalizedEmail = "BILAO1234@GMAIL.COM",
                             NormalizedUserName = "BILAO.ABDULHANIF",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMSMCijlOP8RJNidtAtdxnfdSSGQ3C6ZnzxRa1GVEtaqUI4Xm5Bcg+yPU1UsCQU1pw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEKVpg+48ApAWXCHz8tY1l03FwIQ8K/evpx1GONRN1tNtsNlgNQZmFNDJuf0ZOHEfPw==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "f7bdd765-aaaf-4a73-9a4d-0e636e67515f",
+                            SecurityStamp = "9de15d51-df8c-4ea3-92bc-f8f0486b02f0",
                             TwoFactorEnabled = false,
                             UserName = "bilao.abdulhanif"
                         },
@@ -18539,7 +18622,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "2z9f8451-1n19-4b50-8432-4e23c164cs51",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "19d4054f-4ec2-42eb-bac9-001920e7e87d",
+                            ConcurrencyStamp = "e1960441-98d9-4ef4-bf42-775f1f9f7501",
                             Email = "Caoagdan1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Socorro",
@@ -18548,10 +18631,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "A.",
                             NormalizedEmail = "CAOAGDAN1234@GMAIL.COM",
                             NormalizedUserName = "CAOAGDAN.SOCORRO",
-                            PasswordHash = "AQAAAAIAAYagAAAAENkVCDwvlrcoI/i5+LxWAAbkjXJ8AASL6HOWMmu8ty34LaEHnwffLyXn0YVEtISbrA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGIfEpHAt9YlAGca7NwIrQY1weXolZMnGNpXK++rnr/i9Dvdp3OobhNFtKirZCZYeA==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "a3a3f8c6-fe35-46b9-abbe-eb097414f607",
+                            SecurityStamp = "b63af37d-d785-456c-a0bd-468586d34d36",
                             TwoFactorEnabled = false,
                             UserName = "caoagdan.socorro"
                         },
@@ -18559,7 +18642,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "9c49e0f2-4cb0-45b1-9f0e-4fbd24d25368",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "83554953-f326-4bb5-8636-6d549050098d",
+                            ConcurrencyStamp = "f5859080-0222-4836-9d84-3dfdaad089fa",
                             Email = "graceenlayo@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "HONEY GRACE",
@@ -18568,10 +18651,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ROMASANTA",
                             NormalizedEmail = "GRACEENLAYO@GMAIL.COM",
                             NormalizedUserName = "ENLAYOAPAAP.HONEYGRACE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJ3Ell3hdElzdRExAn9m3yZp40QcW31XfIUBoiDg5r+cmrT+1CoglVM+Tyiul8nVLg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEFQBUAavSEOZ13koAI/n/mGjCd5hIMdfahyie4Ll3YX/YNX9CQP6KRELTWaSa2Lm1w==",
                             PhoneNumber = "09754948544",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "f1480901-1166-40b2-8192-25e26deb17a6",
+                            SecurityStamp = "e354a4d4-0e3b-4f35-8307-cb573c778a1d",
                             TwoFactorEnabled = false,
                             UserName = "enlayoapaap.honeygrace"
                         },
@@ -18579,7 +18662,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "33a13c76-041f-4d68-8f67-41b7dd60c408",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "aac906b7-b7f1-44a0-932c-515566c30057",
+                            ConcurrencyStamp = "826d536c-b5da-402b-9bb8-8e714868dfe6",
                             Email = "henesijesmundo27@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "HENESI JEM",
@@ -18588,10 +18671,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "GAUDIANO",
                             NormalizedEmail = "HENESIJESMUNDO27@GMAIL.COM",
                             NormalizedUserName = "ESMUNDO.HENESIJEM",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMBLMDDEkqwJZVFEJmflKU7fEuwtIWCL0w4tWuyGl+KbsKNbNKCYUJcSR9QXTfeUdQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEAsAkYQ9Wxpb+pjW12sTXd8jAj9f98oPtcY/LU2KMu8b31bVmqzx+sdIwQt92YVIuA==",
                             PhoneNumber = "09354975202",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "3cd3b404-cdfb-42ed-8b6d-ded03e0c38dd",
+                            SecurityStamp = "b162e949-2298-4509-9086-18c618fe7e8b",
                             TwoFactorEnabled = false,
                             UserName = "esmundo.henesijem"
                         },
@@ -18599,7 +18682,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "43cd6e17-9d86-4cb9-8d84-298e43a23450",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "7e91623d-4b53-4494-b9a0-45056f988066",
+                            ConcurrencyStamp = "8604c3a0-23e1-4680-a569-e46ce6236d90",
                             Email = "jesryll.tupas@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "JESRYLL LEANA",
@@ -18608,10 +18691,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "TUPAS",
                             NormalizedEmail = "JESRYLL.TUPAS@YAHOO.COM",
                             NormalizedUserName = "FACTORA.JESRYLLLEANA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEgipdCcz20oSxxHvHIaA9dmIcDa2TS7hbPHX7BFrCbakn1+YXmVLfaYApLGGvDTyg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPf0q4cPzWdoHf2KjfARwE+88AXLSLXTtykKvowIcnqtHPBMHl3QKRLefJmzEGV4+w==",
                             PhoneNumber = "09176111210",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "b0c90af0-c8b6-4ee7-b1a1-4678cbb01fbd",
+                            SecurityStamp = "ce2917ca-8490-42d2-befe-006a2d5151fa",
                             TwoFactorEnabled = false,
                             UserName = "factora.jesryllleana"
                         },
@@ -18619,7 +18702,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "c77b5df0-836a-4f9e-9f29-d2f6c6cf4074",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "9c696bb0-8b90-4a3c-a22b-73092274f011",
+                            ConcurrencyStamp = "62b45839-9269-4851-90c1-c899c1af3a1c",
                             Email = "cherfer22@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "CHERYL",
@@ -18628,12 +18711,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MAGBANUA",
                             NormalizedEmail = "CHERFER22@YAHOO.COM",
                             NormalizedUserName = "FERRER.CHERYL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJra6MG0PT90h/kIc3Pg5APuEPO58t7z1dQNTkw+IRlGbZqlwcKRMSucByC0/IZSXA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEH9UMcqFKCCZLdxi4sdVZDvUwbWSEz6k7o2DJIIdVGBJ9fiATjpMDjlBu9bNGMZjRg==",
                             PhoneNumber = "09276048113",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Paritoneal Dialysis Clinic",
                             Prefix = "Ms.",
-                            SecurityStamp = "7f36435a-98a2-46f0-8356-bd74e560bd58",
+                            SecurityStamp = "25b3b339-7b3e-40c9-84dd-f6e981720807",
                             TwoFactorEnabled = false,
                             UserName = "ferrer.cheryl"
                         },
@@ -18641,7 +18724,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "5d8a2197-b38b-40b2-940a-845e2a44b622",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "f945ef9f-cc94-4b1d-b4be-35ca1fba8ecf",
+                            ConcurrencyStamp = "fc0c8564-d719-49c2-87a9-3493979850c9",
                             Email = "resildago1212@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "RESILDA",
@@ -18650,10 +18733,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BAGGAYAN",
                             NormalizedEmail = "RESILDAGO1212@GMAIL.COM",
                             NormalizedUserName = "GO.RESILDA",
-                            PasswordHash = "AQAAAAIAAYagAAAAECNeceTfHYYl3vKYvaGRfj6vc2zGTBknIAsjuMWlvgkjQchrEX7m81orGgcRwDKlwA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGJy7JKuZ8Mumx0DQQXMlR/znr557fv6QW0nW7tfubZQcYMmtzV/SgQMrUGTFry+IA==",
                             PhoneNumber = "09062249400",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "fe59345d-d028-4b20-a28d-cbdedb6d164f",
+                            SecurityStamp = "e749b5e6-c115-4d8a-8b4c-961122217489",
                             TwoFactorEnabled = false,
                             UserName = "go.resilda"
                         },
@@ -18661,7 +18744,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "c79c6433-d1ad-46a3-ae87-84edb44476de",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "8aed3391-9755-43e8-be47-8c173e77463b",
+                            ConcurrencyStamp = "d67d07a5-42f5-4d95-a9ed-23fc383644b4",
                             Email = "rendtesy0620@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "RENETTE",
@@ -18670,12 +18753,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "SUDARIO",
                             NormalizedEmail = "RENDTSEY0620@GMAIL.COM",
                             NormalizedUserName = "GONZALES.RENETTE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMdoEBUk8cy4baoRa8k44cjd6M6JUaBs9VnLxIgr3sW5A0YTXysVT0pdJ45/WhN96Q==",
+                            PasswordHash = "AQAAAAIAAYagAAAAENZhm8afa8JKoweU55CQMmV0ylm95nk5N72It4mvjiIzPWEmj+NlxNn7nVW3H0crRQ==",
                             PhoneNumber = "09166248783",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Medicine Ward",
                             Prefix = "Ms.",
-                            SecurityStamp = "5c19dd6c-fd25-4c81-8a5f-fbbbe04e0910",
+                            SecurityStamp = "1706e972-4632-4f48-bbde-029e4a5b9088",
                             TwoFactorEnabled = false,
                             UserName = "gonzales.renette"
                         },
@@ -18683,7 +18766,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "f03cf528-c2a5-4820-91a5-6821dc5350f8",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "91ed5efe-fb1f-482e-b320-aee89ed6328b",
+                            ConcurrencyStamp = "6bf20ada-00cf-49a3-9b89-a565a24b24cf",
                             Email = "espurakoy@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "GABRIEL",
@@ -18692,10 +18775,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BLANCO",
                             NormalizedEmail = "ESPURAKOY@YAHOO.COM",
                             NormalizedUserName = "SERO.GABRIEL",
-                            PasswordHash = "AQAAAAIAAYagAAAAECYNFbZ4KH5BOof03MojvQN3ACMeimB1j6+mjODl03c229roXS7l07xXMIWRC/YG+g==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEAVzUc2saycrgacI2MPAOTAVmyQ6YwnDheVTQX50emH3Ew4aCnhmofx3bmCY1UKDeg==",
                             PhoneNumber = "09177239443",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "24789b74-33ee-411d-82b1-33b094fb755b",
+                            SecurityStamp = "c6dbffde-1a48-45ec-80a0-a0122089f816",
                             TwoFactorEnabled = false,
                             UserName = "sero.gabriel"
                         },
@@ -18703,7 +18786,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "5f33b779-c424-4e4d-89a9-7b8e5ac3e98d",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "e242810f-076d-4892-a713-c6956ae42947",
+                            ConcurrencyStamp = "27fa8353-3d20-45fa-bc9b-2b471ee3cc0f",
                             Email = "jettFTS@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "JARRETT",
@@ -18712,10 +18795,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "DORONILLA",
                             NormalizedEmail = "JETTFTS@GMAIL.COM",
                             NormalizedUserName = "SABRINE.JARRETT",
-                            PasswordHash = "AQAAAAIAAYagAAAAEPNZ14u4/0STe92vjHlieZAI0KlT5Bfeyy8Q0BZkRlBHHwEsdPuQwRnuMzlnHJHwsg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJLR3JNRi3Hpvt+bqaOmjMv9esIq9LHiml7vBmhP63pphS4LXkWy6dVgAhJtOnzHCA==",
                             PhoneNumber = "09162012248",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "e06db110-70fb-4233-b9d2-b2945bccc534",
+                            SecurityStamp = "aee13fc7-f7ee-441e-873c-5a5c45656a38",
                             TwoFactorEnabled = false,
                             UserName = "sabrine.jarrett"
                         },
@@ -18723,17 +18806,17 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "baf0a172-7e0a-4999-8c03-8f9bfb62150b",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "44ae7cb2-b6a4-4e1f-82aa-afc48cc660a1",
+                            ConcurrencyStamp = "6b1378aa-414f-457b-bd4e-37df73707faa",
                             EmailConfirmed = false,
                             FirstName = "FAISAL",
                             LastName = "SALIK",
                             LockoutEnabled = false,
                             MiddleName = "ONG",
                             NormalizedUserName = "SALIK.FAISAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEDbpVtzJQecPn0p3cK9GrZHzvDGsPcMB/OfcuvN/d/oPzwBwOPzkh/Vroy6ZoNPtSw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEH+ohyN22z0L2fzefiI3syp9LtbXbVhdU0FpPvB+MVWx3S/H7Kowvn/KsnseUsT+5A==",
                             PhoneNumber = "09773262708",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "dd3eb4c6-df9b-470f-90bb-ad2dfd9201ea",
+                            SecurityStamp = "065ed84b-27ba-48e5-b0da-4696071bff15",
                             TwoFactorEnabled = false,
                             UserName = "salik.faisal"
                         },
@@ -18741,7 +18824,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "88a1a0b3-943d-47a2-b0bb-f1c8763acaf4",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "ae1eb817-3c47-4b08-bf9b-00aa9c36af01",
+                            ConcurrencyStamp = "830b25cc-1005-4f0b-beef-f7bd0ad3a8b0",
                             Email = "tardz03@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "GERALD",
@@ -18750,10 +18833,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "VEN",
                             NormalizedEmail = "TARDZ03@YAHOO.COM",
                             NormalizedUserName = "SORIANO.GERALD",
-                            PasswordHash = "AQAAAAIAAYagAAAAEBn5G7H1evTkukD4fsi735IrAQVB0f+lGvjzcoS7EsTBtW3dFV37zm3/1oyaeTWbew==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGcZtSPlmSqlsOXnBFKEKiH6W/PKvCn//gqJ1TyjD+8TBSINn6DlYR4BqtBNdwq13A==",
                             PhoneNumber = "09224339675",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "5aa6ffcd-344e-4e72-b81d-185e8520ba79",
+                            SecurityStamp = "5b0837d8-c7da-4615-bd2e-5c0bf5fce3a6",
                             TwoFactorEnabled = false,
                             UserName = "soriano.gerald"
                         },
@@ -18761,7 +18844,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "0ff9af54-f57a-4d1b-a2d6-679b3a4b8c30",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "69afbf7a-33c8-4c4a-830b-316814e64120",
+                            ConcurrencyStamp = "fa09dae2-1b9b-487f-a4fc-a3ff89c7de1c",
                             Email = "abigailsaveland@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "MA. ABIGAIL",
@@ -18770,10 +18853,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "YU",
                             NormalizedEmail = "ABIGAILSAVELAND@GMAIL.COM",
                             NormalizedUserName = "SALVATIERRA.MA.ABIGAIL",
-                            PasswordHash = "AQAAAAIAAYagAAAAENXR04N1wKzrsM5O2uGEkvfgf9VUmQUcJyjPmz/ny5BD3MWetJkUly4KdEJufqV1Zg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIX/20BW5Br6zY5b9ybSX1VHmF4Wf2MlzraTU8mQuQGphvDNxWwQmE05yJzB0vZmvg==",
                             PhoneNumber = "09088931724",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "19f88c26-c444-46b6-8c94-f1caa4b263aa",
+                            SecurityStamp = "95315e9c-e873-48ca-8808-dca1376924bf",
                             TwoFactorEnabled = false,
                             UserName = "salvatierra.ma.abigail"
                         },
@@ -18781,7 +18864,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "59b4a3e6-30c2-4a8c-8851-78b95cf11f5b",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "1f2058fb-079e-4fc7-85de-8401da08d8b9",
+                            ConcurrencyStamp = "30a4aebc-75cb-43b3-9b5f-ff35d0e10183",
                             Email = "jomedellesampulna13@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "JOMEDELLE",
@@ -18790,10 +18873,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CHIO",
                             NormalizedEmail = "JOMEDELLESAMPULNA13@GMAIL.COM",
                             NormalizedUserName = "SAMPULNA.JOMEDELLE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEDY1BX26qGpSAaP5o52eXjiqy6qhlAWvXWi06Hb0aCoWa2LWurO5TDzB+N2WKr7GYA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAECoOQbSO2JcQ6wo+Xr1wCo0sNkdZ7FZmj5xZpMvhsDbX5vcd7UXBNU1QTfbTzZWxCg==",
                             PhoneNumber = "09673774366",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "46550cf9-726e-4f51-9c4d-09a92c562bb5",
+                            SecurityStamp = "13b9fe44-c890-46dc-9704-61bef78fb5ef",
                             TwoFactorEnabled = false,
                             UserName = "sampulna.jomedelle"
                         },
@@ -18801,7 +18884,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "3db6b5af-4b42-4747-a3f0-3a60b3e36a56",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "2582c032-5d14-4dd5-88c9-c8ca85684943",
+                            ConcurrencyStamp = "107d5466-8041-4488-84c1-8a1fdb483aa3",
                             Email = "omaldetj9@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "TERRY JANE",
@@ -18810,12 +18893,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "OMALDE",
                             NormalizedEmail = "OMALDETJ9@YAHOO.COM",
                             NormalizedUserName = "SAPI.TERRYJANE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEPZk2fluhZjLHNN5ZLhxY1x4tJhUCwlucE1phAlIVL3Gqjow8d8QXSw2jTNiQQLcDA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEFW6h+NjnFkaSZKTBTXs3rdawR/HW9rVXArRjkbsR7eLbvh9wJBiX989e1Pwc68JwA==",
                             PhoneNumber = "09458244916",
                             PhoneNumberConfirmed = false,
                             Position = "Head, TTMF",
                             Prefix = "Ms.",
-                            SecurityStamp = "7e067a3e-7d7c-4c2f-8bdb-b0f5a4fa7d2c",
+                            SecurityStamp = "ca257018-700b-4564-abbe-f5af1c6d9543",
                             TwoFactorEnabled = false,
                             UserName = "sapi.terryjane"
                         },
@@ -18823,7 +18906,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "7gf2b7zj-4b42-2476-f3f3-1x72b3e34aq68",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "9f12469f-4283-47c8-b51e-9bb1da7093f9",
+                            ConcurrencyStamp = "29f8a9d1-9efd-4c10-867b-545cc0403693",
                             Email = "saliling1234@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "Floredliza",
@@ -18832,10 +18915,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "J.",
                             NormalizedEmail = "SALILING@YAHOO.COM",
                             NormalizedUserName = "SALILING.FLOREDLIZA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFygosajKPF4tHYyNbJCjEs79uu87Gf8QMYeR/G/egffuXafjQY+Uoi2e8/K6240PQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEI2EwC6/qWh9/3NeS0Jn+l4lMi1vv2etLaI2fMX/WxKPkVxXEq5dzL7pQBvUb6J5Qg==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "e9ef71a5-5759-42b9-bcee-33de25c46af6",
+                            SecurityStamp = "5063b611-d4c7-4fde-a6ca-8a367e183176",
                             TwoFactorEnabled = false,
                             UserName = "saliling.floredliza"
                         },
@@ -18843,7 +18926,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "b83670e3-3d7c-40a4-8d07-5a3c3f6bde91",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "2ccd8d11-dc5b-420c-a220-ec0aa4af8979",
+                            ConcurrencyStamp = "e86243d0-39ea-41b5-a03f-458044e75039",
                             Email = "paogratuito@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "JOHN PAUL",
@@ -18852,10 +18935,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CHOA KHAO UY",
                             NormalizedEmail = "PAOGRATUITO@GMAIL.COM",
                             NormalizedUserName = "GRATUITO.JOHNPAUL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFTUWOBT1OwnIDIReSm0X+nBT3pjNCrBpMEH25AGIYjjUJ8gTdJvrbk0EadK9VRDkQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGuqvRfU4h0l5JaRuBuBKyQHWz35HAcUOqZ33sRAZaof1GgC6E+SYzdJaDGfWfTPkA==",
                             PhoneNumber = "09177027392",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "dcf97713-13fc-4934-a85a-49e3a74b4c33",
+                            SecurityStamp = "fc1a124d-ded5-40e9-baea-1c8e75516f44",
                             TwoFactorEnabled = false,
                             UserName = "gratuito.johnpaul"
                         },
@@ -18863,7 +18946,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "3a4c88b0-5f73-41f0-82e7-255e19e8d9d1",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "ccb56546-21fa-44ce-a943-7ce73aa96220",
+                            ConcurrencyStamp = "5b8c6c1f-71cc-4328-9c6c-f0eeb1bc813d",
                             Email = "leyn0426@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "AILEEN",
@@ -18872,10 +18955,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "SANTIAGO",
                             NormalizedEmail = "LEYN0426@YAHOO.COM",
                             NormalizedUserName = "GUMAPAC.AILEEN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEPTQI6TuzHOxU8WOC9qoSE+StIJfKtpMoRZp81x5LU+F84Dt5tiYHAL7ZDQW/5XMMw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAENiBgV3KZoPVkyE0j/sA5yqQOiCmuEme/NHe720A3ecBIzYfCUx7t0zof4IDKxVIDg==",
                             PhoneNumber = "09274449665",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "41d14b6c-0605-49ee-bd61-257f141d6a66",
+                            SecurityStamp = "99377a38-9673-4990-bfd8-9ce3234ee5af",
                             TwoFactorEnabled = false,
                             UserName = "gumapac.aileen"
                         },
@@ -18883,7 +18966,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "c0b41f2c-0f8d-4a53-b0a9-5cfa02b6a851",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "eb8d6e8c-fc93-4813-b5fb-b1c6d8df5d61",
+                            ConcurrencyStamp = "4f512881-54b2-4eb7-8eae-9f04c07a56ab",
                             Email = "jaheerhusseinismael@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "AMIR HUSSEIN",
@@ -18892,10 +18975,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MACAPENDENG",
                             NormalizedEmail = "JAHEERHUSSEINISMAEL@GMAIL.COM",
                             NormalizedUserName = "ISMAEL.AMIRHUSSEIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJCih8Q8+FFTyYVRTstaKD7znrkS0a5buiX1IJ4rmqvrW2RQfWx8LM9NXFc82GAiWQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMQmy/zStL9+oPqDwaUpnxhwbLVnMOGwEd+vzwqPCjVLUNKii6dtWpxxEx2B6ISzAg==",
                             PhoneNumber = "09564020491",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "8246c151-1e5b-4036-b7c3-45e0fd21bfcb",
+                            SecurityStamp = "9d4b3499-ab6c-4c7f-a9af-db79eb0626c4",
                             TwoFactorEnabled = false,
                             UserName = "ismael.amirhussein"
                         },
@@ -18903,7 +18986,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "c171e56e-b2e0-43f2-91f1-8f258417bc3d",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "39c40222-1900-4aab-a193-5bb85eda7d6b",
+                            ConcurrencyStamp = "1dfb80b6-fe1b-4b68-beea-a4befcd836a9",
                             Email = "shingdumama@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SHARINAH",
@@ -18912,10 +18995,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CATALAN",
                             NormalizedEmail = "SHINGDUMAMA@GMAIL.COM",
                             NormalizedUserName = "IBRAHIMDUMAMA.SHARINAH",
-                            PasswordHash = "AQAAAAIAAYagAAAAEAMI+nZRu863TjFoTinkXIlKlEAdcgreDtooEBHL2UlbLiVBmjf82mZCKHS1YmKXXg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJ8og3tgo/ubJamu9shSjldZdRdjUdhh+PggLt2thn/NhxDViDvbz0EA6TTtGTwv3g==",
                             PhoneNumber = "09177263399",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "f3f341c3-c185-471d-8bd2-3118e5e8323d",
+                            SecurityStamp = "7a7150fa-6123-4bfe-9be5-222121a6e937",
                             TwoFactorEnabled = false,
                             UserName = "ibrahimdumama.sharinah"
                         },
@@ -18923,7 +19006,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "43f6a708-995c-4a07-9e90-6d0a5efc32d5",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "1cc88ff1-dcde-4480-bd7b-cf94d0838e7d",
+                            ConcurrencyStamp = "976ca5df-8b9d-4b78-b187-fbb5aaa17f8a",
                             Email = "baiyasminjaynonjuanday@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "BAI YASMIN",
@@ -18932,10 +19015,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "JAYNON",
                             NormalizedEmail = "BAIYASMINJAYNONJUANDAY@GMAIL.COM",
                             NormalizedUserName = "JUANDAY.BAIYASMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMPfAXxnV7GjZXCSbTjsCAQTNITkqulc99D9thsbbPilNqmbUbU2AcR0tRxsWDB6rw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEOdG75yujaaDV58lHPIuwir2Tp5+bkv8YOiLVZ4Z22No53zXfoidbCDEHWIBujcAeA==",
                             PhoneNumber = "09260474812",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "68c9434e-f578-43fd-b621-b9c9a3c21fa8",
+                            SecurityStamp = "f71cccdb-7101-47b6-804b-ed1c32d1f5cb",
                             TwoFactorEnabled = false,
                             UserName = "juanday.baiyasmin"
                         },
@@ -18943,7 +19026,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "21d7b7dc-3425-464f-96d5-f6784b19b4cf",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "cc42e57f-2858-408b-a770-71fbbd92e10f",
+                            ConcurrencyStamp = "b7b6e89c-e644-404b-9e77-d87b37f96560",
                             Email = "lenzkylu@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "LEONITA",
@@ -18952,10 +19035,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CHUA",
                             NormalizedEmail = "LENZKYLU@GMAIL.COM",
                             NormalizedUserName = "LU.LEONITA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEAZP6yjcr3VnvHSx3FoPHfgZ0n9+J6ZK53o5PdMNKnbH3QgkignyYOSPvFcLFPwgWA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGIYgKODbL0woO3uhXKf9pyyliM+0of/C7AlccCIHiy61qTKJdkKR/vspg66E74WoA==",
                             PhoneNumber = "09178732580",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "9f398c04-1ce8-413c-b426-c56123126e02",
+                            SecurityStamp = "dc19e8ad-c9cc-481b-b81f-3b3094c386a6",
                             TwoFactorEnabled = false,
                             UserName = "lu.leonita"
                         },
@@ -18963,7 +19046,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "c8dc080e-2c5f-4a8e-b0e0-9c29dc45a31f",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a7b88e2e-c4af-4f67-a6ed-649321b1a602",
+                            ConcurrencyStamp = "f37d7435-4896-45bc-99df-d4f053ac040f",
                             Email = "rbmaputi@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ROWENA",
@@ -18972,12 +19055,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MAPUTI",
                             NormalizedEmail = "RBMAPUTI@GMAIL.COM",
                             NormalizedUserName = "LU.ROWENA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEDRfKELporMd19k00wk0AvQcchRcgPmAQITfej8eqVlwDPsI6fzyWJxJ0rlWLGMjcg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEC2cLgKIX1IqJPO3qgDPJzX+Iwto+f+YmRfQUZa9KyisiH+YvCdWauv4Ci0vbdtA1w==",
                             PhoneNumber = "09173000155",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Health Information Management Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "e56cd5b8-16d3-4856-a72b-2bc2464faa70",
+                            SecurityStamp = "c785ac7f-d012-44fc-9a7a-b6409d265491",
                             TwoFactorEnabled = false,
                             UserName = "lu.rowena"
                         },
@@ -18985,7 +19068,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "13ab0a0e-5d9a-4e53-a5f0-5cb11a775fe3",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "c66e489b-b4d5-4b15-af56-a4af7da72bae",
+                            ConcurrencyStamp = "78025310-8c57-4736-b036-c7bb2c21bdea",
                             Email = "rosalieluces05@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ROSALIE",
@@ -18994,12 +19077,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "OREJUDOS",
                             NormalizedEmail = "ROSALIELUCES05@GMAIL.COM",
                             NormalizedUserName = "LUCES.ROSALIE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEOUdp8TQ7Eo9SLbhHC3aGTsmdF1kfibeLZG3UWsdCfW7p8arPbKUCIBFA+7LjZvPLA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAECZWGgvNcfhMDg6gWv9POe10D2JXydN5ax/NtgO9IlJzRtNDITUZS8tcjA50G+T7Ww==",
                             PhoneNumber = "09109099656",
                             PhoneNumberConfirmed = false,
                             Position = "Head, General Extension Ward",
                             Prefix = "Ms.",
-                            SecurityStamp = "4aed156d-d3bf-4c78-bf98-8562a057767a",
+                            SecurityStamp = "0d4f6616-1ba9-4cb9-9490-74bf7312f0d5",
                             TwoFactorEnabled = false,
                             UserName = "luces.rosalie"
                         },
@@ -19007,7 +19090,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "a2a9b64b-1b54-4c49-90e2-4dbf1e59a98e",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "cd18c27b-53b4-427c-a000-29f300cc575a",
+                            ConcurrencyStamp = "18e7056b-d847-4eb9-90ca-7d00a5aef743",
                             Email = "mabangsigrid@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SIGRID",
@@ -19016,10 +19099,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BARAGUIR",
                             NormalizedEmail = "MABANGSIGRID@GMAIL.COM",
                             NormalizedUserName = "MABANG.SIGRID",
-                            PasswordHash = "AQAAAAIAAYagAAAAEA/d1ThFNeA0nJiJMqFsy4gZq7vi4xhTxnnBzyzmJPkuc9m64Hx4PI/FanWdc8Z75A==",
+                            PasswordHash = "AQAAAAIAAYagAAAAENqJpilJaMrGT3X63slwGLFL0hrW4KIvPmr6hxLIJIc6yI9hqINbahLysBbqAgMoGg==",
                             PhoneNumber = "09351488175",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "81e99e5d-146a-4e12-baf3-8fd3ba20c3f6",
+                            SecurityStamp = "1cd0e748-ce92-458d-82f0-91c9819d4cd8",
                             TwoFactorEnabled = false,
                             UserName = "mabang.sigrid"
                         },
@@ -19027,7 +19110,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "49180f4a-cbe7-489b-8fd1-901e79dfe2f5",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "c419cae1-1b8a-4349-b809-4ab2035570a9",
+                            ConcurrencyStamp = "044e1c22-2a00-40c8-b9a9-f51f6e823357",
                             Email = "sacamaglangit.md@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SITTIE ANEZA CAMILLE",
@@ -19036,12 +19119,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "AMAD",
                             NormalizedEmail = "SACAMAGLANGIT.MD@GMAIL.COM",
                             NormalizedUserName = "MAGLANGIT.SITTIEANEZA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEPyAQJZ9U7Bhg9DYugj0xvzMSV+/+F3UJ/xlwc4ZtV/cagqbHREGSS9goycZ7w5KGg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJb00SX1Ad/eEhqLSq721W277dWHBBaUIlFF38XaDoHAOH23SOkYB38Gagpxl5E5Lw==",
                             PhoneNumber = "09989913196",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Cancer Institute",
                             Prefix = "Dr.",
-                            SecurityStamp = "6d35cd93-f7e5-4ee5-bac7-11c13f522ae6",
+                            SecurityStamp = "b8624f61-775b-45f1-b1bd-764de9535d57",
                             TwoFactorEnabled = false,
                             UserName = "maglangit.sittieaneza"
                         },
@@ -19049,7 +19132,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "dcf663a4-36f5-4fd6-b124-bae31e0c9e2e",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "f9262512-b112-451e-849b-272845386533",
+                            ConcurrencyStamp = "fc54bdf2-7150-468a-83ed-1f68ee15500b",
                             Email = "jayjay_malana@hotmail.com",
                             EmailConfirmed = false,
                             FirstName = "JAY-JAY",
@@ -19058,10 +19141,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MALANNAG",
                             NormalizedEmail = "JAYJAY_MALANA@HOTMAIL.COM",
                             NormalizedUserName = "MALANA.JAYJAY",
-                            PasswordHash = "AQAAAAIAAYagAAAAEHZtGe3ShWKdh0Mzr9MOegboBA232ryFIbdOJDFCkYq1S9HZrYnNPhU56ayvnKuBdA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGaTvtqvOwKnsvHURKZIe4a5tcCP2s8yGqZmrmV52qtmN/g75PPZH4Mqr1s4oD4r2A==",
                             PhoneNumber = "09274171288",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "1fa29231-5d27-436c-8909-16428139d7ce",
+                            SecurityStamp = "52ae233f-d2a6-41a7-ac4b-e3e243078a61",
                             TwoFactorEnabled = false,
                             UserName = "malana.jayjay"
                         },
@@ -19069,7 +19152,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "17793347-1bfa-4526-a0af-0ffcf374aa9a",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d7877833-1185-4ea0-ae6d-e71cbb696a4d",
+                            ConcurrencyStamp = "3adbbf15-d270-458a-a955-f6499af527fc",
                             Email = "marjorenecorpuz@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "MARJORENE",
@@ -19078,10 +19161,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CORPUZ",
                             NormalizedEmail = "MARJORENECORPUZ@YAHOO.COM",
                             NormalizedUserName = "MANAOIS.MARJORENE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEESDwYla3Gq2cJKzrLg3lRQ+AfNOGmHSf3CXzFqXDgTflkqryT1w434kKI6SmlAG+g==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMs5/J7XBIMAUCND2kC1Er80W4OvBcqg1pok2gFMP6+Dp0wH1VSVhbcePUO9RUjQzQ==",
                             PhoneNumber = "09072856158",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "badfc03d-f5b0-4681-9438-0d499413939b",
+                            SecurityStamp = "6c1d2168-e446-4503-8e23-ce355a167a51",
                             TwoFactorEnabled = false,
                             UserName = "manaois.marjorene"
                         },
@@ -19089,7 +19172,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "6f34a16a-6e68-4d8b-9f6a-0e0c07a09ed8",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "c25b2d7f-1959-4b61-8303-05d4c25a7ed0",
+                            ConcurrencyStamp = "bc740e41-afa2-4ad1-b3d3-42bb192dbeda",
                             Email = "farizahm@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "FARIZAH",
@@ -19098,10 +19181,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MODIARAT",
                             NormalizedEmail = "FARIZAHM@YAHOO.COM",
                             NormalizedUserName = "MAMALUBA.FARIZAH",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEBIURtnS3ug2fzPzIWKlRb6PdAa5hveNS3Vh06vYNZWjzDPyh7CDARc3Wr/EKmDkg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGODNOsRAjpyJM9UBJlUJZGYZq1olffq/qv90y00A1Bz8fO2f+RinwsB2X8JaC5mtw==",
                             PhoneNumber = "09168372024",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "3fb7e0f8-c8a6-4484-afb0-870310b35930",
+                            SecurityStamp = "4ce035f2-3fe4-4f37-a80b-b8e9d48f6623",
                             TwoFactorEnabled = false,
                             UserName = "mamaluba.farizah"
                         },
@@ -19109,7 +19192,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "a6b59fd2-75eb-457e-90ea-d1d419da5f6d",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "7de17dcd-59f1-4261-9a95-4a78c369eb87",
+                            ConcurrencyStamp = "390b0c41-5da4-4646-a25c-f2b6fa9883c7",
                             Email = "hunnyresquites88@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "HONEYLET",
@@ -19118,10 +19201,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "RESQUITES",
                             NormalizedEmail = "HUNNYRESQUITES88@YAHOO.COM",
                             NormalizedUserName = "MANGULAMAS.HONEYLET",
-                            PasswordHash = "AQAAAAIAAYagAAAAEAUWu0vH2XtlIFC+/dx1zWxrkWZxt1Lj5nf5OeDJRRV984Hhc9iWnnOrnZhrvjxkQA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAENo66FORpArfcCxhmSwTgnmg9UCWMRjufHmdF8Fc0bMZ5C10nHTiRFUJrEAhBoop4Q==",
                             PhoneNumber = "09776146365",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "25c91163-30ee-40f5-9790-a1d8afdbed06",
+                            SecurityStamp = "3fa8252e-cd2a-4adb-b386-de283ab377bf",
                             TwoFactorEnabled = false,
                             UserName = "mangulamas.honeylet"
                         },
@@ -19129,7 +19212,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "53ac9d08-f52f-4a25-92d7-10de53f612fa",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "3f35b65d-c19c-4af8-a896-1ec60dc30ac0",
+                            ConcurrencyStamp = "f1fcdee8-0f79-40e8-b2e5-f2d49cfe43cb",
                             Email = "rodelynmartinez619@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "RODELYN",
@@ -19138,10 +19221,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CORTEZ",
                             NormalizedEmail = "RODELYNMARTINEZ619@GMAIL.COM",
                             NormalizedUserName = "MARTINEZ.RODELYN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJ79mxK1rvagqMdziW/WIFe7G4Kf5TllQLKypIJustVarb/7jmCzVzR2q+a5x8C1oA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEE1vn17xG6UkZgSN4ljtyGaMvN3sDBr1cUDvwe86dryNbxx0Y5G4SovPm7+/CrvYiQ==",
                             PhoneNumber = "09177188038",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "9d369a36-46fa-486d-bf25-f3c9b47f3509",
+                            SecurityStamp = "14a94e0a-f95a-45e4-a7cd-05f6b958d3e6",
                             TwoFactorEnabled = false,
                             UserName = "martinez.rodelyn"
                         },
@@ -19149,7 +19232,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "827e71e5-479c-47a7-8f91-16327825a02d",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "325cbb90-7604-4334-b405-381128c4eaad",
+                            ConcurrencyStamp = "e185e3e5-fc7b-468f-bf37-9b419ec92fa0",
                             Email = "faridaolama@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "FARIDA",
@@ -19158,12 +19241,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "OLAMA",
                             NormalizedEmail = "FARIDAOLAMA@GMAIL.COM",
                             NormalizedUserName = "MEDITAR.FARIDA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEP6+8WoOYpZkSjts/f0Vka/f7d/Qb8ZN4tvLZa96nYasYs5GOolMQn7vjBl9uRO/FA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPCq8J4ZCK6W7zvvZ2/Z1H8ZIIz1OCtUPLHZ0JLKK/C9o66p+KtZTXaAWpBdx8UNdQ==",
                             PhoneNumber = "09606059079",
                             PhoneNumberConfirmed = false,
                             Position = "Head, OB-Gyne Ward",
                             Prefix = "Ms.",
-                            SecurityStamp = "58456578-d55c-4159-9935-e61cb8a39c7a",
+                            SecurityStamp = "6060d120-04ac-4362-99ca-d3b17b96229d",
                             TwoFactorEnabled = false,
                             UserName = "meditar.farida"
                         },
@@ -19171,7 +19254,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "dfb15a5f-9f4e-48e6-b781-f4a62c5bfb0a",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "c93eef15-2aaf-4720-ab3d-8909a824307f",
+                            ConcurrencyStamp = "cd3bca54-3d4f-4e21-82e4-0e7e4139ff39",
                             Email = "midtimbangbebot@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "BEBOT",
@@ -19180,12 +19263,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "USOP",
                             NormalizedEmail = "MIDTIMBANGBEBOT@GMAIL.COM",
                             NormalizedUserName = "MIDTIMBANG.BEBOT",
-                            PasswordHash = "AQAAAAIAAYagAAAAEK7yzYvfkBKxDRC/OFcaUI8rv8LVzprVfsBsxlBilouYIxoTvHq8/FOMNoy/PfXLxg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEATWvmdJ50iL0zeNy841t7/iczkyuRSALz4vfMoGALQDKFTjr+L1rrM66AatL3E0bg==",
                             PhoneNumber = "09755272044",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Delivery Room",
                             Prefix = "Ms.",
-                            SecurityStamp = "f0659587-1b30-40b5-bbfb-b6542ccbb20b",
+                            SecurityStamp = "fea8b50b-57a7-459d-827c-d1997840d71d",
                             TwoFactorEnabled = false,
                             UserName = "midtimbang.bebot"
                         },
@@ -19193,7 +19276,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "12183b62-26ee-459b-a859-88a94e86c117",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "203ab63a-15b9-4c2f-9be3-d28cb5efda4e",
+                            ConcurrencyStamp = "d9275eed-006f-4bcb-afed-c8655e788464",
                             Email = "NA",
                             EmailConfirmed = false,
                             FirstName = "JOCELYN",
@@ -19202,12 +19285,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BAJAO",
                             NormalizedEmail = "NA",
                             NormalizedUserName = "MOJADO.JOCELYN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEBYZdA2DM4L5Mg+p+pW4SjYCSo4yvAyTrarKgEtFMF/pJAH4DhnsH5TVK5FeIZYgPg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIrMtxzUjnO4L/7vjVA2H4nr4txwpTYpPE85wLhYO9u32ae5gPdIC8CdHnXdccf9cg==",
                             PhoneNumber = "NA",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Hemodialysis-Main",
                             Prefix = "Ms.",
-                            SecurityStamp = "cde6632a-5783-47f4-aba0-cdf20a7f712d",
+                            SecurityStamp = "77aa9345-b3f8-438a-8193-6e70b1ef41c3",
                             TwoFactorEnabled = false,
                             UserName = "mojado.jocelyn"
                         },
@@ -19215,7 +19298,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "ef529a6b-b381-4db1-a204-913ba73a6721",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "687c79f3-ef8b-4a5a-9fd3-b5a148a32834",
+                            ConcurrencyStamp = "b314cacd-bff6-4bb6-8279-072fc2c0d95b",
                             Email = "iamarielolivo@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ARIEL",
@@ -19224,10 +19307,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MELOCOTON",
                             NormalizedEmail = "IAMARIELOLIVO@GMAIL.COM",
                             NormalizedUserName = "OLIVO.ARIEL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFxC7VJYwYmgyUcKJqg6Vc2ifNH9VrxFkzx4iVb/G8cDqSxRgCBsZk55jQX+rECLrg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEDFseV9mEZ5Tc4eIfK7Cd1/GRgEYAT03IH9tEfvcTBujAsCya1DZKQxWI/TznkMdpA==",
                             PhoneNumber = "09084724708",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "d12410f1-2011-42a1-9820-6da1beadad28",
+                            SecurityStamp = "04773459-0187-4be9-82c4-3f3944ffb781",
                             TwoFactorEnabled = false,
                             UserName = "olivo.ariel"
                         },
@@ -19235,7 +19318,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "969fb51f-26aa-4637-8a8a-96247c7a67a4",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "c03af5cd-0d72-4e26-80fd-2f3102458032",
+                            ConcurrencyStamp = "6391b5bf-fc27-47ef-b8af-7f77368e1884",
                             Email = "hasmiamdo@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "HASMIA",
@@ -19244,10 +19327,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "DATUMANONG",
                             NormalizedEmail = "HASMIAMDO@GMAIL.COM",
                             NormalizedUserName = "OMAR.HASMIA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEAxNx0LTSyN9DRkRi2C2h6HRAe/i1Nwt43vSM1WuFnToA4VdLq77SE2OVXxM8r7emA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHiGv4cTXSoY44brBlkltZW2EpLOUoWICmQAw5rHPxnNCRu470inQwuhtu160l7W3g==",
                             PhoneNumber = "09365268695",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "08a847f8-4d7e-483f-ae19-80bc8edeb08e",
+                            SecurityStamp = "c39c938a-3a1c-40d7-9d0d-f71a6dfb3641",
                             TwoFactorEnabled = false,
                             UserName = "omar.hasmia"
                         },
@@ -19255,7 +19338,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "b5870b06-0240-4d35-a6b1-54a76c1e09fc",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "c8fbc5ae-199a-4c27-85b6-8d81bbc41e8e",
+                            ConcurrencyStamp = "9d83c931-c3eb-4670-8b61-e12efabaace8",
                             Email = "apple_foj@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "MARIVETTE",
@@ -19264,10 +19347,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "TABUGO",
                             NormalizedEmail = "APPLE_FOJ@YAHOO.COM",
                             NormalizedUserName = "ONDOY.MARIVETTE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJShMrv3T3jaLsaeyNL20vgw5p5nHvpMqGdD2YDFNc3a4M0QqGkc1hPjlhaAdNq1hw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJWxVoSDMsDPLCvHX2yR2M95StxKU2zUZlO3seGgMOMnmBolRjJtfoKePtnIegcWjg==",
                             PhoneNumber = "09177228527",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "6c56b00c-4774-424e-b77b-a4b0f4431982",
+                            SecurityStamp = "4eb43f71-2d97-44ce-8e9f-0f13dc211ef4",
                             TwoFactorEnabled = false,
                             UserName = "ondoy.marivette"
                         },
@@ -19275,7 +19358,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "bb22c692-bc14-44db-9a6e-5b0196c9a8c2",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "33a48e14-96a7-46d9-b7e7-ecfd937e9fe9",
+                            ConcurrencyStamp = "14926dcb-1b73-4aad-a2e8-59ea3eb17687",
                             Email = "origmonaliza@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "MONALIZA",
@@ -19284,10 +19367,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "NOR",
                             NormalizedEmail = "ORIGMONALIZA@GMAIL.COM",
                             NormalizedUserName = "ORIG.MONALIZA",
-                            PasswordHash = "AQAAAAIAAYagAAAAENCZ53G1pqowPHYV3HkI8jcJpnZQ9ymW6RmwLwbzziXmN74eJkpzKpbrOSRdCGZ4og==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEKAZGb59bediEHlnjU57/ARCvs29M+4H390Sj5Lho3Kydjgt7sh9QVJpLgECvbn9Ig==",
                             PhoneNumber = "09274704538",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "360c63f5-d38b-4880-a8f5-72dee4002087",
+                            SecurityStamp = "cd310e09-02e4-42d4-b9c0-0a83521b4ec8",
                             TwoFactorEnabled = false,
                             UserName = "orig.monaliza"
                         },
@@ -19295,7 +19378,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "5b7ff0c8-b6f9-489c-9f1d-9faadf9e6c6f",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "5a2569c9-9f3f-4d7d-afd0-9a0471836a15",
+                            ConcurrencyStamp = "1a560ad8-e040-4606-8a50-35da175395dc",
                             Email = "hor_he@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "JORGE",
@@ -19304,10 +19387,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "LAMPITOC",
                             NormalizedEmail = "HOR_HE@YAHOO.COM",
                             NormalizedUserName = "PADILLA.JORGE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEHLsWEAgzBhZvljinLzhqT09bckmjsTvLayTUUzStagfr5aETSbK4fkEPklln6NIbQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAECyQOa6jUU/oVAF+w65Jweb3W3XUmd7M5xSbUckOjVeoG/vy30HFc771dl10wsUXFg==",
                             PhoneNumber = "09177900470",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "86132c38-c9bf-4ded-8aa1-4fd18e5e2be1",
+                            SecurityStamp = "44cceccb-2235-4dea-baf7-62ed828b5285",
                             TwoFactorEnabled = false,
                             UserName = "padilla.jorge"
                         },
@@ -19315,7 +19398,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "d65e3f58-b23d-4b83-8b15-15e66565d29f",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "3c8a8abd-3b5c-468c-af3b-bbea9b9196b5",
+                            ConcurrencyStamp = "8269b493-70c1-4302-973d-596248e0167f",
                             Email = "shpagayao@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SANDRA",
@@ -19324,10 +19407,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "PAGAYAO",
                             NormalizedEmail = "SHPAGAYAO@GMAIL.COM",
                             NormalizedUserName = "PANTARAN.SANDRA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEKK4CjL80FmYVpBM2Rz9h5OIS97vAnz3VICdtTEMMxq+SStlF+JKf6wokwplvZnoDw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGMUPGtTEwqKrEYYQTSgcnUV6o06pqwe2FqGQr4MpJykNZVm9satXlBApuBM29V7wA==",
                             PhoneNumber = "09163771505",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "22f5da52-fd70-41a1-97d6-80dfa2d4d705",
+                            SecurityStamp = "9a8dd7e5-579f-40e5-9ed6-31d04910baf9",
                             TwoFactorEnabled = false,
                             UserName = "pantaran.sandra"
                         },
@@ -19335,7 +19418,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "a1e10c26-4d1d-4f9e-9378-1382457c82ad",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a815a871-a312-4eab-a848-87ebe0594eab",
+                            ConcurrencyStamp = "5ab0a1ea-3b7d-4a15-9017-8ff88b26abc8",
                             Email = "beeyoupee@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "BAITAYAN",
@@ -19344,10 +19427,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "UNTONG",
                             NormalizedEmail = "BEEYOUPEE@GMAIL.COM",
                             NormalizedUserName = "PINGUIAMAN.BAITAYAN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEE+7Ut8QDQsnnlXrJCgfmvb4EKMNuI4XbFLaPnxqTqwDsjIcuM9mCyyoTI/pZ5RVA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEEtjGFqEYtrjD303dRsqJGMzuVKXkb89wZImsNryULtnUloDvkp7ph8qkV5xvkDdKw==",
                             PhoneNumber = "09056377715",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "47dcfb73-2eb7-440a-a68e-c49256fb535c",
+                            SecurityStamp = "a44c7d4d-f8c5-4d5d-af4c-4c060a223d48",
                             TwoFactorEnabled = false,
                             UserName = "pinguiaman.baitayan"
                         },
@@ -19355,7 +19438,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "dfc40941-0cfb-46ed-8991-e285aa08c20e",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "4bdef167-54d6-4581-9d48-1ab31e881714",
+                            ConcurrencyStamp = "610e6f95-db8f-4ecb-938f-bba3d79e750d",
                             Email = "quinto.jennifer82@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "JENNIFER",
@@ -19364,10 +19447,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CATBAGAN",
                             NormalizedEmail = "QUINTO.JENNIFER82@GMAIL.COM",
                             NormalizedUserName = "QUINTO.JENNIFER",
-                            PasswordHash = "AQAAAAIAAYagAAAAECE5gWD3pRv2y0LxNM9KZQRBceS+xdHZVtEq6JXXkKUxh1y9UgO/5oA561iHa+0Z4A==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEAsA6//Zs4zWdzbU6/gG+ET0+EFoSuxopvv7rs+KnnrFgqNbeS0p1bT1AKJ23npI6w==",
                             PhoneNumber = "09272708149",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "c3eb9b77-98f5-454d-9366-af5ad963f071",
+                            SecurityStamp = "a9f73417-ad03-4418-9808-5de3621d38e7",
                             TwoFactorEnabled = false,
                             UserName = "quinto.jennifer"
                         },
@@ -19375,7 +19458,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "f23ac0c6-68ac-41c8-94ff-383acbfc3e41",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "65abbf58-e8db-47aa-8c45-4167e0f7719c",
+                            ConcurrencyStamp = "7fb99536-5954-4d79-a16f-cde807adba85",
                             Email = "estrellavsreal@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "VIVIAN",
@@ -19384,12 +19467,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "SARATAO",
                             NormalizedEmail = "ESTRELLAVSREAL@YAHOO.COM",
                             NormalizedUserName = "REAL.VIVIAN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEARb4t90vrP462YDdJes4fdpnVq9HGLwvEa5s5+Hu5bvOob7AwER145D0K/bkzdcAA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAENtn9AXzuo9KYEv2v70ZLlcBLJ/k5bALAESl/B5SastOWtNch9evT1KNVDZ5zG8RLA==",
                             PhoneNumber = "09171027173",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Department of Dental Medicine",
                             Prefix = "Dr.",
-                            SecurityStamp = "07ff6e07-080e-42c4-92df-8c3f0f088fcd",
+                            SecurityStamp = "446d8aa4-64c3-47b4-8ba2-725e9df34027",
                             TwoFactorEnabled = false,
                             UserName = "real.vivian"
                         },
@@ -19397,7 +19480,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "50e3ff41-8195-4d52-805a-d55efb68f08a",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "6e54bb0c-d393-4da3-b4c6-82a4505a0095",
+                            ConcurrencyStamp = "d36fb17b-6844-48d3-9ce8-f9769f060b04",
                             Email = "lienocius@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "NEIL ALFONSO",
@@ -19406,11 +19489,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "VIRAY",
                             NormalizedEmail = "LIENOCIUS@GMAIL.COM",
                             NormalizedUserName = "SUICO.NEILALFONSO",
-                            PasswordHash = "AQAAAAIAAYagAAAAENRzjfJcismbXPXuYRt78K+w/mKBstW9St0y8dnVpdH3YtnUwuhChCnf7hYup4Pwcw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJffOq+cR1kHzd2cgXCLocyJBXekzy7lgUdI+x0onMhZABptwxmUPoPbhkn/gV19Ew==",
                             PhoneNumber = "09260398619",
                             PhoneNumberConfirmed = false,
                             Prefix = "Mr.",
-                            SecurityStamp = "e503c927-9301-4451-8da4-6a7b993b1f82",
+                            SecurityStamp = "5e02af68-f97e-45d2-b62d-5e31dc6eb5d5",
                             TwoFactorEnabled = false,
                             UserName = "suico.neilalfonso"
                         },
@@ -19418,7 +19501,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "55c79a0c-4f48-472f-9d13-1801e2e5c167",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "8fae8b75-668d-4124-8f60-85db56721d7b",
+                            ConcurrencyStamp = "5863ac94-b7dc-41c5-9058-0e8d763671c4",
                             Email = "janesuperales27@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "MARY JANE",
@@ -19427,11 +19510,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ORTEGA",
                             NormalizedEmail = "JANESUPERALES27@GMAIL.COM",
                             NormalizedUserName = "SUPERALES.MARYJANE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEHTsM7TgqD0CT/89dqaDkjIGF/Y3Q6EIZTpDHky5T9XbFkrY6sGZwP+Yb9J+MlaurA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEDRSTGIheljSXlsqUOM9e0Ygl5fNYbEHED2UehQ7exxyj3/CCz/R9KwhOSYKqqdb+w==",
                             PhoneNumber = "09162424748",
                             PhoneNumberConfirmed = false,
                             Prefix = "Ms.",
-                            SecurityStamp = "947f9d6c-037d-47e2-99df-cffba64afee4",
+                            SecurityStamp = "08854709-fb1c-4baf-93a3-8b454a3ae827",
                             TwoFactorEnabled = false,
                             UserName = "superales.maryjane"
                         },
@@ -19439,7 +19522,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "2e889d55-159e-44a0-b9c9-44cc9f25c66b",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "e7b124c1-58af-47a9-8c65-050e3dcb66e5",
+                            ConcurrencyStamp = "14f1d2c7-ce04-4508-b55e-e8d1644ffbd4",
                             Email = "suzettetocao@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SUZETTE",
@@ -19448,10 +19531,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "COMPLETANO",
                             NormalizedEmail = "SUZETTE TOCAO@GMAIL.COM",
                             NormalizedUserName = "TOCAO.SUZETTE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEAuO+jTfu2iujkB1YI/G3Q9swx8sVO8SLQVHRNehjCTgnR9ki2O1RZgiQd7gCWSJoQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEE/EtQ5kH6V+0hncfzQehyqtaYjWe3ilrXKFNB/yLIDBn/xQ2ybqQ/sEFrLHZwPqSw==",
                             PhoneNumber = "09219908520",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "83506175-4059-49c4-aa7b-005ca8ea2f3d",
+                            SecurityStamp = "359fbcfc-bedd-43b3-8ed2-d05969efc049",
                             TwoFactorEnabled = false,
                             UserName = "tocao.suzette"
                         },
@@ -19459,7 +19542,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "2ec1e24b-50c6-48b7-8e9c-18c64a42e172",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "45dce9d4-bae8-4dc5-8ddc-5e4d913bf6b0",
+                            ConcurrencyStamp = "ed30a16b-bafd-465f-9fbe-0c2ddf08dde3",
                             Email = "ashmatik23@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ASWARFY",
@@ -19468,10 +19551,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MOHAMAD",
                             NormalizedEmail = "ASHMATIK23@GMAIL.COM",
                             NormalizedUserName = "USMAN.ASWARFY",
-                            PasswordHash = "AQAAAAIAAYagAAAAEI9awrHLNgWB8SjPBihnLWdfJiks173ip/LFMsXvieyK2KpAcvVbXuEwfWZWD4VR5A==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEBkEkLTuNVMOkB5xt82eAXGhwJ0mavcECEEGdxbm4eRQL7U6bK65yanEkfRx8jZFwg==",
                             PhoneNumber = "09173383890",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "ec82df30-e82d-460a-8246-9d814a54eccd",
+                            SecurityStamp = "2cd9c53a-3d5e-4423-b616-8df7418c5b56",
                             TwoFactorEnabled = false,
                             UserName = "usman.aswarfy"
                         },
@@ -19479,7 +19562,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "87234d0c-41c3-44e5-8cb7-5d7a7a9209c8",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a68a633f-5711-4c09-a93f-14cbd12cd519",
+                            ConcurrencyStamp = "0327f501-a56a-4ae1-bf90-32f15adea22f",
                             Email = "hamidadubali@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "HAMIDA",
@@ -19488,12 +19571,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "DATUMANONG",
                             NormalizedEmail = "HAMIDADUBALI@GMAIL.COM",
                             NormalizedUserName = "USMANBALI.HAMIDA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEOzXkpQsij3ip6Azg4bhz//BF+aGg9Xcm1gRscWSgF8Bwk3DnJfrL8hFvTn0XzfMnQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEEB67FafaBpTsee55iljZ/3a2wciIJoHzmKOjwxbCkV2MQokQ2kZVOGEsLV5mXrP7g==",
                             PhoneNumber = "09368159393",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Materials and Supplies Management Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "a396a801-c412-41a2-8668-f29b7971351e",
+                            SecurityStamp = "afd5ccaa-ff50-4eab-9cc0-97c80b24ef41",
                             TwoFactorEnabled = false,
                             UserName = "usmanbali.hamida"
                         },
@@ -19501,7 +19584,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "39987409-6b12-4a73-a9a3-61c7f117dcab",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "7012893d-b7f2-4298-ad66-9b80b3236deb",
+                            ConcurrencyStamp = "504c7d4b-9d23-458f-a394-17058e755519",
                             Email = "claurencevasay@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "CLAURENCE",
@@ -19510,10 +19593,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ACHAS",
                             NormalizedEmail = "CLAURENCEVASAY@GMAIL.COM",
                             NormalizedUserName = "VASAY.CLAURENCE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEDpllJNGZot72EuXBljp4Xd5GQ6Hx8zxG4DME4uniM6EDYkX3NeKsiUXw7QQTLRBpg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJ2MAjBSily437Nd6dDHQSrrdzChJ31ZM87apqfHAB51i0T0BtyUafuQ/c6bZpn6KQ==",
                             PhoneNumber = "09555765345",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "7b5cc0b0-5a69-4f5f-a14b-012c426750fd",
+                            SecurityStamp = "35dbd1c6-cb46-42da-8c4e-19e31a8bfbc6",
                             TwoFactorEnabled = false,
                             UserName = "vasay.claurence"
                         },
@@ -19521,7 +19604,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "56731842-6b12-9a46-k9h2-61c7f212hyex",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "6409cb38-4391-4cfa-9719-58daef5e0afb",
+                            ConcurrencyStamp = "18998ce6-1a96-454a-92be-8f047930cfc7",
                             Email = "Silvestre1234@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "Chrislen Lee",
@@ -19530,10 +19613,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "C.",
                             NormalizedEmail = "SILVESTRE1234@GMAIL.COM",
                             NormalizedUserName = "SILVESTRE.CHRISLENLEE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEIKCgOhF3IsolcFf/ALArEfoiwpOUR6L/05ypgPm9g3K06MYuTCQG1RzpcDD0neXRA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGgyKT+5RJOXR9+tA8p3RVviBtWiteN76SFRuPtRyTqL/KIDR5UbwGlyu8l9agGRNQ==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "8046ca8e-e3c5-4b51-926c-040489463ae2",
+                            SecurityStamp = "ad10a782-ba10-411c-ba2a-8c3ebba40169",
                             TwoFactorEnabled = false,
                             UserName = "silvestre.chrislenlee"
                         },
@@ -19541,7 +19624,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "c8463e9f-8ac6-40c3-91b1-2385f6a91eb4",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "ad94dc78-4192-4ad2-ba48-655fbae0341f",
+                            ConcurrencyStamp = "108edd73-9d4d-4de5-9d20-09e53442e54f",
                             Email = "holy_voltz771989@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "RUSSEL KIRK",
@@ -19550,10 +19633,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "GUALINGCO",
                             NormalizedEmail = "HOLY_VOLTZ771989@YAHOO.COM",
                             NormalizedUserName = "VILLA.RUSSELKIRK",
-                            PasswordHash = "AQAAAAIAAYagAAAAEC3zMLlLkA7JQqA6qRpLmIc4eQcs1gpN5aGIEmqTt77I+dT2FHtfewUYgdXNlwPdHQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIaYJ3+ii+NC+9/Sx8LynopXG6gIkok3fNQcvUtB75o3+AsEhoU/ALFGw5EM8qaD3A==",
                             PhoneNumber = "09095412351",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "8411bfab-fb0f-4edb-a76b-da81f7a65679",
+                            SecurityStamp = "0662dc72-16b4-449e-8be7-33a3f2658703",
                             TwoFactorEnabled = false,
                             UserName = "villa.russelkirk"
                         },
@@ -19561,7 +19644,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "abfc1b6f-9f29-44dd-9c45-cdcddaa6eb83",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "6805401b-7e06-4da9-9302-940dab65682b",
+                            ConcurrencyStamp = "69688ecd-1c16-4399-badf-19df38904a1a",
                             Email = "ruby012770@outlook.com",
                             EmailConfirmed = false,
                             FirstName = "RUBY",
@@ -19570,12 +19653,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ELEVAZO",
                             NormalizedEmail = "RUBY012770@OUTLOOK.COM",
                             NormalizedUserName = "VILLANUEVA.RUBY",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJcA/QDkGnIsBZ9EJPkZBwVnZPlwSgvMgbEBO6N78H90xzVzJ3I5DABuoyEpMpJkUA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEFySAgXxFCxlRAWZ8reeKGSxDKEmLTjS/aOB35fJN+PP7GruRd363iOfKy6Zlls7og==",
                             PhoneNumber = "09173510613",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Credit and Collection Section",
                             Prefix = "Ms.",
-                            SecurityStamp = "152e0550-1a1c-4224-bda5-65c304b719c9",
+                            SecurityStamp = "1c2bb6c3-8155-45e6-b011-8630c4ef9652",
                             TwoFactorEnabled = false,
                             UserName = "villanueva.ruby"
                         },
@@ -19583,7 +19666,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "db7fba3d-88fc-47cf-b119-f868d9196f02",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "2026c777-1bda-44b7-aa10-f0be5dda6fc4",
+                            ConcurrencyStamp = "9cf03cb8-a730-4afb-bb49-7b7ba5bc93b3",
                             Email = "ronfaith2003@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "RONNIE",
@@ -19592,10 +19675,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "GREGORIO",
                             NormalizedEmail = "RONFAITH2003@GMAIL.COM",
                             NormalizedUserName = "VILLAROSA.RONNIE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFlKLq4TNzEVtIWPrkxETYeqaea9hFLC6K4Verubd5bHzrxl5vIb93Q+DUQSpDeNvw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEOQ7gDkL42WSMeGt9e9jFhMQAM5H8ZeptgEGW8W8785IbYjG7T2JJd7QupxqomrsQQ==",
                             PhoneNumber = "09956598896",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "a2155380-122b-4cc0-b125-3c0616c47890",
+                            SecurityStamp = "12fb16c5-670e-49f6-ab56-688a1950b266",
                             TwoFactorEnabled = false,
                             UserName = "villarosa.ronnie"
                         },
@@ -19603,7 +19686,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "7cfd0766-f3d3-47aa-9a48-53d437d6c232",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a173e782-c20d-41e2-9aad-d2ece7efeed4",
+                            ConcurrencyStamp = "e8d774cd-4768-4ab8-8994-206c4021dc64",
                             Email = "wahidamaniala@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "WAHIDA",
@@ -19612,10 +19695,10 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MANIALA",
                             NormalizedEmail = "WAHIDAMANIALA@GMAIL.COM",
                             NormalizedUserName = "ZAMAN.WAHIDA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEvNtmnZcWO2+lj8TkadlWXXTmFNT3albULJbF0jL5qR4uk9B6Ch+2KTEzmymhJg/g==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIpZYn592IXpSHp6IJK4zt2VSAXrmpf+zv1g1viYkVWE7q+ahq2RL4Hg0ecLgJDPsA==",
                             PhoneNumber = "09065830887",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "43eacd51-b22d-40ae-9ceb-c01d446f938d",
+                            SecurityStamp = "cc222633-fb63-40f6-b88b-e16f5494064e",
                             TwoFactorEnabled = false,
                             UserName = "zaman.wahida"
                         },
@@ -19623,7 +19706,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "9821dbf5-0f70-4630-8c68-f2077a3abf08",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "2ffd640a-a248-4a98-8ca2-a9f29bdc6642",
+                            ConcurrencyStamp = "4eb6a605-1732-4a36-9aa1-c52fac95bff7",
                             Email = "ZAMBRANO.REHABMD@GMAIL.COM",
                             EmailConfirmed = false,
                             FirstName = "JHOANA MARIE",
@@ -19632,12 +19715,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "JUANEZA",
                             NormalizedEmail = "ZAMBRANO.REHABMD@GMAIL.COM",
                             NormalizedUserName = "ZAMBRANO.JHOANAMARIE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEPDWFZNyNzNDgeilkxjhItROA8OCTRbf4da7+rLn7UTfY5LRr/PDPLfa9e0QjmZHYA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEN5smpWvpUFcyBYRpK87gOthQSquWlI9kfsdwr5cXGBoCUC93XixlVhCSWezbJo+iA==",
                             PhoneNumber = "09178470437",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Physical Medicine and Rehabilitation Department",
                             Prefix = "Dr.",
-                            SecurityStamp = "f02a07e6-3cdc-4d5d-9cdf-8fe8144e0d48",
+                            SecurityStamp = "e6ad5403-c766-4f73-bcad-27f07e0928d8",
                             TwoFactorEnabled = false,
                             UserName = "zambrano.jhoanamarie"
                         },
@@ -19645,7 +19728,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "8e4f430c-72da-4142-83d9-cd9d9c6f2a6e",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "8bd0140e-f376-4fe5-989b-cb0d94339dbc",
+                            ConcurrencyStamp = "3c4cc5a9-096f-4563-bf00-a17959ee61a5",
                             Email = "sittierayhana@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SITTIE RAYHANA",
@@ -19654,12 +19737,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MARICOR",
                             NormalizedEmail = "SITTIERAYHANA@GMAIL.COM",
                             NormalizedUserName = "SANTURING.SITTIE",
-                            PasswordHash = "AQAAAAIAAYagAAAAELfSnzwgLvN1OnSCR44lbrIOSXMULJCiPxnc/G3ppKVTWibiuXUlBTt2+UuV0+jaXA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJi5J49W+j71TyIzdIwf2y+V5ua/eSnIMNI4n1EuD1XX0fJeVXM6O2Sth16vJBS4Gg==",
                             PhoneNumber = "09451067619",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Legal Unit",
                             Prefix = "Atty.",
-                            SecurityStamp = "529600b0-85a2-4aa3-a3e9-3d7cc52be62c",
+                            SecurityStamp = "288b0922-f2b8-4964-9918-af77396059aa",
                             TwoFactorEnabled = false,
                             UserName = "santuring.sittie"
                         },
@@ -19667,7 +19750,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "4e21fe59-4f5e-46b3-82b7-28df270038da",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "21c6f8f8-aa49-4f54-83db-a543dfa431a5",
+                            ConcurrencyStamp = "2e1e48a1-837f-4a72-b417-17382bf74668",
                             Email = "norainekansimd@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "NOR-AINE",
@@ -19676,12 +19759,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "PENDONG",
                             NormalizedEmail = "NORAINEKANSIMD@GMAIL.COM",
                             NormalizedUserName = "KANSI.NORAINE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEBEx4h+wvAbkfKxvL96KF8nIjKGXrPOaRpslioqu7aIHTV7iJ7bF1sFP3J4is3FM/g==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEBuUUKzBb1evrTYDigmmH7rsCEcAeoV+EpCu7m4WH64GQ2fX7uz3Xxq5dlAIdUqTPw==",
                             PhoneNumber = "0917846224",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Hospital Epidemiology and Surveillance Unit",
                             Prefix = "Dr.",
-                            SecurityStamp = "c57e62bf-b425-4d99-af27-852c4f63f44d",
+                            SecurityStamp = "2aeba251-56d4-4a4c-8ce4-320b430f6033",
                             TwoFactorEnabled = false,
                             UserName = "kansi.noraine"
                         },
@@ -19689,7 +19772,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "b582fc78-cd33-46d4-a994-8c43789600ff",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "790c40b9-9225-404d-a314-ccb15eb36c8d",
+                            ConcurrencyStamp = "e1dbc0b2-ea39-4b91-9610-f3445229f56a",
                             Email = "fasl.buenaflor@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "FASL GOLDANNE",
@@ -19698,12 +19781,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BIRUAR",
                             NormalizedEmail = "FASL.BUENAFLOR@GMAIL.COM",
                             NormalizedUserName = "BUENAFLOR.FASL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEBw+9wMKq0fVRuk3xCfG2xw1fzBZPNp4nZDR5c3rRhvcKRBq2J8azWO75D/ix7nxYg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEO64BkETIDXxUEbGOq8qm8/RP5Upv2Bc5SofsKx6sCi2O2vU8WCyNJSqEhfhesJX6A==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Professional Education Training Development Unit",
                             Prefix = "Dr.",
-                            SecurityStamp = "2c71f44a-2e5b-41a0-b4ba-a349424dc2c4",
+                            SecurityStamp = "6c4f4cca-7ac4-4f89-aca4-4dc0046e1b0b",
                             TwoFactorEnabled = false,
                             UserName = "buenaflor.fasl"
                         },
@@ -19711,7 +19794,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "0301f6de-6d6d-448f-a46c-2bb32ba97a28",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "8dda7416-472f-401f-ac1e-8d5690552b6c",
+                            ConcurrencyStamp = "e7ae0216-a44c-4869-aaec-34067c82699a",
                             Email = "sigmundprabago@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SIGMUND",
@@ -19720,12 +19803,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "PASCUAL",
                             NormalizedEmail = "SIGMUNDRABAGO@GMAIL.COM",
                             NormalizedUserName = "RABAGO.SIGMUND",
-                            PasswordHash = "AQAAAAIAAYagAAAAEA2TweWXFClUcXtYHjLNZZdJ9NqjXUKSKIB3YJNKSeniMDSX4r3YC+2B5JdcH6Dkjw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGQhLVRDt9zGKjJNSnxrpPs6wcOErprz9EA6kRGEx3sBX/sKpW2QNuabxBGZUHTGpQ==",
                             PhoneNumber = "09682425921",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Public Assistance and Complaint Desk",
                             Prefix = "Mr.",
-                            SecurityStamp = "f79a57f9-82b4-42c7-9e6c-4925b97bca1b",
+                            SecurityStamp = "826a7953-42c8-40e5-b26a-1ebe790bd8d4",
                             TwoFactorEnabled = false,
                             UserName = "rabago.sigmund"
                         },
@@ -19733,7 +19816,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "eeadfae2-544f-4a5d-9027-808537e694b1",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "b7894afa-e400-4c2d-adbc-5978f3e13c07",
+                            ConcurrencyStamp = "fdbb5f2c-7a5e-4947-9d80-0aa7071fb9c8",
                             Email = "",
                             EmailConfirmed = false,
                             FirstName = "FAISAL",
@@ -19742,12 +19825,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "KASID",
                             NormalizedEmail = "",
                             NormalizedUserName = "ROMANCAP.FAISAL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJoreCWeCziB+b2xtAT9c1fcXVOBL+ZNeIPgYaInbIj3fZSuuZ3y3aqi2BcX0/VvBg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPc54X+3fsoD3zy0kUGkHLLmZDxF90toMqzN9U3HsUed2pS/0hi5L6R5Y+7lknmhzQ==",
                             PhoneNumber = "09176339433",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Department of Surgery",
                             Prefix = "Dr.",
-                            SecurityStamp = "6b4fab8e-2b9c-4749-93f4-505d018e0878",
+                            SecurityStamp = "ae584feb-7243-4442-b8f8-f40b7dac4e1e",
                             TwoFactorEnabled = false,
                             UserName = "romancap.faisal"
                         },
@@ -19755,7 +19838,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "562a00d1-f6de-4c44-bfc2-b55e99074bcf",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "665f91e4-6210-4bfd-9442-cc897c8da69b",
+                            ConcurrencyStamp = "2240b55e-5d16-4118-81f8-0f9221e2647a",
                             Email = "mokibox2@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "MOCTAR",
@@ -19764,12 +19847,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MOPAC",
                             NormalizedEmail = "MOKIBOX2@GMAIL.COM",
                             NormalizedUserName = "MABANG.MOCTAR",
-                            PasswordHash = "AQAAAAIAAYagAAAAEF+ttb+6FXQN98PZj4JPpE3Y2dbkfWCHl37yj9bQnUdHlzpPeVz9LTx8zbq99sEhFA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIDCgGJ83hQs+2yFrBlmOHJWkD4TcMp0wSJTPtei0Rq3rOyEdUjY6wXqcNFBVK7VPQ==",
                             PhoneNumber = "09177237960",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Research Institute",
                             Prefix = "Dr.",
-                            SecurityStamp = "d14dd6e0-4cbc-435a-90f7-48670a8c0cfb",
+                            SecurityStamp = "593594aa-b341-4b81-927f-f795aa76f87c",
                             TwoFactorEnabled = false,
                             UserName = "mabang.moctar"
                         },
@@ -19777,7 +19860,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "ba16dd9a-fbdb-4ed6-9cfa-b972bda73917",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "1243260d-10b1-481e-8918-5ee201f48bc1",
+                            ConcurrencyStamp = "7ba01ff4-0318-4092-b77e-537aab988b5f",
                             Email = "flickersps@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SHIRLEY",
@@ -19786,12 +19869,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "PULIDO",
                             NormalizedEmail = "FLICKERSPS@GMAIL.COM",
                             NormalizedUserName = "SALIK.SHIRLEY",
-                            PasswordHash = "AQAAAAIAAYagAAAAELtX/2OwXhNXdyAtUTO+tqm+k7wU75i+uV6wG5rz5YhPTx+USslGJA0cNinHUb/j8A==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIjZgizlESZQdNA/72Ar9R3CFbJZZ/Ywzz6L2cAoUN4lAShEXdBSXh7BME4MSWZIRw==",
                             PhoneNumber = "09177229341",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Medical Social Work Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "0b524b42-b86b-43f4-b417-616c4399f6cc",
+                            SecurityStamp = "0fa9e774-b89c-400a-9c8e-91bfe3463111",
                             TwoFactorEnabled = false,
                             UserName = "salik.shirley"
                         },
@@ -19799,7 +19882,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "bacdfd11-acd7-40fe-9fb3-b8831f94d7de",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "029182b6-51b5-4fbb-bdac-c74fccdc67c6",
+                            ConcurrencyStamp = "f0e32718-f72a-4eb6-af73-811681b32363",
                             Email = "fsornd@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "FEBE",
@@ -19808,12 +19891,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "SUYO",
                             NormalizedEmail = "FSORND@GMAIL.COM",
                             NormalizedUserName = "ONG.FEBE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEHeEzYvol9tkY4KpocrgyNPEtGe1bb4WGNt+gPVACftvdUW4CuMrd6IhDsdEmS5V2w==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEISGhwGlOx509w9thqmvpXIhRqwNOHezIOAPgOajeosggfb6yqhfPPR9UCNkyWw9cQ==",
                             PhoneNumber = "09422188023",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Nutrition and Dietetics Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "b6b9fa39-a9d7-4511-ad36-cdc1abb5ebda",
+                            SecurityStamp = "f9bb3069-fc42-4b61-a846-50155ec31db5",
                             TwoFactorEnabled = false,
                             UserName = "ong.febe"
                         },
@@ -19821,7 +19904,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "75228ef1-9a3f-4a55-8181-b1794ec72e8d",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "50a0e558-9398-4e78-8d13-cc16df4f9583",
+                            ConcurrencyStamp = "7bef9e25-409a-48e3-8ad0-ac03061c4112",
                             Email = "sofia_alfonso64@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SOFIA",
@@ -19830,12 +19913,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "DUMAMA",
                             NormalizedEmail = "SOFIA_ALFONSO64@GMAIL.COM",
                             NormalizedUserName = "ALFONSO.SOFIA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJnlGy6yAQ3fI/DAPs8DrlNGNuKDH00iR9/CU7cVzxWXK3nLEv0StmEqQ0CgtxmgAQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPI5D/mLAwNReCp4AG+RTCXRv7LSxrIhZhiQNhPumLWA9uiTXgftQagd6wlFP6bHIQ==",
                             PhoneNumber = "09176338010",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Pharmacy Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "f9fb1365-f578-4e7a-9607-92ce805c4e08",
+                            SecurityStamp = "811fd69c-a6bf-4a41-94c7-89a4e64494c4",
                             TwoFactorEnabled = false,
                             UserName = "alfonso.sofia"
                         },
@@ -19843,7 +19926,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "0c0e6892-41a4-4536-bda7-757dd5aeb4ee",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "047a0e8c-dece-4898-a2b1-c787b0d1f8f9",
+                            ConcurrencyStamp = "e17ecbcf-47f1-4fa1-bc36-6a804c313b78",
                             Email = "almarodriguez1969@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "ALMA ROSARIO",
@@ -19852,12 +19935,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "PIOQUINTO",
                             NormalizedEmail = "ALMARODRIGUEZ1969@YAHOO.COM",
                             NormalizedUserName = "RODRIGUEZ.ALMA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEOVdtDmnSgm2Q2r7REvkJj4U7gDvkKROtfELuktbttDjw1j5IcpgD1GzgxW3GK965Q==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEM3nRUjQgqSnGB1LuLZnHfK/UeOIiweLBig92kHeCvjBZWbsavGoyQPeSMVq3ngsfA==",
                             PhoneNumber = "093233910958",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Human Resource Management Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "a0dbf57d-41d4-447f-9bd8-99cb3f85d220",
+                            SecurityStamp = "fa9368f7-4211-470f-bfec-acc7ae528a4c",
                             TwoFactorEnabled = false,
                             UserName = "rodriguez.alma"
                         },
@@ -19865,7 +19948,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "576fc42f-b0f9-433b-907a-29d98ebf7af6",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "633bdf0d-56be-463d-906d-e394dc4c75f2",
+                            ConcurrencyStamp = "edf9ff69-a209-42e8-812b-65e54c5a1a01",
                             Email = "",
                             EmailConfirmed = false,
                             FirstName = "RONALD BENEDICK",
@@ -19874,12 +19957,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "RIVERO",
                             NormalizedEmail = "",
                             NormalizedUserName = "JULIANO.RONALD",
-                            PasswordHash = "AQAAAAIAAYagAAAAED3SG+XP+NC++cEynjSAIZTPdYIxqqI5eBefutflNTk2rH3G1wIH4nl2MpjHmWxY6w==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIPmYyLxgm9RIrdeHLbXsoE9zDpx6mkFEKdeexd2ddRzkCYWPLWZxrgHVVzS8SMY7w==",
                             PhoneNumber = "09393704748",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Engineering and Facilities Management Department",
                             Prefix = "Engr.",
-                            SecurityStamp = "07ca275b-274d-4c65-a14f-08e82178eda8",
+                            SecurityStamp = "51c50722-8226-4934-a287-2eac47e1fc59",
                             TwoFactorEnabled = false,
                             UserName = "juliano.ronald"
                         },
@@ -19887,7 +19970,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "aa704a60-ad3d-4148-90c0-316803202de6",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "95fd605a-c0de-4122-bea8-9991e36cd31a",
+                            ConcurrencyStamp = "4b863550-1106-4a6d-af43-c7dc1896de06",
                             Email = "sheryllbargo041388@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SHERYLL",
@@ -19896,12 +19979,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "LUMACAD",
                             NormalizedEmail = "SHERYLLBARGO041388@GMAIL.COM",
                             NormalizedUserName = "BARGO.SHERYLL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEIwwEOmgPbyJtvKXxKywpUFtYbmr1QTCW/8HGXL5j0ZMlvUcNkWjNKYJIbVvEYxBAQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEB+5FltAvdu0LF/HS56cEzvinjfiWJt9ZM4zKO3Xx0WGo+s7YIcTPxuHMORAxC+j7Q==",
                             PhoneNumber = "09178319784",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Accounting Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "40b679d2-8172-4f4a-ab1e-d62047f7f832",
+                            SecurityStamp = "1fc350ba-d938-45eb-9ea4-3d26ff4ca0cd",
                             TwoFactorEnabled = false,
                             UserName = "bargo.sheryll"
                         },
@@ -19909,7 +19992,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "08a7ead1-5c61-4207-8ea5-aec3d6b691d0",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "cb9b84c0-79df-42ca-82db-adf06201de9a",
+                            ConcurrencyStamp = "a1509dd1-8411-444b-bec6-ae05f3963590",
                             Email = "pong_rg@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "FELISA",
@@ -19918,12 +20001,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "RODRIGUEZ",
                             NormalizedEmail = "PONG_RG@YAHOO.COM",
                             NormalizedUserName = "GECOSALA.FELISA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEDGKVKAqojPj5WKzspoutDdEBhYJ6n3xum8K/cuhIaCZOXNBa55lZPzkuvel7pS/cg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEF+1t0fEqQd1z2hGWGgngiQ78ubhfF+46VHPj/X+fIcEq5rywGmXxNEyHgM9dYEP5w==",
                             PhoneNumber = "09227487001",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Cash Operations Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "f56ddf12-bdb8-441e-8693-e7ff64f4a8f4",
+                            SecurityStamp = "714eca4f-fb0b-479d-bcf7-802cef0b6cef",
                             TwoFactorEnabled = false,
                             UserName = "gecosala.felisa"
                         },
@@ -19931,7 +20014,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "d55b7093-1298-42fb-96b2-b12edb1cf49f",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d18ba46e-b449-48db-8c55-7fad9fba0ac0",
+                            ConcurrencyStamp = "7df65998-4ec5-45a1-a8a9-d24b644d2036",
                             Email = "paridasatol@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "PARIDA",
@@ -19940,12 +20023,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "KIMAMAO",
                             NormalizedEmail = "PARIDASATOL@YAHOO.COM",
                             NormalizedUserName = "SATOL.PARIDA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEB78tSRHDvtTqvGNcdmXa9eDpiz5rgXH5jG/KaUXyLhE5PXKWvr3jYhCP3pEd1Drrg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHaz9d/h7o3qdL2FCnZCACL9q3nAjlNaYn59bcFxgjNoMZ4bqVVjpza4TSyHib46eA==",
                             PhoneNumber = "09174470268",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Out-Patient Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "2efe94d7-5e94-4264-84dd-42fcdd666d84",
+                            SecurityStamp = "f637a5bb-86cf-4a1c-93c6-e235daa6c913",
                             TwoFactorEnabled = false,
                             UserName = "satol.parida"
                         },
@@ -19953,7 +20036,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "35035c73-8072-4005-85bb-0a91cd97741b",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "39bfc907-c667-4115-aa4b-f68c6f55a07b",
+                            ConcurrencyStamp = "afb33fa2-34c6-4978-bbf0-a9c812ae9d21",
                             Email = "rotchelcambri38@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ROTCHEL",
@@ -19962,12 +20045,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "GUIAMAD",
                             NormalizedEmail = "ROTCHELCAMBRI38@GMAIL.COM",
                             NormalizedUserName = "CAMBRI.ROTCHEL",
-                            PasswordHash = "AQAAAAIAAYagAAAAELIYZs/gFFR3+Q8GN1xPETL75+P9txft2UgnTgydcnElSIeITPJGoZ8hNGg6Ad7Wrw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEE3KGvjOXsZ1TA18/DpHnKPXYvJHT+p+eE1mXB+6ouj+orVG2AG+nB+2W3yVbI0eCw==",
                             PhoneNumber = "09171280911",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Central Supply and Sterilization Room",
                             Prefix = "Ms.",
-                            SecurityStamp = "7b59c07a-efe4-4404-9650-83bc12dcfe7c",
+                            SecurityStamp = "bc1e82d0-66ea-4bce-9438-f9fed6e77937",
                             TwoFactorEnabled = false,
                             UserName = "cambri.rotchel"
                         },
@@ -19975,7 +20058,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "b1ec6cc6-9920-4df6-bce0-b22b107a476d",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "07e93290-6b91-4717-9c6d-e8b3903422cc",
+                            ConcurrencyStamp = "27bf55d3-2b46-4d6c-9a8a-f2326797d67d",
                             Email = "vernon_uy@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "VERNON",
@@ -19984,12 +20067,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "LIM",
                             NormalizedEmail = "VERNON_UY@YAHOO.COM",
                             NormalizedUserName = "UY.VERNON",
-                            PasswordHash = "AQAAAAIAAYagAAAAENOOqcLJKrSNQxMQW1f2GJKWkQVXUQVJFJy0dJsd6Xg8RzrcDDk4VsJ4e5JWg9ki9A==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGwrPyOmBNUijb9uwQJC16kj1n5D3Ve/TksOIRQ3nbq1217q8wgrYbEDUPOMgoZAiA==",
                             PhoneNumber = "09177227460",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Pediatrics Ward",
                             Prefix = "Mr.",
-                            SecurityStamp = "ff0c88f2-2e62-4ccc-b496-cd95ded71a3e",
+                            SecurityStamp = "92e45f48-6b23-4a54-a16f-3415e913437c",
                             TwoFactorEnabled = false,
                             UserName = "uy.vernon"
                         },
@@ -19997,7 +20080,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "31298867-e329-4dbf-8c68-2e557d98e864",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "ceeed3b2-0ae4-43e8-a27e-fdd0e7ff31ac",
+                            ConcurrencyStamp = "2ab11c78-f18c-4772-9577-2f3c81db95d4",
                             Email = "chiquivsongcayauon@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "CHIQUI",
@@ -20006,12 +20089,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "VILLANUEVA",
                             NormalizedEmail = "CHIQUIVSONGCAYAUON@GMAIL.COM",
                             NormalizedUserName = "SONGCAYAUON.CHIQUI",
-                            PasswordHash = "AQAAAAIAAYagAAAAEHVm5JkWR9ezlXE9TXXVMlbhkKQrZ4FJd6KlXCylXI7QpFpsk9VgaatDoaMX9TYqVw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELzOJtKpsmLfW9jaT7fqHBx8amdbLD8ERUdJm9BWvG6cYR1aTKTutZJSO7BFPpeUBA==",
                             PhoneNumber = "09568141482",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Surgery Wing",
                             Prefix = "Ms.",
-                            SecurityStamp = "8ed28adf-d2fa-4970-bf0b-a4ff00c5e4a9",
+                            SecurityStamp = "61260cd1-7cb5-4bfe-8754-8cdf087008eb",
                             TwoFactorEnabled = false,
                             UserName = "songcayauon.chiqui"
                         },
@@ -20019,7 +20102,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "86e65501-a4a6-438c-abe7-5ec802032bd4",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "ffa677c2-fefe-4340-90b9-eb020c57bd49",
+                            ConcurrencyStamp = "90211df5-0bcc-436b-adca-8f1c444682d4",
                             Email = "g_lou08@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "MARILOU",
@@ -20028,12 +20111,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ACEJO",
                             NormalizedEmail = "G_LOU08@YAHOO.COM",
                             NormalizedUserName = "LAMPITCO.MARILOU",
-                            PasswordHash = "AQAAAAIAAYagAAAAEOu5LZhulUFPOlND60FHcKOSuPbtVhC5D3U//34BTkC81ZILlJbBrB94g1ucMiMowQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGmXkcb56yJa0mDaDQ3F5WJCBe0y5cSt8qrPvBtEUUCyVlDo5+lhzhx38muSIiVHhQ==",
                             PhoneNumber = "09157358418",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Oncology Ward",
                             Prefix = "Ms.",
-                            SecurityStamp = "5d9a3a9c-22d5-46ee-a087-9ec43bdc5086",
+                            SecurityStamp = "ca28aa2c-e46d-4a91-aa47-5744dc83f263",
                             TwoFactorEnabled = false,
                             UserName = "lampitco.marilou"
                         },
@@ -20041,7 +20124,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "60cbc60f-8572-47ba-b70c-cc328c363bd7",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "21da9f14-b4cf-42db-9d3f-5cc994cf0ec1",
+                            ConcurrencyStamp = "c45ca7ac-699b-4d06-9220-544691dfdd04",
                             Email = "shanarizza@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "SHANA RIZZA",
@@ -20050,12 +20133,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BIRUAR",
                             NormalizedEmail = "SHANARIZZA@YAHOO.COM",
                             NormalizedUserName = "DUMAMA-REMO.SHANA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEE5B9qB0TK5CsGYxjKtB4MnRzG2KTVGrnbGPJYUghfWchfEHRB42+/rUgceQN6FIxA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJowYtrmlx+P0nptwpvIaO8yfSOJSSYWsg1JRxF1nTC7NJkr33JqoDf0HmkdXPGVig==",
                             PhoneNumber = "09175277669",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Department of Internal Medicine",
                             Prefix = "Dr.",
-                            SecurityStamp = "16ceda20-eeca-4de5-bad0-afd2dab5ac8a",
+                            SecurityStamp = "5bf1ef1f-dc0d-4e76-9a44-434cffd656e1",
                             TwoFactorEnabled = false,
                             UserName = "dumama-remo.shana"
                         },
@@ -20063,7 +20146,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "6ccacdfe-d21f-404a-a09a-fbb0a8027c9e",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "53a2408a-0837-4912-883a-dd33e6b1365a",
+                            ConcurrencyStamp = "df7b490f-0287-4ebc-98d4-fcef320a69b2",
                             Email = "ljalao28@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "LOUELLA JEANNE",
@@ -20072,12 +20155,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "AGDEPPA",
                             NormalizedEmail = "LJALAO28@YAHOO.COM",
                             NormalizedUserName = "LAO.LOUELLA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJyrmg2iYihPnVT+dSV5phRbibb3E/rSB5z8/PgqO26KstL5Y0jt82ScuMHA6lZNtw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEE2P4EwNFIhhUAp1kruuYVe1QlR3qu7aYjoBf0a6hqENjyCKm7OPUg8tJCARw6MygA==",
                             PhoneNumber = "09177267389",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Department of Obstetics-Gynecology",
                             Prefix = "Dr.",
-                            SecurityStamp = "ced2bff3-c902-4ae6-b5ff-1aee9438a35d",
+                            SecurityStamp = "f6207111-8586-49ba-b4c3-514d018b2292",
                             TwoFactorEnabled = false,
                             UserName = "lao.louella"
                         },
@@ -20085,7 +20168,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "2902eb0b-328f-4c82-a37b-e6b67c1e7770",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "10a06281-8b49-40fa-9d52-1295264e4e71",
+                            ConcurrencyStamp = "ccfd2e13-db84-48c7-9235-c04125a7cd5c",
                             Email = "hazel_calingasan@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "HAZEL",
@@ -20094,12 +20177,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "LOPEZ",
                             NormalizedEmail = "HAZEL_CALINGASAN@YAHOO.COM",
                             NormalizedUserName = "CALINGASAN.HAZEL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFtQL8j0QPqpobbTysau1I+816LcrEGEN7emqkOSTgEpdnulu+UTTcNkSnyApBJ5Qw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIj6TnBkJFdZ3kahaC48NrzJs4auJ249l4kK3BqNZULaWEZz84EJ9+V86Ss3881n+g==",
                             PhoneNumber = "09173228233",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Department of Anesthesiology",
                             Prefix = "Dr.",
-                            SecurityStamp = "bda69150-987b-4092-8ee6-6b78e273fab8",
+                            SecurityStamp = "28a26c13-2b60-46ef-9d36-8fe24ce98d2d",
                             TwoFactorEnabled = false,
                             UserName = "calingasan.hazel"
                         },
@@ -20107,7 +20190,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "756c27c7-7637-4525-9b85-c1f41c0c5a8f",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a046ff68-33c2-4682-bdf5-1b9940ff3ba4",
+                            ConcurrencyStamp = "5447b9d7-0945-4bed-9550-dc51b31699a7",
                             Email = "cheridinemd@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "CHERIDINE",
@@ -20116,12 +20199,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "PAGARIGAN",
                             NormalizedEmail = "CHERIDINEMD@GMAIL.COM",
                             NormalizedUserName = "ORO-JOSEF.CHERIDINE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEN0BIw9/rEln456GLBlUytTMEQyblNLq61lpmWxBsjdTtO/cXUsCbhIOl9Qq9+75yA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEBYdpaGdzUQh7qSfv+6fBCNtmrCaqdi3Hhm+sjmiq5X2LpwluF3hhIGRLlhX2/fV8Q==",
                             PhoneNumber = "09228270573",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Department of Family and Community Medicine",
                             Prefix = "Dr.",
-                            SecurityStamp = "bc38e9c5-3230-400c-8125-b1badc5ca0a7",
+                            SecurityStamp = "a9a851ba-2b8e-4f64-9c00-ffae65b1d1f9",
                             TwoFactorEnabled = false,
                             UserName = "oro-josef.cheridine"
                         },
@@ -20129,7 +20212,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "32074da3-f8f8-4755-8cd5-f2aabba599e2",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "7e1deb18-f1da-41d9-942e-5b01a3596f37",
+                            ConcurrencyStamp = "de819634-60db-40ea-afdc-23c663e0f71b",
                             Email = "veniciusdoruelo@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "VENICIUS",
@@ -20138,12 +20221,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "PADUA",
                             NormalizedEmail = "VENICIUSDORUELO@YAHOO.COM",
                             NormalizedUserName = "DORUELO.VENICIUS",
-                            PasswordHash = "AQAAAAIAAYagAAAAEHxOWx45xtNPjybSSZU0nrHFDum72usku94YJcVP6p4eB1cIfKmkAL/cEIGfkFPD8w==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEEnyySzbIcsFiql3geFmMfKPzzDlPxke3n5FCj9/Nk+TdC29SLMRCL6ov0KZGapLkQ==",
                             PhoneNumber = "09173012016",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Department of Diagnostic and Therapuetic Radiology",
                             Prefix = "Dr.",
-                            SecurityStamp = "e6d368b0-fcec-40bf-aa37-47992f0d3d8f",
+                            SecurityStamp = "4ad40205-9322-4329-88a2-561ecc3d4238",
                             TwoFactorEnabled = false,
                             UserName = "doruelo.venicius"
                         },
@@ -20151,7 +20234,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "a452e452-d791-439e-b390-d80dba5ffbc0",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "16daa06b-4ba5-48e1-a94a-8911f44d3b5d",
+                            ConcurrencyStamp = "4c13a991-e65d-470c-b199-3bb53cde2c66",
                             Email = "rocelynmbarrientos@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ROCELYN",
@@ -20160,12 +20243,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BARRIENTOS",
                             NormalizedEmail = "ROCELYNMBARRIENTOS@GMAIL.COM",
                             NormalizedUserName = "SANTOS.ROCELYN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJhXhlPuEldUsqgYtmeuqD8GWhUI/Lvzqk1doyV89jEzM2hoFv/jKgmkN9u2VLjj7Q==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJ2Us1HmmhlfXBaVXV6Dad+emkAWa+SA7qdY8nPNjljCpWqH3nEQQQboBQeV7Pbqew==",
                             PhoneNumber = "09176592255",
                             PhoneNumberConfirmed = false,
                             Position = "OIC-Head, Department of Pathology",
                             Prefix = "Dr.",
-                            SecurityStamp = "1d1b1987-23f3-422a-badf-665ea7ae9d69",
+                            SecurityStamp = "771a2375-27af-4641-b947-ebca4305367a",
                             TwoFactorEnabled = false,
                             UserName = "santos.rocelyn"
                         },
@@ -20173,7 +20256,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "6517b46b-eade-4618-984b-525a31aec14f",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d62f5350-d0d7-4047-bd0d-1a1f29eb705b",
+                            ConcurrencyStamp = "955b8652-3ce0-4c31-b02a-1cc80b9a492f",
                             Email = "lhemy_K@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "HALIMA",
@@ -20182,12 +20265,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "OMAR",
                             NormalizedEmail = "LHEMY_K@YAHOO.COM",
                             NormalizedUserName = "MOKAMAD-ROMANCAP.HALIMA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEN6pAw6a/P0byD+DejrEjng++a+i2Tbp7sUuGd4RrFut170DBlbyptsXRwtqEYbBHw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEL0SRxHCeQ3yC2wiMV+jRwARtRVpwYMd98TrNG62WgJ9P5EkmzrC2JlMIRq0JSqEeg==",
                             PhoneNumber = "09173049710",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Emergency Department",
                             Prefix = "Dr.",
-                            SecurityStamp = "380e56d0-63a5-4de0-8821-fcc347b9f1ec",
+                            SecurityStamp = "936b2119-2ace-402e-8dc7-91bdc6c0cdc0",
                             TwoFactorEnabled = false,
                             UserName = "mokamad-romancap.halima"
                         },
@@ -20195,7 +20278,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "3cfa9401-553a-4ac5-ab8d-3d65899090b3",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a18ff31a-f402-49f7-95e7-2f708db1fef6",
+                            ConcurrencyStamp = "3f94136d-bd35-4031-81bd-b435d1d56cb2",
                             Email = "mar23md@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "MILDRED",
@@ -20204,12 +20287,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "VINLUAN",
                             NormalizedEmail = "MAR23MD@YAHOO.COM",
                             NormalizedUserName = "APOSTOL.MILDRED",
-                            PasswordHash = "AQAAAAIAAYagAAAAELRQeYveSeEHU3PRAxiUZ7yXgFtmicWfcs2/lcZ6YPi52DE5RRe2BkVHNnQBTieCZQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAECI6l/o7g66gWfRM2LA3DUJEOTs05CDpSwIp7fsY3kgAGflHYNoIJ4fFe9sOzg8IuA==",
                             PhoneNumber = "09177068296",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Mental Health Unit",
                             Prefix = "Dr.",
-                            SecurityStamp = "3f7f6239-c8e0-4537-9384-0d9330c68c1c",
+                            SecurityStamp = "b95df2f6-3943-44aa-b3e4-536854e8629e",
                             TwoFactorEnabled = false,
                             UserName = "apostol.mildred"
                         },
@@ -20217,7 +20300,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "45fm8462-553a-4ac5-ap8i-3d65879641h8",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "92b9c5ee-d3f3-4962-be65-715323b2c0b6",
+                            ConcurrencyStamp = "e13b66e2-d895-4d5a-baf2-3ca313fb6558",
                             Email = "manilyn.hong@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "MANILYN ANNE",
@@ -20226,12 +20309,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CONSTANTINO",
                             NormalizedEmail = "MANILYN.HONG@GMAIL.COM",
                             NormalizedUserName = "HONG.MANILYN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEBicmW6g5WLqwEEjpEgMw0ysRCgJqDnbCxPRrP6U6ycA19QFfEoF2SmMEcvsq9jbTg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEAAQAfjb9dK20oJpi01p5lq2vqWlAwztZfLbj2MkIsqe2n3rLL2AYrrzARTSM8WiYA==",
                             PhoneNumber = "09664010006",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Brain and Spine Care",
                             Prefix = "Dr.",
-                            SecurityStamp = "1dc32079-44df-44ce-baa8-6df8cafe3eff",
+                            SecurityStamp = "fea4b661-2f42-4620-8ecd-a5cbc77868bd",
                             TwoFactorEnabled = false,
                             UserName = "hong.manilyn"
                         },
@@ -20239,7 +20322,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "21ag1234-884k-0ak8-ap8i-2y54768532d2",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "f38760c4-95ee-4c21-ad12-26421032eb29",
+                            ConcurrencyStamp = "2cc3bc9f-ff05-4a74-b885-142f009822be",
                             Email = "janefabrienne@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "JANE FABRIENNE",
@@ -20248,11 +20331,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "SAGPAO",
                             NormalizedEmail = "JANEFABRIENNE@GMAIL.COM",
                             NormalizedUserName = "GARCIA.JANE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEmQswlYEyfpB3IWCR7qpPbkmo/UascuP7DrtkVIr0rOQP550VqJ3N9Pb3EUy8TsiQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPADqB+SzYFQMxpENUIOKhq5d6lq3XyTsgW8q4fObStT3L5N51YgioqKVrdwBxmEYA==",
                             PhoneNumber = "09177248567",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Brain and Spine Care",
-                            SecurityStamp = "c913e6bf-6610-4a22-b84a-b16e49029606",
+                            SecurityStamp = "4225ba79-dd7e-4fe6-b35d-7c5a4c7f2516",
                             TwoFactorEnabled = false,
                             UserName = "garcia.jane"
                         },
@@ -20260,7 +20343,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "66fg1385-86sd-8aw9-vm5g-1s87643521j5",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a6740522-d4dc-431a-8127-ebf6be319361",
+                            ConcurrencyStamp = "e1f3f877-d07f-42e8-b6c7-c0926fdcb3e2",
                             Email = "jedjumaoas.md@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "JED WAYLON",
@@ -20269,12 +20352,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "LIM",
                             NormalizedEmail = "JEDJUMAOAS.MD@YAHOO.COM",
                             NormalizedUserName = "JUMAO-AS.JED",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEmsttxaZUBRn3D/w4tYswAkX7ZcA3xmJ0lZ5cU1BVI48G6bZxwPqLH0H5CDMZp4fg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHhyJrFzyt6zHtfqxk4O1fAPhMiIdh6+d32v5j2cJ8tFJOUcl91Lbd/GBINf3PXAQQ==",
                             PhoneNumber = "09224969711",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Burn Care",
                             Prefix = "Dr.",
-                            SecurityStamp = "c52aaadf-c9e0-4121-876d-f6ac7331575f",
+                            SecurityStamp = "164bba4c-61ef-4f03-b28d-56993269b5a0",
                             TwoFactorEnabled = false,
                             UserName = "jumao-as.jed"
                         },
@@ -20282,7 +20365,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "f82a9135-7bdf-4ca1-9ea2-2c8b63a1d7f9",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "51269909-a2ec-440f-a0f5-feda8a4c477e",
+                            ConcurrencyStamp = "5226d505-a36b-4952-aa1c-f0e9dfa83233",
                             Email = "",
                             EmailConfirmed = false,
                             FirstName = "HASSANA",
@@ -20291,11 +20374,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "DIALO",
                             NormalizedEmail = "",
                             NormalizedUserName = "ONTOK-MANGINDRA.HASSANA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEP0/rAeBNp/WyHFgSWmoopkv+ktGmnSbKGYZFAoDN0zAB/EOHU6xpfaL68nIFilaJg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPA//beehwfnF2gsb1Dz/QdiEktgiLljTc80GSkICZNnmexrVMH2Kaq+70mqhWmSDg==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Carsdiovascular Center",
-                            SecurityStamp = "bdedb73b-a12e-4e81-8bdd-0ce909d45606",
+                            SecurityStamp = "14b1699f-8925-481c-a4bb-ef4d4686ad57",
                             TwoFactorEnabled = false,
                             UserName = "ontok-mangindra.hassana"
                         },
@@ -20303,7 +20386,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "c63b2e15-8ad4-45b8-bfd1-3a98216c5ea4",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a38a0711-3e10-48f3-a8f9-a0b341648ab7",
+                            ConcurrencyStamp = "d10beda0-52e7-4ed6-9765-e942dc1d6c47",
                             Email = "princesaportia_md@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "PORTIA CHARISMA RUTH",
@@ -20312,12 +20395,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "AGDEPPA",
                             NormalizedEmail = "PRINCESAPORTIA_MD@YAHOO.COM",
                             NormalizedUserName = "ORTIZ.PORTIA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEH5bqvQpExlPbEydN+eCfRcEZNmE4/3vSBYUZwFitJHeBrbJcJC8DfXYzLjPTkURxQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEOgySk2MJvow5h94p3wMrBJI01bcAO3F92/tzggki7EkGoZ6at8adSdom9stHWTmjw==",
                             PhoneNumber = "09279667275",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Dermatology",
                             Prefix = "Dr.",
-                            SecurityStamp = "12c4541b-acb4-4595-bb3f-b9a339b61659",
+                            SecurityStamp = "1b01c6d6-8293-4241-a61e-a76d77039e22",
                             TwoFactorEnabled = false,
                             UserName = "ortiz.portia"
                         },
@@ -20325,7 +20408,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "b7f4e831-25ad-48a9-91d3-7e26f53a4db2",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "c7321813-0a3f-4af9-afba-b82fd1bbcec0",
+                            ConcurrencyStamp = "9cdb5d06-5a9d-452e-a689-435fd8a27801",
                             Email = "bomsiao.mariano@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SHALAM",
@@ -20334,12 +20417,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BACAR",
                             NormalizedEmail = "BOMSIAO.MARIANO@GMAIL.COM",
                             NormalizedUserName = "SIAO.SHALAM",
-                            PasswordHash = "AQAAAAIAAYagAAAAEH0cNdcbH1vs4AWtMTi815sN3ZzI//uJPBV5zcGqiAfaGll2PCUbxPN7I1O3cLdWKQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEM36JiIOQFtQt72t+MV4MQgEFC4uUpHfonulCccN5IhlmrTGLIjQQ9UUin2tCwEB5A==",
                             PhoneNumber = "09175483387",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Eye Care",
                             Prefix = "Dr.",
-                            SecurityStamp = "559da35e-36e7-494c-b44c-65d28b4d8cf1",
+                            SecurityStamp = "b6a2221b-bebd-4952-9650-b3d2a81f99b2",
                             TwoFactorEnabled = false,
                             UserName = "siao.shalam"
                         },
@@ -20347,7 +20430,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "a1c7d995-3f89-4fcb-86c4-4d8d193b57a3",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "802e84ae-daf2-4082-a82a-fc41d67d9436",
+                            ConcurrencyStamp = "d2a0920f-ecbe-442a-a527-e18375fd6789",
                             Email = "maylilene@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "MAYLILENE",
@@ -20356,11 +20439,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BUHAT",
                             NormalizedEmail = "MAYLILENE@GMAIL.COM",
                             NormalizedUserName = "FUENTES.MAYLILENE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEObeyNzAfWwz+4wCjy6un0kcQ3jloXfVx/HgJNRIJ9Caw86T3fJFSMxeVKDECHigSQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEDx4bjNLSHw5Wpb0KihGOY4w8m3ISWq3TP3zU8FHCSQ4hm+b740AcLGwDi+8e4cjMw==",
                             PhoneNumber = "09154206679",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Geriatric Care",
-                            SecurityStamp = "3365a4ea-ae5a-4c18-94fe-45ecf22a299d",
+                            SecurityStamp = "634a5fc5-f06c-43cf-a8bf-d17886be8993",
                             TwoFactorEnabled = false,
                             UserName = "fuentes.maylilene"
                         },
@@ -20368,7 +20451,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "d5e2c4f8-95b1-47b9-bc12-8c4f9d8e2b17",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "b22a3c8e-921f-48dd-bb37-1af76f0d4648",
+                            ConcurrencyStamp = "04a7ecf0-9c36-4ea7-aeec-faff630b6005",
                             Email = "abenojarmd@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "EMELYN",
@@ -20377,12 +20460,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "NOBLE",
                             NormalizedEmail = "ABENOJARMD@GMAIL.COM",
                             NormalizedUserName = "ABENOJAR-CONCON.EMELYN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFg3LC8BPjZ5lCc83RI4nYphbC8sCp98xxaMwzGU7NQO0efctEw/qcbH1lRQKEg7lg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEEyUR4cJysclnrA4CbGAwJ7LKJBKRSyas8rDcK/wx46RTd/6Dv6hWlt9snDWlQ4KPA==",
                             PhoneNumber = "09178202383",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Lung Care",
                             Prefix = "Dr.",
-                            SecurityStamp = "24e8440d-78d0-4a37-a3b2-459a09be8d80",
+                            SecurityStamp = "a03bbf19-ba33-4b7b-8a5f-3aa1f58f6bf1",
                             TwoFactorEnabled = false,
                             UserName = "abenojar-concon.emelyn"
                         },
@@ -20390,7 +20473,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "e4b3a611-7c8a-4f9b-83a6-2a5b9e61d4c8",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "29ebc97e-c6d3-4576-8a25-7c882271e184",
+                            ConcurrencyStamp = "947837bb-57fb-4e64-8736-3ea8da0ad34e",
                             Email = "jdesaca@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "JONAH ANN",
@@ -20399,12 +20482,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "DESACA",
                             NormalizedEmail = "JDESACA@YAHOO.COM",
                             NormalizedUserName = "BESANA.JONAH",
-                            PasswordHash = "AQAAAAIAAYagAAAAEKiNgSGkP762FA9cty0gBjyWahRtWn8wsuqQoZj7KiTQVzQRpaLPoW9M8GwrkY2YDw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMeNoclM5BJhz+w+n26flG0ZNZlL77Mn2sKF+HVmou7s8Fl0MAItMyuuTpGjyz8JYA==",
                             PhoneNumber = "09277197299",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Noenatal Care",
                             Prefix = "Dr.",
-                            SecurityStamp = "878e3206-1f48-480b-b2de-d2ded9a90cad",
+                            SecurityStamp = "9eb45128-c242-4938-ba28-05dd34b87c16",
                             TwoFactorEnabled = false,
                             UserName = "besana.jonah"
                         },
@@ -20412,7 +20495,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "9f3b1c52-2e4a-4d65-8d13-6f2c7a9b5f42",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "7d7c6db9-2030-4ba4-bdff-7257fdfdf147",
+                            ConcurrencyStamp = "6422446c-3b9c-4351-be5f-9797ab00a261",
                             Email = "dulce_doy@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "LYNN SARAH",
@@ -20421,12 +20504,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ANIÑON",
                             NormalizedEmail = "DULCE_DOY@YAHOO.COM",
                             NormalizedUserName = "AGDEPPA.LYNN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEL+rb1mWXhmUehzRHA20pzbHi+vxVB+OzkaxNAY9TMtVjKydOVWN5TR7Exzx9mJUWw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMcp2Eqm0Wzoh64lUIHE3YJ48gJOWUD+48C+ZnB+6J7lMKcknzpwzqvjJ1EmnR0ajA==",
                             PhoneNumber = "09177260949",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Orthopedic Care",
                             Prefix = "Dr.",
-                            SecurityStamp = "18423cf1-b00b-400f-ad93-8c9fd5042aac",
+                            SecurityStamp = "3f1cd27b-3bd8-427f-bab4-25721e17de8e",
                             TwoFactorEnabled = false,
                             UserName = "agdeppa.lynn"
                         },
@@ -20434,7 +20517,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "2e9a6b74-7a21-4d33-9a84-5b9f1e8a3d27",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "79aad1ec-c747-447f-8b19-88b767b19df3",
+                            ConcurrencyStamp = "ba3262b4-bb50-42c6-b666-d516da90e189",
                             Email = "xin_ya314@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "MARY ANNE",
@@ -20443,12 +20526,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "CHONG",
                             NormalizedEmail = "XIN_YA314@YAHOO.COM",
                             NormalizedUserName = "LU.MARY",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFTYPPBzZdsnBCD8fqT9CVZgri9Rt8ddbZaEdYN/QUXOCUhjf7EGl/qFy+yFvDEJ8Q==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEBQkNf9l/xZd1klTrsXP9gNPtAjnJ3Fp5b7zWpYk1djU1kV4meUGne72mcnUvIeF5Q==",
                             PhoneNumber = "09175114716",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Renal Care and Kidney Transplant",
                             Prefix = "Dr.",
-                            SecurityStamp = "1581fa7c-a951-4d24-a54a-495467901e03",
+                            SecurityStamp = "7e828813-793d-4a02-82bf-170851c388d3",
                             TwoFactorEnabled = false,
                             UserName = "lu.mary"
                         },
@@ -20456,7 +20539,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "8c1f5b93-4e7a-4f18-b3c9-1a2d5f84c9e1",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "204232af-c6e4-4af8-9a76-d35806b65d41",
+                            ConcurrencyStamp = "3aaf5451-ae41-4df8-98bc-e221ca342a9f",
                             Email = "",
                             EmailConfirmed = false,
                             FirstName = "MUHAMMAD SIDIK",
@@ -20465,11 +20548,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MANALASAL",
                             NormalizedEmail = "",
                             NormalizedUserName = "DIMALEN.MUHAMMAD",
-                            PasswordHash = "AQAAAAIAAYagAAAAEILvHX/Rgd54siOt2MtezwiiIIgheOWmLNO4HIfFRe0wvFQWZtO7mXeH5VJcYheu0Q==",
+                            PasswordHash = "AQAAAAIAAYagAAAAECbL3YO1zxtxKgCzkyGCfuzpDhb82t9tF4/TuZVrlih2iNXlWHuTOMelMSt6jyV7mg==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Renal Care and Kidney Transplant",
-                            SecurityStamp = "b4ce85ed-9929-48c8-bfd8-46fb56b890ad",
+                            SecurityStamp = "e6af1c82-31eb-4887-b388-2a241abb94d6",
                             TwoFactorEnabled = false,
                             UserName = "dimalen.muhammad"
                         },
@@ -20477,7 +20560,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "7e4c8a59-1b9d-4c5e-ae31-8c2f3d5b7a61",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d20e9964-aa93-42cd-9d4f-67530269944d",
+                            ConcurrencyStamp = "f956b622-67f6-4a8d-80d0-448ff5a759ce",
                             Email = "",
                             EmailConfirmed = false,
                             FirstName = "PISCES RAYMOND",
@@ -20486,11 +20569,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "YUMANG",
                             NormalizedEmail = "",
                             NormalizedUserName = "LUMAQUE.PISCES",
-                            PasswordHash = "AQAAAAIAAYagAAAAEOAkEmC0UHAkS7Qday2LW8KGMzwNjfNLnGeU5WSgbnu5wPmtPopgfQjgldE2U59X1w==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEL0/ciNIQr2a/2K7A9PM7lzwGFjKkBUuB4zvy0CNScVxEI+HzEUdHpQAcWJNvLXy0A==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Renal Care and Kidney Transplant",
-                            SecurityStamp = "51f335a4-e07b-40b5-afd9-d1b8b76f4822",
+                            SecurityStamp = "a1eabd32-f69e-4db4-8324-8a0e8dec1cbe",
                             TwoFactorEnabled = false,
                             UserName = "lumaque.pisces"
                         },
@@ -20498,7 +20581,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "1a9e3f84-2b4d-45a8-9e3f-7b6c8d1e2f94",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "c9ddc702-e295-4057-b068-b389bd4c1946",
+                            ConcurrencyStamp = "c6dc6beb-b255-4a75-a8d9-524236c6f7f2",
                             Email = "",
                             EmailConfirmed = false,
                             FirstName = "Ella Joy",
@@ -20507,12 +20590,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "",
                             NormalizedEmail = "",
                             NormalizedUserName = "NOGAS.ELLA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEM5O+Wd1AhACgGlG9gVNx11xdaX10UjIOpTdxHhliB17rWi2Qyl56kume4++CT8+fA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHK30FDQY1oC4lxg7dfYfePV2hIEWp+yEv2lwaqmaWep0iemkk5jfSOh1E2O2AmlEg==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Toxicology",
                             Prefix = "Dr.",
-                            SecurityStamp = "174c7375-1f2a-4f2d-bf28-3261128e9098",
+                            SecurityStamp = "3ece0791-6288-4435-b274-71813cf42ad8",
                             TwoFactorEnabled = false,
                             UserName = "nogas.ella"
                         },
@@ -20520,7 +20603,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "6b3f8d72-9a1e-4c65-bd43-2e9c7f4b6a85",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "3601a71e-525c-41b8-bf5e-f9c53a9c2dba",
+                            ConcurrencyStamp = "76985c2d-aa16-4afa-a494-ba2f1d4cfeff",
                             Email = "adlynbeabernaldez@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ADLYN BEA",
@@ -20529,11 +20612,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ALBESA",
                             NormalizedEmail = "ADLYNBEABERNALDEZ@GMAIL.COM",
                             NormalizedUserName = "BERNALDEZ.ADLYN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEDBh7yVZC4Y6EPQIqlrzmtzYAZsAppMokqycUYTtDo2eWhqWVqQzakKFW4ETt+BVMw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIQcfnTObZSPEJg4OMR71/UUsZPcpkrKyTqh56gBD+RsgLJaxTMIe8ml/ptCrGTjIQ==",
                             PhoneNumber = "09171340137",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Toxicology",
-                            SecurityStamp = "5d40fccc-57b3-4d0f-83bd-5a64685cd705",
+                            SecurityStamp = "b68caf31-d673-4488-a081-6b10be746e04",
                             TwoFactorEnabled = false,
                             UserName = "bernaldez.adlyn"
                         },
@@ -20541,7 +20624,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "1a7c3e9b-42f8-4b25-9f81-7cd92c84b9a3",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "51b8e8da-d407-485e-8635-2e7c80a336cf",
+                            ConcurrencyStamp = "c9c3bf55-8db9-4472-acce-e19e35c4ba24",
                             Email = "dats_88@yahoo.com/yoshiokadat88@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "ABDULKADIR",
@@ -20550,12 +20633,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "YOSHIOKA",
                             NormalizedEmail = "DATS_88@YAHOO.COM/YOSHIOKADAT88@GMAIL.COM",
                             NormalizedUserName = "DATUMANONG.ABDULKADIR",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFFTbOAAeJwzd6Wh+Pp5CDVcKmGP5t16uX/DOxfxyur17iIoAcJ3ZeaUr/X2G0QOuA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMZNL9XQFGWRZiSLhQxy1xVTzlbV8YhYVLEaAsqi2420CX+u3OpfqsK9y2JUXQVi5Q==",
                             PhoneNumber = "09053278687",
                             PhoneNumberConfirmed = false,
                             Position = "Head, ICU Complex",
                             Prefix = "Mr.",
-                            SecurityStamp = "e2ac7f0e-47d2-4097-9bb6-1dd9c8549a83",
+                            SecurityStamp = "9e700849-af8a-429f-a1a1-c1ab5fb660db",
                             TwoFactorEnabled = false,
                             UserName = "datumanong.abdulkadir"
                         },
@@ -20563,7 +20646,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "c5e81f9d-73a0-4b93-b6fc-97c72e3c15e8",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "be42bfd4-bf53-4cb8-a7c2-ba9cfeb91a2e",
+                            ConcurrencyStamp = "5ae03bfc-2e1c-41c8-b22d-9ece2c68c23a",
                             Email = "peria_cynthia@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "CYNTHIA",
@@ -20572,12 +20655,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BADE",
                             NormalizedEmail = "PERIA_CYNTHIA@YAHOO.COM",
                             NormalizedUserName = "PERIA.CYNTHIA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEOb2M2pfSeGU321AD+LObFF2HHSej/7no0GOdYhaaEl85DcVMbNP9fm+VPPa50s+Zg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEA+F9+lkgwopMwilnFi1Dz7X8wzwJcBnvAn311o++NVwad4ldKDNbdevHE7DaylzNg==",
                             PhoneNumber = "09167805311",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Neonatal Intensive Care Unit",
                             Prefix = "Ms.",
-                            SecurityStamp = "3444f04f-79f1-4134-b434-06af72d4923a",
+                            SecurityStamp = "e2721751-b753-491a-8ea4-f19f5d644cdd",
                             TwoFactorEnabled = false,
                             UserName = "peria.cynthia"
                         },
@@ -20585,7 +20668,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "8d9a1b3f-0c84-46a7-b932-13cf8d05f2a1",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "335b04b0-166d-499e-a567-507a449ce328",
+                            ConcurrencyStamp = "cc4709bd-99d4-4629-9430-dbbae9d8a8a1",
                             Email = "geraldine_navarra@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "GERALDINE",
@@ -20594,12 +20677,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ABOGHO",
                             NormalizedEmail = "GERALDINE_NAVARRA@YAHOO.COM",
                             NormalizedUserName = "NAVARRA.GERALDINE",
-                            PasswordHash = "AQAAAAIAAYagAAAAEAJT1loIsBbWfqQ+eOr0oNpixQboProSyUudADZWyLMYNApXywDIw/2ipC6JHGXivg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEOuglPJh/hAexR/BRhUuIn51y0jhSujr6VcrQJlgrqvYGv1XUmc/1v0bHlevIwPTew==",
                             PhoneNumber = "09177272645",
                             PhoneNumberConfirmed = false,
                             Position = "Head, TB-Isolation",
                             Prefix = "Ms.",
-                            SecurityStamp = "8ced6a87-bf64-4151-81c7-cb1dc65a8b26",
+                            SecurityStamp = "1a80a1c7-cfbe-4ed1-8a86-b7768cf587cc",
                             TwoFactorEnabled = false,
                             UserName = "navarra.geraldine"
                         },
@@ -20607,7 +20690,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "c4bd9e2a-1cb3-4c3b-9d0c-2ff2e43c7d1b",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "67c9d1ac-e937-4689-8f69-87204c57b355",
+                            ConcurrencyStamp = "2ebf7402-228a-4343-9eb1-b24a7af49211",
                             Email = "ryanchrisolero@outlook.com",
                             EmailConfirmed = false,
                             FirstName = "RYAN CHRIS",
@@ -20616,11 +20699,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ELEVAZO",
                             NormalizedEmail = "RYANCHRISOLERO@OUTLOOK.COM",
                             NormalizedUserName = "OLERO.RYAN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMhQgLtRLmQPWjmUNWxaXrD0MXJx4djJ5gMvH6RHMTJvMpgYAUFuvkBKOwxMVF84pw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEC24xKGedKDWh9XM9jvyJUm79EBRQlgUFlR+p0O9FBZHeloUAQnY/KTD9O6NMX5pPw==",
                             PhoneNumber = "09175170327",
                             PhoneNumberConfirmed = false,
                             Position = "Computer Maintenance Technologist II",
-                            SecurityStamp = "85653259-2153-4286-95f8-4ff7f6ac74d1",
+                            SecurityStamp = "dec1bf1f-7567-4f83-abab-f93868b9045d",
                             TwoFactorEnabled = false,
                             UserName = "olero.ryan"
                         },
@@ -20628,7 +20711,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "m3xzke5a-1cb3-4c3b-9d0o-9kk8f72v8j5f",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "472789ce-4636-4d95-9da4-8b0199972d66",
+                            ConcurrencyStamp = "8a17f961-3596-4cdb-b284-58391f95f4fb",
                             Email = "doc_annie@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "ANNELYN GRACE",
@@ -20637,12 +20720,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "COCAL",
                             NormalizedEmail = "DOC_ANNIE@YAHOO.COM",
                             NormalizedUserName = "SABANAL.ANNELYN",
-                            PasswordHash = "AQAAAAIAAYagAAAAENYWiIpballkQO8+LDt1Gc1NJpK3bKjFC9h5/chTzvr4jn0vvcaZ80rx/iWz8nA9XA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGN3EFeQMIaFUbw/fzToSa9WA1ghwFGHNJjxEMnx4NyAZtfP7cYmWPIHkYclALHmRw==",
                             PhoneNumber = "09176348295",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Dental Department",
                             Prefix = "Dr.",
-                            SecurityStamp = "49cdc740-b1cf-49ee-bf6e-af5b82e2d161",
+                            SecurityStamp = "5245da3e-868a-4bb1-85d9-c220f1ac9377",
                             TwoFactorEnabled = false,
                             UserName = "sabanal.annelyn"
                         },
@@ -20650,7 +20733,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "1k3bdpoy-1cb3-4c3b-1fp0-kff9k71h3ysg",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "baa98ad5-d935-471b-8db3-4c139316a06e",
+                            ConcurrencyStamp = "2827800a-d1c1-49d0-9cac-4cfd0e6962c7",
                             Email = "honeyletchristie@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "HONEYLET CHRISTIE",
@@ -20659,12 +20742,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MAGHANOY",
                             NormalizedEmail = "HONRYLETCHRISTTIE@YAHOO.COM",
                             NormalizedUserName = "TADINA.HONEYLET",
-                            PasswordHash = "AQAAAAIAAYagAAAAELs2rT0lg2z8cVmT5n+AuiIgf3T7MYuwcrDPMgJqXFlb7z9YyD9CF1yFH9FS1plAdg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEOVvDRIft3ja9H0IgR5duyGrYW1KCC0jIo2X/k3bxkFiv5ibPJrAb82NIZmNFFYEgA==",
                             PhoneNumber = "09359763862",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Budget Department",
                             Prefix = "Ms.",
-                            SecurityStamp = "09ab504b-8466-426c-97e2-047c02f22639",
+                            SecurityStamp = "a28d1c98-9960-4984-8733-9d614aab46fb",
                             TwoFactorEnabled = false,
                             UserName = "tadina.honeylet"
                         },
@@ -20672,7 +20755,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "4gghfkad-4xhj-4c3b-1fp0-damxmbak242V",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "96fd1401-f5bc-4ba6-a4df-e6913a8dc4a1",
+                            ConcurrencyStamp = "df81abe5-f185-48b7-a2e0-15b25e785c47",
                             Email = "",
                             EmailConfirmed = false,
                             FirstName = "MINDA",
@@ -20681,12 +20764,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "BADILLES",
                             NormalizedEmail = "",
                             NormalizedUserName = "CARE-IT.MINDA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEF4vZoSnM6BlDna9UYJNsa0lWheRwIzXsAqiHYMX7CzRiyz1hxI+9soI0reVhCEBaA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEBAgn4dqzFxDrYfUaGjCbusqrdRupGN0q/Bs9qj5MFgBTaEghwowaye2FbhGiCqY1w==",
                             PhoneNumber = "09326564879",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Planning and Management Unit",
                             Prefix = "Ms.",
-                            SecurityStamp = "a77743de-44e2-4733-ac7d-d07fe62634bf",
+                            SecurityStamp = "a0d99c43-ac44-4e05-9e55-a30f82bfcc65",
                             TwoFactorEnabled = false,
                             UserName = "care-it.minda"
                         },
@@ -20694,7 +20777,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "8rrdhjqf-2xhj-4c3b-1fp0-hqvxadfh137e",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "381d4423-9a7d-4909-bb9d-ce5f962d2345",
+                            ConcurrencyStamp = "83af70df-2bd7-48d8-957f-d252d344143e",
                             Email = "sherjank@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SHERJAN",
@@ -20703,12 +20786,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "PANGATO",
                             NormalizedEmail = "SHERJANK@GMAIL.COM",
                             NormalizedUserName = "KALIM.SHERJAN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEKnU7/4rAEb8RuCwt1kYQMAEeneh28QUT90i7Qq2mdImxpvUCY+oaY4pFIknyagspA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEF0fwkiC3CVim95GTwGL4rdSbEFWkBhvNrTBvlkpeaj8nsVn7UD/OhD2om4lv1d1Qw==",
                             PhoneNumber = "09179713201",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Soccsksargen Regional Blood Center",
                             Prefix = "Dr.",
-                            SecurityStamp = "7b84d0c9-7f94-422a-86f4-50357b693f0f",
+                            SecurityStamp = "02c1aa1b-ab74-43e7-88d9-855db453deb2",
                             TwoFactorEnabled = false,
                             UserName = "kalim.sherjan"
                         },
@@ -20716,7 +20799,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "813tyuio-7asd-1f7k-6kl0-aqFx134Tv190",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "ca90f3e5-20a7-40f0-a03b-6a4215979c8b",
+                            ConcurrencyStamp = "efdac4d9-9489-4a89-957e-19f4263bbf7e",
                             Email = "somairha@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "PRECIOUS SOMAIRHA",
@@ -20725,12 +20808,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ALIBASA",
                             NormalizedEmail = "SOMAIRHA@GMAIL.COM",
                             NormalizedUserName = "GIO.PRECIOUS",
-                            PasswordHash = "AQAAAAIAAYagAAAAEHyAsnqxy8oyqHw+Fr3anERI9r5DzZwssNbbZLv0iKKrQPd8+xxH0IAu70qcxfLMbw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELQJSd+Y+Z0WApfl9qoZgi9JTlUwVmUWSTurcQ9VJaTBgrUVQlJb/MZ4t88CPlAkVw==",
                             PhoneNumber = "09171237248",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Emergency Medicine",
                             Prefix = "Dr.",
-                            SecurityStamp = "7f9c9475-1afe-4412-a508-3597d8bb59c3",
+                            SecurityStamp = "1e1d4df1-b49f-4d6d-9b04-7caf699b6f4c",
                             TwoFactorEnabled = false,
                             UserName = "gio.precious"
                         },
@@ -20738,7 +20821,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "924omboD-0Dvi-3fkhQ-blh6-yaFv1de62431",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "93bd52c6-215c-41c1-9fb1-a4ecf8177f59",
+                            ConcurrencyStamp = "ad2164b5-a5a2-421d-bf28-03059726e5a5",
                             Email = "cpulauban@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "CHEERILOU",
@@ -20747,12 +20830,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "UKO",
                             NormalizedEmail = "CPULAIBAN@YAHOO.COM",
                             NormalizedUserName = "LAUBAN.CHEERILOU",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMCxB6tvudKUB2VnunMsOl3kOdEGIl3IP3TkZX2h/riDt+4MI2LR6wk0ViMBRDzwKQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELxcHL3yBT2ohpRUxZj7SVpDNGqxw/olMjs7mu9RcUCDSw//zwlFqPnSmIRSSBjrBA==",
                             PhoneNumber = "09171237248",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Medical Insurance Evaluation and Reconcillation Unit",
                             Prefix = "Dr.",
-                            SecurityStamp = "7b81c407-3565-425e-8c0f-c27d0681405d",
+                            SecurityStamp = "a16008fe-e3ba-4c7d-a46a-0a86ac7d2748",
                             TwoFactorEnabled = false,
                             UserName = "lauban.cheerilou"
                         },
@@ -20760,7 +20843,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "822rlioO-0Dvi-3fo9O-bjh8-ya846jg58t24",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "c21d28c8-31ea-406b-a9fb-6d7c406da037",
+                            ConcurrencyStamp = "1af190e0-0a16-4e72-9f6a-d9de675b293c",
                             Email = "mtmadeha@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "MADEHA",
@@ -20769,12 +20852,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "TAHAL",
                             NormalizedEmail = "MTMADEHA@YAHOO.COM",
                             NormalizedUserName = "MADID.MADEHA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEciAwLs4ExyA+TIVgXxJx73IVcrhpDeWofZe1r+Ei14khw72H1dz1muBgA0vq8XGQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMSWLVvlsmqmWdm6GtTNV26jIwpAQrrVurIO/ayHHcIljq2p6nfERfVHoVrb3faBng==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Geriatric Care",
                             Prefix = "Dr.",
-                            SecurityStamp = "a31979eb-9d26-40c2-9eab-68f2f7f05f02",
+                            SecurityStamp = "76de54c1-c1cf-478b-b729-779944d74c8d",
                             TwoFactorEnabled = false,
                             UserName = "madid.madeha"
                         },
@@ -20782,7 +20865,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "123rliom-2akV-cl381-uwe9-kah8h3f98632",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "794f4a80-498a-4652-985e-6a38f318b393",
+                            ConcurrencyStamp = "543a3fa8-9438-4561-b5d6-722049bb2fe6",
                             Email = "sonjaandsanji@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "SONJA",
@@ -20791,12 +20874,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "DE LUNA",
                             NormalizedEmail = "SONJAANDSANJI@GMAIL.COM",
                             NormalizedUserName = "ESCARA.SONJA",
-                            PasswordHash = "AQAAAAIAAYagAAAAEJnt31olvhIXkORkNzNB47aumoHtDDP4+QuFo5y68IfOz180VJushzTTUY0MDIZIZw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAENRXGBIml1PazJSCmi5I8N9CUIoFuOGocE5SrF62HvtlAhHZV/AgmGAcxoTvyklxfA==",
                             PhoneNumber = "",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Infectious Disease and Tropical Medicine",
                             Prefix = "Dr.",
-                            SecurityStamp = "47bf024d-6042-4091-8604-29c06beb5852",
+                            SecurityStamp = "baf8da55-27e8-4992-ac33-9804b4886a36",
                             TwoFactorEnabled = false,
                             UserName = "escara.sonja"
                         },
@@ -20804,7 +20887,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "234glioh-2akV-BL062-Hh28-LSJ2Gnj976w3",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "66b89354-f007-44c0-892e-1b9e5fed648e",
+                            ConcurrencyStamp = "acaeeb92-21e3-4b02-8fd9-4d87b01177d5",
                             Email = "alnazaer1994@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "AL-NAZAER",
@@ -20813,12 +20896,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ABAS",
                             NormalizedEmail = "ALNAZAER1994@GMAIL.COM",
                             NormalizedUserName = "USOP.AL-NAZAER",
-                            PasswordHash = "AQAAAAIAAYagAAAAEKql8egCAw2yIYGp+GSwoF/0hSZrbW57tMEMOkTb2dcn+w/CMFlCdT0S85Rme0BSLg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEC/z20Xp4P44oOlHlJ4ROz7ATmjzkCWTKdB1dG8GO31fhkwTu2npv6LkGTpZ20TYMA==",
                             PhoneNumber = "09458250199",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Infectious Disease and Tropical Medicine",
                             Prefix = "Dr.",
-                            SecurityStamp = "696a9e1c-2aed-49b8-81ec-a08e823f860a",
+                            SecurityStamp = "9bd21596-f75f-4c64-9683-f45b27f0ca55",
                             TwoFactorEnabled = false,
                             UserName = "usop.al-nazaer"
                         },
@@ -20826,7 +20909,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "654hHioh-NkaH-jB19f-9uh12-33dFJnY823f2",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "a9489f6b-68f4-48b8-b099-ddc1479edb25",
+                            ConcurrencyStamp = "d9c493d1-b821-4ff0-ba00-cfe8274b290f",
                             Email = "aprilglimada01@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "APRIL AISHA",
@@ -20835,12 +20918,12 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "MACAVINTA",
                             NormalizedEmail = "APRILGLIMADA01@GMAIL.COM",
                             NormalizedUserName = "GLIMADA.APRIL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMeYASNgebvRFnzKFUnv8Fw62WmmioW2gB/xdO9TVe8VGzUwCijMmS/mnBj13GgXDQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEAKMR+nPRkx+vzz6rOqlXzcPxVDLafQs5vGNQ0gAO07Bgy8JHcANWCm1S3pNrZ7Rxg==",
                             PhoneNumber = "09171488596",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Mental Health Unit",
                             Prefix = "Dr.",
-                            SecurityStamp = "eaaf50a9-debc-48dd-8ef7-ec5c9affbbec",
+                            SecurityStamp = "3dd84bc4-1de8-4a72-9dc9-c49fe0db74d4",
                             TwoFactorEnabled = false,
                             UserName = "glimada.april"
                         },
@@ -20848,7 +20931,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "0020lEhG-NkaH-jB19f-9uh12-11dFwnTe6543",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "775bc826-341d-4c4b-8cba-071419e31572",
+                            ConcurrencyStamp = "c1d25e5e-499f-4c91-929d-b035e5c68648",
                             Email = "ramilramirez097@gmail.com",
                             EmailConfirmed = false,
                             FirstName = "RAMIL",
@@ -20857,11 +20940,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "LIMBAC",
                             NormalizedEmail = "RAMILRAMIREZ097@GMAIL.COM",
                             NormalizedUserName = "RAMIREZ.RAMIL",
-                            PasswordHash = "AQAAAAIAAYagAAAAEPxjmyPNqWJl/eYEESg6KQTDAi+bKulnBfCI2mw2LzYEMdGQcZEPo+tq5V/k8R5c+g==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEOHo4mPchJoSDCHkosALK3NUfep+24ouhc88VykFJ3P92kSzhzSD6T+bos86Ddof1A==",
                             PhoneNumber = "09065343887",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Housekeeping Unit",
-                            SecurityStamp = "15a123c8-0d66-47dd-8ae2-646797e76021",
+                            SecurityStamp = "4af9e790-6393-4681-9e78-7815c7edd1fd",
                             TwoFactorEnabled = false,
                             UserName = "ramirez.ramil"
                         },
@@ -20869,7 +20952,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "0201JEhG-NkaH-jB19f-9uh12-22GYwrTr9872",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "3823e532-f3e7-425d-982c-faad45c4f0e1",
+                            ConcurrencyStamp = "7b5d8df0-e9e0-4766-8f65-ec1c9b7320a9",
                             Email = "quilnetgerry@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "GERRY",
@@ -20878,11 +20961,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "APARECE",
                             NormalizedEmail = "QUILNETGERRY@GMAIL.COM",
                             NormalizedUserName = "QUILNET.GERRY",
-                            PasswordHash = "AQAAAAIAAYagAAAAEGYL3ifOu+vN/cwhruSzSwBXTbUfk4AgIz0zMtA4kuHmQnaH3Ii+BNjBG2DjIEo5dQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJhD6RVqGVEf17S6xncpDly2wt84V2rb6+0iI2Yg6yJHh5LBWcSKu+ANDmYJwMrBVQ==",
                             PhoneNumber = "09273691473",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Laundry and Linen Unit",
-                            SecurityStamp = "edfcc19d-e907-4c40-9c32-5ef708d3c1cb",
+                            SecurityStamp = "42c35ff2-5edf-4ad6-a363-d610feb520e9",
                             TwoFactorEnabled = false,
                             UserName = "quilnet.gerry"
                         },
@@ -20890,7 +20973,7 @@ namespace IMIS.Persistence.Migrations
                         {
                             Id = "7A91XEhQ-MpZ3-KL28-A9uT1-88HWrLQe5630",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "0684d39e-e392-4cc0-9c8e-3c8962c7af85",
+                            ConcurrencyStamp = "b10d1edd-8b7a-45b7-9353-8240e244964c",
                             Email = "aryanrodereck@yahoo.com",
                             EmailConfirmed = false,
                             FirstName = "RYAN RODERECK",
@@ -20899,11 +20982,11 @@ namespace IMIS.Persistence.Migrations
                             MiddleName = "ARCONADO",
                             NormalizedEmail = "ARYANRODERECK@YAHOO.COM",
                             NormalizedUserName = "ABAYON.RYAN",
-                            PasswordHash = "AQAAAAIAAYagAAAAELUnr4mwTVnzJD2QYLvOI3qscWTgIJE2S6SAR5+IjSLjza/C3Ue13aHn/09IkCb00g==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEOwWFD5speABLnwU7tCZdxQtXEEG93m3yD3xON43/hDoEEaw8sGKMuDX/tiEulApmg==",
                             PhoneNumber = "9268336993",
                             PhoneNumberConfirmed = false,
                             Position = "Head, Electrical Section",
-                            SecurityStamp = "7ed6a3d5-1702-41b6-b922-f19c1b587480",
+                            SecurityStamp = "bda71669-b145-4163-90f6-8d2fd7d46bce",
                             TwoFactorEnabled = false,
                             UserName = "abayon.ryan"
                         });
@@ -24792,6 +24875,40 @@ namespace IMIS.Persistence.Migrations
                     b.Navigation("PolicyAndProcedureOfficeDocumentDistribution");
                 });
 
+            modelBuilder.Entity("IMIS.Domain.PolicyAndProcedureOverAllDocumentsDistribution", b =>
+                {
+                    b.HasOne("IMIS.Domain.PolicyAndProcedure", "PolicyAndProcedure")
+                        .WithMany("OverAllDocumentDistributionList")
+                        .HasForeignKey("PolicyAndProcedureId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PolicyAndProcedure");
+                });
+
+            modelBuilder.Entity("IMIS.Domain.PolicyAndProcedureOverAllDocumentsDistributionList", b =>
+                {
+                    b.HasOne("IMIS.Domain.User", "CopyHolderUser")
+                        .WithMany()
+                        .HasForeignKey("CopyHolderUserId");
+
+                    b.HasOne("IMIS.Domain.Office", "Office")
+                        .WithMany()
+                        .HasForeignKey("OfficeId");
+
+                    b.HasOne("IMIS.Domain.PolicyAndProcedureOverAllDocumentsDistribution", "PolicyAndProcedureOverAllDocumentsDistribution")
+                        .WithMany("OverAllDocumentDistributionList")
+                        .HasForeignKey("PolicyAndProcedureOverAllDocumentsDistributionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CopyHolderUser");
+
+                    b.Navigation("Office");
+
+                    b.Navigation("PolicyAndProcedureOverAllDocumentsDistribution");
+                });
+
             modelBuilder.Entity("IMIS.Domain.PolicyAndProcedureSignatory", b =>
                 {
                     b.HasOne("IMIS.Domain.PolicyAndProcedure", "PAP")
@@ -25223,6 +25340,8 @@ namespace IMIS.Persistence.Migrations
 
                     b.Navigation("OfficeDocumentDistributions");
 
+                    b.Navigation("OverAllDocumentDistributionList");
+
                     b.Navigation("PAPSignatories");
                 });
 
@@ -25234,6 +25353,11 @@ namespace IMIS.Persistence.Migrations
             modelBuilder.Entity("IMIS.Domain.PolicyAndProcedureOfficeDocumentDistribution", b =>
                 {
                     b.Navigation("OfficeDocumentDistributionList");
+                });
+
+            modelBuilder.Entity("IMIS.Domain.PolicyAndProcedureOverAllDocumentsDistribution", b =>
+                {
+                    b.Navigation("OverAllDocumentDistributionList");
                 });
 
             modelBuilder.Entity("IMIS.Domain.SWOTAnalysis", b =>

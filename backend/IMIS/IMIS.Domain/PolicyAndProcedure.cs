@@ -22,5 +22,6 @@ namespace IMIS.Domain
         public virtual ICollection<PolicyAndProcedureHistoryLog> HistoryLogs { get; set; } = new List<PolicyAndProcedureHistoryLog>();
         public virtual ICollection<PolicyAndProcedureDCRRF> DCRRFs { get; set; } = new List<PolicyAndProcedureDCRRF>();
         public virtual ICollection<PolicyAndProcedureOfficeDocumentDistribution> OfficeDocumentDistributions { get; set; } = new List<PolicyAndProcedureOfficeDocumentDistribution>();
+        public virtual ICollection<PolicyAndProcedureOverAllDocumentsDistribution> OverAllDocumentDistributionList { get; set; } = new List<PolicyAndProcedureOverAllDocumentsDistribution>();
     }
 }

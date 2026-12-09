@@ -126,6 +126,7 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                     .ThenInclude(h => h.HistoryLogLists)
                 .Include(p => p.DCRRFs)
                 .Include(p => p.OfficeDocumentDistributions)
+                .Include(p => p.OverAllDocumentDistributionList)
                 .FirstOrDefaultAsync(p => p.Id == id, cancellationToken)
                 .ConfigureAwait(false);
         }

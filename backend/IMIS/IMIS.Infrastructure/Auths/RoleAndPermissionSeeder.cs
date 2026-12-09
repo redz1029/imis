@@ -38,6 +38,7 @@ using IMIS.Application.PgsSummaryNarrativeModule;
 using IMIS.Application.PolicyAndProcedureHistoryLogModule;
 using IMIS.Application.PolicyAndProcedureModule;
 using IMIS.Application.PolicyAndProcedureOfficeDocumentDistributionModule;
+using IMIS.Application.PolicyAndProcedureOverAllDocumentsDistributionModule;
 using IMIS.Application.PolicyAndProcedureSectionNumberingModule;
 using IMIS.Application.StrategicChangeAgendaModule;
 using IMIS.Application.StrategyReviewModule;
@@ -106,7 +107,8 @@ namespace IMIS.Infrastructure.Auths
                new PolicyAndProcedurePermission(),
                new PolicyAndProcedureHistoryLogPermission(),
                new PolicyAndProcedureSectionNumberingPermission(),
-               new PolicyAndProcedureOfficeDocumentDistributionPermission());
+               new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+               new PAPOverAllDocumentsDistributionPermission());
 
             // This will specific permissions for a role
             await PermissionSeeder.SeedPermissionForRole<StandardUserRole, IdentityRole>(_roleManager,
@@ -142,7 +144,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             // This will seed view only permissions for a role
             await PermissionSeeder.SeedViewOnlyPermissionForRole<StandardUserRole, IdentityRole>(_roleManager,
@@ -161,7 +164,8 @@ namespace IMIS.Infrastructure.Auths
                 new AuditSchedulePermission(),
                 new NonconformingActionReportPermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             // This will seed specific permission to disapprove for MCC role
             // This is only a sample implementation, @Wilbur please adjust as needed.
@@ -215,7 +219,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
 
             await PermissionSeeder.SeedPermissionForRole<PgsManagerRole, IdentityRole>(_roleManager,
@@ -256,7 +261,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<PgsServiceHead, IdentityRole>(_roleManager,
                 new PgsDeliverableAuditorPermission(),
@@ -264,7 +270,7 @@ namespace IMIS.Infrastructure.Auths
                 new PgsPeriodPermission(),
                 new OfficePermission(),
                 new PgsSummaryNarrativePermissions(),
-                new PgsDeliverableAccomplishmentPermission(),   
+                new PgsDeliverableAccomplishmentPermission(),
                 new BreakThroughScoringPermission(),
                 new KraRoadMapKpiAccomplishmentPermission(),
                 new KraRoadMapPermission(),
@@ -301,7 +307,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
 
             await PermissionSeeder.SeedPermissionForRole<PgsHead, IdentityRole>(_roleManager,
@@ -337,7 +344,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<MCC, IdentityRole>(_roleManager,
                 new PgsDeliverableAuditorPermission(),
@@ -377,7 +385,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<OSM, IdentityRole>(_roleManager,
                 new PgsDeliverableAuditorPermission(),
@@ -415,7 +424,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<PgsAuditorHead, IdentityRole>(_roleManager,
                 new KeyResultAreaPermission(),
@@ -455,7 +465,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<ServiceOfficer, IdentityRole>(_roleManager,
                 new KraRoadMapPermission(),
@@ -487,7 +498,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<ResearchOfficer, IdentityRole>(_roleManager,
                 new KraRoadMapPermission(),
@@ -519,7 +531,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<TrainingOfficer, IdentityRole>(_roleManager,
                 new KraRoadMapPermission(),
@@ -551,7 +564,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<LinkagesOfficer, IdentityRole>(_roleManager,
                 new KraRoadMapPermission(),
@@ -584,7 +598,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<FacilitiesOfficer, IdentityRole>(_roleManager,
                 new KraRoadMapPermission(),
@@ -615,7 +630,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<FinanceOfficer, IdentityRole>(_roleManager,
                 new KraRoadMapPermission(),
@@ -647,7 +663,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<InformationOfficer, IdentityRole>(_roleManager,
                 new KraRoadMapPermission(),
@@ -679,7 +696,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<HROfficer, IdentityRole>(_roleManager,
                 new KraRoadMapPermission(),
@@ -711,7 +729,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<SafetyOfficer, IdentityRole>(_roleManager,
                 new KraRoadMapPermission(),
@@ -743,7 +762,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<TWG, IdentityRole>(_roleManager,
                 new KeyResultAreaPermission(),
@@ -783,7 +803,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<MSGC, IdentityRole>(_roleManager,
                 new KeyResultAreaPermission(),
@@ -823,7 +844,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             await PermissionSeeder.SeedPermissionForRole<PgsEvaluatorRole, IdentityRole>(_roleManager,
                 new KeyResultAreaPermission(),
@@ -864,7 +886,8 @@ namespace IMIS.Infrastructure.Auths
                 new PolicyAndProcedureHistoryLogPermission(),
                 new PolicyAndProcedurePermission(),
                 new PolicyAndProcedureSectionNumberingPermission(),
-                new PolicyAndProcedureOfficeDocumentDistributionPermission());
+                new PolicyAndProcedureOfficeDocumentDistributionPermission(),
+                 new PAPOverAllDocumentsDistributionPermission());
 
             // -----------------------------------------------------------------
             // IQA (ISO) roles. Each role gets the permission classes of the

@@ -3,7 +3,6 @@ using Carter;
 using IMIS.Application.PolicyAndProcedureHistoryLogModule;
 using IMIS.Application.PolicyAndProcedureOfficeDocumentDistributionModule;
 using IMIS.Application.UserOfficeModule;
-using IMIS.Domain;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
