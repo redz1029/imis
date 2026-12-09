@@ -1651,7 +1651,10 @@ class DcrrfTabState extends State<DcrrfTab> {
                         ),
                         OutlinedButton.icon(
                           onPressed: _printPreview,
-                          icon: const Icon(Icons.print_outlined, size: 18),
+                          icon: const Icon(
+                            Icons.content_paste_search,
+                            size: 18,
+                          ),
                           label: const Text(
                             'Print Preview',
                             style: TextStyle(fontSize: 12),

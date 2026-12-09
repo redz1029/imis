@@ -1922,7 +1922,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
                 children: [
                   OutlinedButton.icon(
                     onPressed: _printHistory,
-                    icon: const Icon(Icons.print_outlined, size: 18),
+                    icon: const Icon(Icons.content_paste_search, size: 18),
                     label: const Text(
                       'Print Preview',
                       style: TextStyle(fontSize: 12),
