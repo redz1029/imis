@@ -26,10 +26,10 @@ namespace IMIS.Persistence.PgsDeliverableAccomplishmentModule
         public async Task<PgsDeliverableAccomplishmentFilterDto> GetByFilterAsync(int? periodId, int? officeId, long? pgsId, CancellationToken cancellationToken)
         {
             return await _repository.GetByFilterAsync(periodId, officeId, pgsId, cancellationToken).ConfigureAwait(false);
-        }
-        public async Task<int> GetAttachmentCountByDeliverableIdAsync(long deliverableId, CancellationToken cancellationToken)
+        }       
+        public async Task<DeliverableAttachmentSummary> GetAttachmentSummaryByDeliverableIdAsync(long deliverableId, CancellationToken cancellationToken)
         {
-            return await _repository.GetAttachmentCountByDeliverableIdAsync(deliverableId, cancellationToken).ConfigureAwait(false);
+            return await _repository.GetAttachmentSummaryByDeliverableIdAsync(deliverableId, cancellationToken).ConfigureAwait(false);
         }
 
         public async Task<bool> UpdateAccomplishmentsAsync(List<ORPPgsDeliverableAccomplishmentDto> request, CancellationToken cancellationToken)

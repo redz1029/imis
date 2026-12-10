@@ -123,12 +123,32 @@ namespace IMIS.Persistence.PgsDeliverableAccomplishmentModule
 
             return result;
         }
-        public async Task<int> GetAttachmentCountByDeliverableIdAsync(long deliverableId, CancellationToken cancellationToken)
+     
+        public async Task<DeliverableAttachmentSummary> GetAttachmentSummaryByDeliverableIdAsync(long deliverableId, CancellationToken cancellationToken)
         {
-            return await _entities
+            var query = _entities
                 .AsNoTracking()
-                .Where(x => x.PgsDeliverableId == deliverableId && !string.IsNullOrWhiteSpace(x.AttachmentPath))
-                .CountAsync(cancellationToken);
+                .Where(x => x.PgsDeliverableId == deliverableId);
+
+            var attachmentCount = await query
+                .CountAsync(x => x.AttachmentPath != null && x.AttachmentPath != "", cancellationToken)
+                .ConfigureAwait(false);
+
+            var latest = await query
+                .OrderByDescending(x => x.PostingDate)
+                .ThenByDescending(x => x.Id)
+                .Select(x => new
+                {
+                    x.PostingDate,
+                    x.PercentAccomplished
+                })
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            return new DeliverableAttachmentSummary(
+                attachmentCount,
+                latest?.PostingDate,
+                latest?.PercentAccomplished);
         }
         public async Task<List<PgsDeliverableAccomplishment>> GetByDeliverableIdAsync(long deliverableId, CancellationToken cancellationToken)
         {

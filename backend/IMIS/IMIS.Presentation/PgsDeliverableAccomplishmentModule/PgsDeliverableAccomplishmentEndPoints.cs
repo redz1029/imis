@@ -318,21 +318,23 @@ namespace IMIS.Presentation.PgsDeliverableAccomplishmentModule
             })
             .WithTags(_pgsDeliverableAccomplishmentTag)
             .CacheOutput(builder => builder.Expire(TimeSpan.FromMinutes(0)).Tag(_pgsDeliverableAccomplishmentTag), true);
-
+       
             app.MapGet("/{deliverableId:long}/attachment-count", async (long deliverableId, IPgsDeliverableAcomplishmentService service, CancellationToken cancellationToken) =>
             {
-                var count = await service.GetAttachmentCountByDeliverableIdAsync(deliverableId, cancellationToken);
+                var summary = await service.GetAttachmentSummaryByDeliverableIdAsync(deliverableId, cancellationToken);
 
                 return Results.Ok(new
                 {
                     PgsDeliverableId = deliverableId,
-                    AttachmentCount = count
+                    summary.AttachmentCount,
+                    summary.LatestPostingDate,
+                    summary.LatestPercentAccomplished
                 });
             })
-            .WithTags(_pgsDeliverableAccomplishmentTag)
-            .CacheOutput(builder => builder.Expire(TimeSpan.FromMinutes(0)).Tag(_pgsDeliverableAccomplishmentTag), true)
-            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _pgsDeliverableAccomplishmentPermission.View));
-            
+           .WithTags(_pgsDeliverableAccomplishmentTag)
+           .CacheOutput(builder => builder.Expire(TimeSpan.FromMinutes(0)).Tag(_pgsDeliverableAccomplishmentTag), true)
+           .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _pgsDeliverableAccomplishmentPermission.View));
+
             app.MapGet("/filter-accomplishment-report", async (HttpResponse response, int? periodId, int? officeId, long? pgsId, IPgsDeliverableAcomplishmentService service, CancellationToken cancellationToken) =>
             {
 
