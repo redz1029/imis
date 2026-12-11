@@ -76,6 +76,13 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                 query = query.Where(p => p.SectionId == filter.sectionId.Value || p.Section!.ParentOfficeId == filter.sectionId.Value);
             }
 
+            if (filter.isMasterCopy.HasValue)
+            {
+                query = filter.isMasterCopy.Value
+                    ? query.Where(p => p.IsMasterCopy == true)
+                    : query.Where(p => p.IsMasterCopy != true);
+            }
+
             if (filter.fromDate.HasValue)
                 query = query.Where(p => p.EffectiveDate >= filter.fromDate.Value);
 
