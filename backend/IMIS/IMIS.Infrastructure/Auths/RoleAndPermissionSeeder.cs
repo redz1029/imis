@@ -965,20 +965,43 @@ namespace IMIS.Infrastructure.Auths
             await PermissionSeeder.SeedViewOnlyPermissionForRole<DepartmentHead, IdentityRole>(_roleManager,
                 new AuditProgrammePermission(),
                 new AuditPlanPermission(),
-                new AuditSchedulePermission());
+                new AuditSchedulePermission(),
+                new AuditReportPermission());
+            // ...and, as the auditee, approves or disapproves the Audit Report of
+            // the office once it is submitted. No submit and no edit.
+            await PermissionSeeder.SeedSpecificPermssionsToRole<DepartmentHead, IdentityRole>(_roleManager,
+                new AuditReportWorkflowPermission().CanApprove,
+                new AuditReportWorkflowPermission().CanReject);
+            await GrantRoleUserClaimsAsync(
+                new DepartmentHead().Name!,
+                new[]
+                {
+                    new AuditReportPermission().View,
+                    new AuditReportWorkflowPermission().CanApprove,
+                    new AuditReportWorkflowPermission().CanReject
+                });
 
-            // Auditor: works on checklists, reports and NCARs.
+            // Auditor: works on checklists and NCARs. The Audit Report is made by
+            // the Auditor Team Leader only, so an Auditor can only view it.
             await PermissionSeeder.SeedPermissionForRole<PgsAuditorRole, IdentityRole>(_roleManager,
                 new AuditChecklistPermission(),
                 new AuditChecklistWorkflowPermission(),
-                new AuditReportPermission(),
                 new AuditReportWorkflowPermission(),
                 new NonconformingActionReportPermission(),
                 new NonconformingActionReportWorkflowPermission());
             await PermissionSeeder.SeedViewOnlyPermissionForRole<PgsAuditorRole, IdentityRole>(_roleManager,
                 new AuditProgrammePermission(),
                 new AuditPlanPermission(),
-                new AuditSchedulePermission());
+                new AuditSchedulePermission(),
+                new AuditReportPermission());
+
+            // Only the Auditor Team Leader (and the Administrator) may add or
+            // edit an Audit Report: take Add/Edit away from every other role
+            // and from the per-user claims those roles handed out.
+            await RevokeFromOtherRolesAsync(
+                new[] { new AuditorTeamLeader().Name!, new AdministratorRole().Name! },
+                new AuditReportPermission().Add,
+                new AuditReportPermission().Edit);
 
             // The Audit Programme, Plan and Schedule forms fill their dropdowns
             // (audit team, office, ISO clause) from these lookup lists. Without
@@ -1087,6 +1110,40 @@ namespace IMIS.Infrastructure.Auths
             }
 
             await _db.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// Removes <paramref name="permissions"/> from every role not named in
+        /// <paramref name="keepRoles"/>, and the per-user claims those roles
+        /// granted. Claims a user holds through a kept role are left alone.
+        /// </summary>
+        private async Task RevokeFromOtherRolesAsync(string[] keepRoles, params string[] permissions)
+        {
+            var keep = keepRoles.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var values = permissions.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var roles = _roleManager.Roles.ToList()
+                .Where(r => r.Name != null && !keep.Contains(r.Name))
+                .ToList();
+            foreach (var role in roles)
+            {
+                var claims = await _roleManager.GetClaimsAsync(role);
+                foreach (var claim in claims.Where(c => c.Type == PermissionClaimType.Claim && values.Contains(c.Value)))
+                    await _roleManager.RemoveClaimAsync(role, claim);
+            }
+
+            var roleIds = roles.Select(r => r.Id).ToList();
+            var stale = _db.Set<UserClaim<string>>()
+                .Where(c => c.RoleId != null &&
+                            roleIds.Contains(c.RoleId) &&
+                            c.ClaimType == PermissionClaimType.Claim &&
+                            permissions.Contains(c.ClaimValue))
+                .ToList();
+            if (stale.Count > 0)
+            {
+                _db.Set<UserClaim<string>>().RemoveRange(stale);
+                await _db.SaveChangesAsync();
+            }
         }
 
         /// <summary>
