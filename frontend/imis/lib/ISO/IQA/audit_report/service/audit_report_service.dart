@@ -212,15 +212,30 @@ class AuditReportService {
   /// at the collection root, with the id carried in the body.
   Future<AuditReport> addOrUpdate(AuditReport report) async {
     final url = _baseUrl;
+    // Every auditee, commendable finding and summary line belongs to this
+    // report. The server reads `auditReportId` on each of them, so send it.
+    final payload = report.toJson();
+    for (final key in const [
+      'auditScope',
+      'auditComFindings',
+      'auditSummaryFindings',
+    ]) {
+      final lines = payload[key];
+      if (lines is List) {
+        payload[key] = [
+          for (final line in lines)
+            if (line is Map)
+              {...Map<String, dynamic>.from(line), 'auditReportId': report.id}
+            else
+              line,
+        ];
+      }
+    }
     try {
       final response =
           report.id > 0
-              ? await AuthenticatedRequest.put(dio, url, data: report.toJson())
-              : await AuthenticatedRequest.post(
-                dio,
-                url,
-                data: report.toJson(),
-              );
+              ? await AuthenticatedRequest.put(dio, url, data: payload)
+              : await AuthenticatedRequest.post(dio, url, data: payload);
 
       if ((response.statusCode == 200 || response.statusCode == 201) &&
           response.data != null) {
@@ -238,10 +253,28 @@ class AuditReportService {
         }
         return report;
       }
+      // AuthenticatedRequest hands a failed call back as a Response instead of
+      // throwing, so say why it failed rather than a bare "Failed to update".
+      final status = response.statusCode;
+      final body = response.data;
+      String? reason;
+      if (status == 401 || status == 403) {
+        reason =
+            'You do not have the "Edit Audit Report" permission. Sign out and '
+            'sign in again, or ask the administrator to grant it.';
+      } else if (body is String && body.trim().isNotEmpty) {
+        reason = body.trim();
+      } else if (body is Map) {
+        reason =
+            (body['error'] ?? body['detail'] ?? body['message'] ?? body['title'])
+                ?.toString();
+      }
+      final what =
+          report.id > 0
+              ? 'Failed to update audit report'
+              : 'Failed to create audit report';
       throw Exception(
-        report.id > 0
-            ? 'Failed to update audit report.'
-            : 'Failed to create audit report.',
+        reason != null ? '$what: $reason' : '$what (HTTP ${status ?? 'n/a'}).',
       );
     } on DioException catch (e) {
       throw Exception(

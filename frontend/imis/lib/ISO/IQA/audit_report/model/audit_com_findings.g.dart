@@ -11,8 +11,8 @@ AuditComFindings _$AuditComFindingsFromJson(Map<String, dynamic> json) =>
       id: (json['id'] as num?)?.toInt() ?? 0,
       isDeleted: json['isDeleted'] as bool? ?? false,
       rowVersion: json['rowVersion'] as String? ?? "",
-      commendableFindings: json['commendableFindings'] as String,
-      area: json['area'] as String,
+      commendableFindings: json['commendableFindings'] as String? ?? '',
+      area: json['area'] as String? ?? '',
       areasId: (json['areasId'] as num?)?.toInt(),
     );
 

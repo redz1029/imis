@@ -9,7 +9,12 @@ class AuditComFindings {
   bool? isDeleted;
   String? rowVersion;
 
+  @JsonKey(defaultValue: '')
   String commendableFindings;
+
+  /// Display only: the server does not send it, the report page fills it with
+  /// the office of the auditee.
+  @JsonKey(defaultValue: '')
   String area;
   int? areasId;
 
