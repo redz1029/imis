@@ -9,6 +9,7 @@ import 'package:imis/ISO/IQA/audit_report/model/summary_finding_parts.dart';
 import 'package:imis/constant/permissions.dart';
 import 'package:imis/utils/permission_service.dart';
 import 'package:imis/constant/constant.dart';
+import 'package:imis/utils/auth_util.dart';
 
 // =============================================================================
 // UI-only row wrapper — holds a TextEditingController per editable field and
@@ -127,7 +128,27 @@ class _SummaryRowUI {
 
 class AuditReportPage extends StatefulWidget {
   final int reportId;
-  const AuditReportPage({super.key, required this.reportId});
+
+  /// True once the report is submitted (For Approval) or Approved: it can only
+  /// be viewed. A Draft or a Disapproved report can be edited.
+  final bool readOnly;
+
+  /// The user may submit the report for approval (Auditor Team Leader).
+  final bool canSubmit;
+
+  /// The report was disapproved: submitting it again starts a new approval.
+  final bool disapproved;
+
+  /// What the dialog returns once the report has been submitted.
+  static const submittedResult = 'submitted';
+
+  const AuditReportPage({
+    super.key,
+    required this.reportId,
+    this.readOnly = false,
+    this.canSubmit = false,
+    this.disapproved = false,
+  });
 
   @override
   State<AuditReportPage> createState() => _AuditReportPageState();
@@ -165,11 +186,16 @@ class _AuditReportPageState extends State<AuditReportPage> {
   bool _isSaving = false;
   String? _error;
 
+  /// Draft -> For Approval: once the report is saved as a draft, the footer
+  /// button becomes SUBMIT.
+  bool _savedAsDraft = false;
+
   /// Only a role that may edit reports can save one. Read-only roles
   /// (QMR, QMS, Department Head) still see the report, just not the save.
   bool get _canEdit =>
-      permissionService.hasPermission(AppPermissions.editAuditReport) ||
-      permissionService.hasPermission(AppPermissions.addAuditReport);
+      !widget.readOnly &&
+      (permissionService.hasPermission(AppPermissions.editAuditReport) ||
+          permissionService.hasPermission(AppPermissions.addAuditReport));
 
   @override
   void initState() {
@@ -330,13 +356,14 @@ class _AuditReportPageState extends State<AuditReportPage> {
     _summaryRows.remove(r);
   });
 
-  Future<void> _save() async {
+  /// The report as written on the form, or null when it cannot be saved.
+  AuditReport? _collect() {
     final loaded = _report;
-    if (loaded == null) return;
+    if (loaded == null) return null;
 
     if (_auditPurposeController.text.trim().isEmpty) {
       _showMessage('Audit purpose is required.');
-      return;
+      return null;
     }
 
     // A commendable finding with no text is just an empty row.
@@ -381,14 +408,20 @@ class _AuditReportPageState extends State<AuditReportPage> {
       auditScope: loaded.auditScope,
       auditSummaryFindings: summary,
     );
+    return report;
+  }
+
+  Future<void> _save() async {
+    final report = _collect();
+    if (report == null) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Confirm Save as Draft'),
         content: const Text(
-          'Save this audit report as a draft? You can still edit it, and '
-          'submit it for approval from the Audit Report list.',
+          'Save this audit report as a draft? You can still edit it, then '
+          'submit it for approval.',
         ),
         actions: [
           TextButton(
@@ -412,10 +445,69 @@ class _AuditReportPageState extends State<AuditReportPage> {
     try {
       await _service.addOrUpdate(report);
       if (!mounted) return;
-      Navigator.pop(context, true);
+      if (widget.canSubmit) {
+        // Stay on the report: the button is now SUBMIT.
+        setState(() => _savedAsDraft = true);
+        _showMessage('Saved as draft. Press SUBMIT to send it for approval.');
+      } else {
+        Navigator.pop(context, true);
+      }
     } catch (e) {
       if (!mounted) return;
       _showMessage('Save failed: $e');
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  /// Draft -> For Approval. Whatever is on the form is saved first, so a
+  /// change made after Save as Draft is not lost, then the report is sent to
+  /// the Department Head of the audited office.
+  Future<void> _submit() async {
+    final report = _collect();
+    if (report == null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Confirm Submit'),
+        content: const Text(
+          'Submit this audit report for approval? It goes to the Department '
+          'Head of the audited office and can no longer be edited while it '
+          'waits for approval.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: primaryThemeColor),
+            child: const Text('Submit', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isSaving = true);
+    try {
+      final user = await AuthUtil.fetchLoggedUser();
+      final userId = user?.id;
+      if (userId == null || userId.isEmpty) {
+        throw Exception('Unable to resolve the current user. Please sign in again.');
+      }
+      await _service.addOrUpdate(report);
+      if (widget.disapproved) {
+        await _service.resetApprovalChain(report.id);
+      }
+      await _service.submitForApproval(report.id, userId);
+      if (!mounted) return;
+      Navigator.pop(context, AuditReportPage.submittedResult);
+    } catch (e) {
+      if (!mounted) return;
+      _showMessage('Submit failed: $e');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -1085,13 +1177,16 @@ class _AuditReportPageState extends State<AuditReportPage> {
                     const SizedBox(width: 8),
                     if (_canEdit && _report != null)
                       ElevatedButton(
-                        onPressed: _isSaving ? null : _save,
+                        onPressed:
+                            _isSaving
+                                ? null
+                                : (_savedAsDraft ? _submit : _save),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primaryThemeColor,
                         ),
-                        child: const Text(
-                          'SAVE AS DRAFT',
-                          style: TextStyle(
+                        child: Text(
+                          _savedAsDraft ? 'SUBMIT' : 'SAVE AS DRAFT',
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                           ),

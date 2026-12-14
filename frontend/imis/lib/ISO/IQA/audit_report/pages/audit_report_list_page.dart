@@ -53,8 +53,11 @@ class _ReportApproval {
     if (isDraft) return 'Draft';
     if (isDisapproved) return 'Disapproved';
     if (isFullyApproved) return 'Approved';
-    return 'Pending';
+    return 'For Approval';
   }
+
+  /// A Draft or a Disapproved report can be edited and (re)submitted.
+  bool get isEditable => isDraft || isDisapproved;
 
   Color get statusColor {
     switch (statusName) {
@@ -62,7 +65,7 @@ class _ReportApproval {
         return Colors.green;
       case 'Disapproved':
         return Colors.redAccent;
-      case 'Pending':
+      case 'For Approval':
         return Colors.orange;
       default:
         return Colors.grey;
@@ -85,6 +88,7 @@ class _AuditReportListPageState extends State<AuditReportListPage> {
   final int _pageSize = 15;
   bool _isLoading = false;
   bool _isAdmin = false;
+  String? _userId;
   final Set<int> _busyReportIds = {};
 
   // The workflow buttons follow the permissions switched on for the user in
@@ -92,9 +96,6 @@ class _AuditReportListPageState extends State<AuditReportListPage> {
   bool _can(String permission) =>
       _isAdmin || permissionService.hasPermission(permission);
   bool get _canSubmit => _can(AppPermissions.auditReportSubmit);
-  bool get _canApprove => _can(AppPermissions.auditReportApprove);
-  bool get _canReject => _can(AppPermissions.auditReportReject);
-  bool get _canNote => _can(AppPermissions.auditReportNote);
 
   @override
   void initState() {
@@ -102,6 +103,9 @@ class _AuditReportListPageState extends State<AuditReportListPage> {
     _fetchReports();
     AuthUtil.isCurrentUserAdmin().then((val) {
       if (mounted) setState(() => _isAdmin = val);
+    });
+    AuthUtil.fetchLoggedUser().then((user) {
+      if (mounted) setState(() => _userId = user?.id);
     });
   }
 
@@ -288,18 +292,31 @@ class _AuditReportListPageState extends State<AuditReportListPage> {
   }
 
   Future<void> _openForm({required int reportId}) async {
-    final saved = await showDialog<bool>(
+    final approval = _approvalByReportId[reportId];
+    final readOnly = approval != null && !approval.isEditable;
+    final result = await showDialog<Object?>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => AuditReportPage(reportId: reportId),
+      builder:
+          (_) => AuditReportPage(
+            reportId: reportId,
+            readOnly: readOnly,
+            canSubmit: _canSubmit,
+            disapproved: approval?.isDisapproved ?? false,
+          ),
     );
-    if (saved == true && mounted) {
+    if (!mounted) return;
+    if (result == AuditReportPage.submittedResult) {
+      _toastSuccess('Submitted for approval.');
+      _markPending(reportId);
+    } else if (result == true) {
       MotionToast.success(
         description: const Text('Audit report saved as draft.'),
         toastAlignment: Alignment.topCenter,
       ).show(context);
     }
     _fetchReports(silent: true);
+    _refreshApprovals();
   }
 
   String _reference(AuditReport report) =>
@@ -429,6 +446,18 @@ class _AuditReportListPageState extends State<AuditReportListPage> {
     }
   }
 
+  /// True when [report] is waiting on the signed-in user (or an admin).
+  bool _isMyTurn(AuditReport report) {
+    final a = _approvalFor(report);
+    if (a.isDraft || a.isFullyApproved || a.isDisapproved) return false;
+    for (final s in a.signatories) {
+      if (s.isPending) {
+        return _isAdmin || (_userId != null && s.signatoryId == _userId);
+      }
+    }
+    return false;
+  }
+
   /// Shows the chain and, when [signatory] is the one whose turn it is, offers
   /// the Approve / Disapprove actions.
   Future<void> _showApprovalDialog(AuditReport report) async {
@@ -519,9 +548,13 @@ class _AuditReportListPageState extends State<AuditReportListPage> {
             if (!approval.isDraft &&
                 !approval.isFullyApproved &&
                 !approval.isDisapproved &&
-                (next != null || _isAdmin)) ...[
-              if (_canReject)
-                TextButton(
+                // Only the signatory whose turn it is (or an admin) decides:
+                // the Department Head of the audited office approves or rejects.
+                next != null &&
+                (_isAdmin || (_userId != null && next.signatoryId == _userId))) ...[
+              // The server enforces whose turn it is, so the assigned head
+              // always gets the buttons (no separate permission needed).
+              TextButton(
                   onPressed: () {
                     Navigator.pop(ctx);
                     _recordAdminDecision(report, next, false);
@@ -529,15 +562,14 @@ class _AuditReportListPageState extends State<AuditReportListPage> {
                   child: const Text('Reject', style: TextStyle(color: Colors.redAccent)),
                 ),
               // Noting is recorded as the signatory's approval of their step.
-              if (_canApprove || _canNote)
-                ElevatedButton(
+              ElevatedButton(
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.green.shade700),
                   onPressed: () {
                     Navigator.pop(ctx);
                     _recordAdminDecision(report, next, true);
                   },
                   child: Text(
-                    _canApprove ? 'Approve' : 'Note',
+                    'Acknowledge',
                     style: const TextStyle(color: Colors.white),
                   ),
                 ),
@@ -950,10 +982,23 @@ class _AuditReportListPageState extends State<AuditReportListPage> {
                                             ),
                                           ),
                                           SizedBox(
-                                            width: 120,
+                                            width: 160,
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
+                                                if (_isMyTurn(report))
+                                                  IconButton(
+                                                    tooltip: 'Acknowledge / Approve',
+                                                    icon: Icon(
+                                                      Icons.how_to_reg_outlined,
+                                                      size: 18,
+                                                      color: Colors.green.shade700,
+                                                    ),
+                                                    onPressed:
+                                                        () => _showApprovalDialog(
+                                                          report,
+                                                        ),
+                                                  ),
                                                 IconButton(
                                                   icon: const Icon(
                                                     Icons.edit_outlined,
@@ -1102,7 +1147,7 @@ Text(                                                _reference(report),        
                                                         size: 18,
                                                       ),
                                                       SizedBox(width: 8),
-                                                      Text('Approval Status'),
+                                                      Text('Acknowledge / Approval Status'),
                                                     ],
                                                   ),
                                                 ),

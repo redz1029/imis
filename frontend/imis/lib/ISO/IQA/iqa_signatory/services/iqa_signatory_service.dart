@@ -281,7 +281,9 @@ class IQASignatoryService {
         },
       );
       if (response.statusCode != 200) {
-        throw Exception('Unable to submit for approval.');
+        throw Exception(
+          _bodyMessage(response.data) ?? 'Unable to submit for approval.',
+        );
       }
     } on DioException catch (e) {
       throw Exception(_errorMessage(e, 'Unable to submit for approval.'));
@@ -311,11 +313,22 @@ class IQASignatoryService {
         },
       );
       if (response.statusCode != 200) {
-        throw Exception('Failed to record the decision.');
+        throw Exception(
+          _bodyMessage(response.data) ?? 'Failed to record the decision.',
+        );
       }
     } on DioException catch (e) {
       throw Exception(_errorMessage(e, 'Failed to record the decision.'));
     }
+  }
+
+  /// The `message` (or plain text) the server sent with a refused request.
+  static String? _bodyMessage(dynamic data) {
+    if (data is Map && data['message'] != null) return data['message'].toString();
+    if (data is String && data.trim().isNotEmpty && data.trim().length < 300) {
+      return data.trim();
+    }
+    return null;
   }
 
   /// `POST /IQASignatory/reset`
