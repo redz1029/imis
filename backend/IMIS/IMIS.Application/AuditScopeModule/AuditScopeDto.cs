@@ -9,9 +9,11 @@ namespace IMIS.Application.AuditScopeModule
         public required string Auditee { get; set; }
         public int? TeamId { get; set; }
 
-        // FIX: AuditScope.AuditReportId is required on the entity —
-        // ToEntity() must set it, and previously didn't.
-        public required int AuditReportId { get; set; }
+        // The entity needs the report id, but the auditees echoed back by the
+        // report form do not carry one (they come from the checklist and the
+        // report save ignores them). It must not be a required JSON property,
+        // or the whole report PUT is rejected before it reaches the service.
+        public int AuditReportId { get; set; }
 
         public AuditScopeDto() { }
 

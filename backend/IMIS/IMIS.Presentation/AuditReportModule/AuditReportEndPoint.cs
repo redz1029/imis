@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Threading;
 
@@ -50,6 +51,11 @@ namespace IMIS.Presentation.AuditReportModule
                 {
                     return Results.BadRequest(ex.Message);
                 }
+                catch (DbUpdateException ex)
+                {
+                    // Say what the database refused instead of a bare 500.
+                    return Results.BadRequest(ex.InnerException?.Message ?? ex.Message);
+                }
 
                 await cache.EvictByTagAsync(_auditReport, cancellationToken);
                 return Results.Ok(dto);
@@ -77,7 +83,9 @@ namespace IMIS.Presentation.AuditReportModule
                 return Results.Ok(result);
             })
             .WithTags(_auditReport)
-            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _permission.View));
+            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _permission.View))
+            // Saved data must show at once: never serve this from the output cache.
+            .CacheOutput(b => b.NoCache(), true);
 
             // GET BY ID
             app.MapGet("/{id:int}", async (int id, IAuditReportService service, CancellationToken cancellationToken) =>
@@ -86,7 +94,9 @@ namespace IMIS.Presentation.AuditReportModule
                 return result is not null ? Results.Ok(result) : Results.NotFound();
             })
             .WithTags(_auditReport)
-            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _permission.View));
+            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _permission.View))
+            // Saved data must show at once: never serve this from the output cache.
+            .CacheOutput(b => b.NoCache(), true);
 
             // CLAUSE RESULTS — every checklist result of the report's schedule,
             // with the NCAR raised for each non-conforming clause.
@@ -96,7 +106,9 @@ namespace IMIS.Presentation.AuditReportModule
                 return Results.Ok(result);
             })
             .WithTags(_auditReport)
-            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _permission.View));
+            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _permission.View))
+            // Saved data must show at once: never serve this from the output cache.
+            .CacheOutput(b => b.NoCache(), true);
 
             // GET PAGINATED
             app.MapGet("/page", async (int page, int pageSize, IAuditReportService service, CancellationToken cancellationToken) =>
@@ -105,7 +117,9 @@ namespace IMIS.Presentation.AuditReportModule
                 return Results.Ok(result);
             })
             .WithTags(_auditReport)
-            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _permission.View));
+            .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _permission.View))
+            // Saved data must show at once: never serve this from the output cache.
+            .CacheOutput(b => b.NoCache(), true);
 
             // SOFT DELETE
             app.MapDelete("/{id:int}", async (int id, IAuditReportService service, IOutputCacheStore cache, CancellationToken cancellationToken) =>

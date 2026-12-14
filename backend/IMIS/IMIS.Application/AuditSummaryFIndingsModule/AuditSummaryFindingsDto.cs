@@ -15,9 +15,11 @@ namespace IMIS.Application.AuditSummaryFindingsModule
         public string? CriteriaText { get; set; }
         public string? NcarReferenceNumber { get; set; }
 
-        // FIX: AuditSummaryFIndings.AuditReportId is required on the
-        // entity — ToEntity() must set it, and previously didn't.
-        public required int AuditReportId { get; set; }
+        // The entity needs the report id, but a line written on the report form
+        // does not carry one: AuditReportService.SaveSummaryFindingsAsync sets it
+        // from the report being saved. It must not be a required JSON property,
+        // or the whole report PUT is rejected before it reaches the service.
+        public int AuditReportId { get; set; }
 
         public AuditSummaryFindingsDto() { }
 

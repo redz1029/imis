@@ -9,6 +9,7 @@ using IMIS.Application.AuditComFindingsModule;
 using IMIS.Application.AuditReportModule;
 using IMIS.Application.AuditScopeModule;
 using IMIS.Application.AuditSummaryFindingsModule;
+using IMIS.Application.IQASignatoryModule;
 using IMIS.Domain;
 using IMIS.Persistence.AuditChecklistModule;
 using Microsoft.EntityFrameworkCore;
@@ -48,6 +49,21 @@ namespace IMIS.Persistence.AuditReportModule
             if (existing == null)
                 throw new InvalidOperationException("Audit report not found.");
 
+            // Draft -> For Approval -> Approved / Disapproved. Once submitted the
+            // report waits for the Department Head and can no longer be changed;
+            // a Disapproved report can be corrected and submitted again.
+            var submitted = await dbContext.Set<IQASignatory>()
+                .AsNoTracking()
+                .AnyAsync(s => s.AuditEntityType == AuditReportSignatorySteps.EntityType &&
+                               s.AuditEntityId == aDto.Id &&
+                               !s.IsDeleted &&
+                               (s.ApprovalStatus == "Pending" || s.ApprovalStatus == "Approved"),
+                          cancellationToken)
+                .ConfigureAwait(false);
+            if (submitted)
+                throw new InvalidOperationException(
+                    "This audit report has been submitted for approval and can no longer be edited.");
+
             // Only what the auditor writes by hand is saved. The schedule, plan
             // entry, office, standard and auditees come from the checklist, so
             // whatever the client echoes for them is ignored. The Summary of
@@ -67,14 +83,18 @@ namespace IMIS.Persistence.AuditReportModule
             foreach (var child in aDto.AuditComFindings ?? new List<AuditComFindingsDto>())
             {
                 if (child == null) continue;
-                dbContext.Set<AuditComFindings>().Add(new AuditComFindings
+                var added = new AuditComFindings
                 {
                     Id = 0,
-                    CommendableFindings = child.CommendableFindings,
+                    CommendableFindings = child.CommendableFindings ?? string.Empty,
                     Area = child.AreasId ?? 0,
                     AuditReportId = existing.Id,
                     IsDeleted = false
-                });
+                };
+                dbContext.Set<AuditComFindings>().Add(added);
+                // The area is the AreasId foreign key (a shadow property); without
+                // it the finding is saved but loses the area it was written for.
+                dbContext.Entry(added).Property<int?>("AreasId").CurrentValue = child.AreasId;
             }
 
             await SaveSummaryFindingsAsync(existing.Id, aDto.AuditSummaryFindings, cancellationToken).ConfigureAwait(false);
