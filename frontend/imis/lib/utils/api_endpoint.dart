@@ -118,6 +118,8 @@ class ApiEndpoint {
   late String policyAndProcedureDCRRF;
   late String policyAndProcedureSectionNumbering;
   late String policyAndProcedureOfficeDocumentDistribution;
+  late String policyAndProcedureOverAllDocumentDistribution;
+
   ApiEndpoint() {
     login = '$baseUrl/login';
     register = '$baseUrl/register';
@@ -241,6 +243,8 @@ class ApiEndpoint {
         '$baseUrl/policyAndProcedureSectionNumbering';
     policyAndProcedureOfficeDocumentDistribution =
         '$baseUrl/PolicyAndProcedureOfficeDocumentDistribution';
+    policyAndProcedureOverAllDocumentDistribution =
+        '$baseUrl/PolicyAndProcedureOverAllDocumentDistribution';
   }
   static Future<void> setBaseUrl() async {
     if (kDebugMode) {
