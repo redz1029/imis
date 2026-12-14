@@ -43,6 +43,7 @@ const int _fIndirect = 3;
 const int _fDeliv = 15;
 const int _fByWhen = 8;
 const int _fAction = 8;
+const int _fProgress = 5;
 
 class PgsFormDialog extends StatefulWidget {
   final String officeName;
@@ -108,7 +109,8 @@ class _PgsFormDialogState extends State<PgsFormDialog>
   final Map<int, String> _selectedKRAText = {};
   List<Map<String, dynamic>> _options = [];
   bool _processLoading = false;
-  final Map<int, int> _attachmentCountCache = {};
+  // final Map<int, int> _attachmentCountCache = {};
+  final Map<int, Map<String, dynamic>> _attachmentInfoCache = {};
   final _dio = Dio();
   bool _submitting = false;
   final _formKey = GlobalKey<FormState>();
@@ -1130,12 +1132,15 @@ class _PgsFormDialogState extends State<PgsFormDialog>
         ),
         _groupCell('ALIGNMENT', _fDirect + _fIndirect, primaryColor),
         _groupCell('STRATEGIC CONTRIBUTIONS  ', _fDeliv, primaryColor),
-        _groupCell('40', _fByWhen + _fAction, primaryColor),
+        _groupCell('40', _fByWhen + _fProgress + _fAction, primaryColor),
       ],
     ),
   );
 
-  Widget _subHeaderRow({required String actionLabel}) => Container(
+  Widget _subHeaderRow({
+    required String actionLabel,
+    bool showProgress = false,
+  }) => Container(
     decoration: BoxDecoration(
       border: Border.symmetric(
         horizontal: BorderSide(color: kBorder, width: 1),
@@ -1148,17 +1153,16 @@ class _PgsFormDialogState extends State<PgsFormDialog>
           _subCell('?', _fHandle),
           _subCell('#', _fNo),
           _subCell('ROADMAP', _fProcess),
-          //   _subCell('KRA', _fKra),
           _subCell('DIRECT', _fDirect),
           _subCell('INDIRECT', _fIndirect),
           _subCell('DELIVERABLES', _fDeliv),
           _subCell('BY WHEN', _fByWhen),
+          if (showProgress) _subCell('PROGRESS', _fProgress),
           _subCell(actionLabel, _fAction),
         ],
       ),
     ),
   );
-
   Widget _tab1Strategic(bool isMobile) {
     if (isMobile) {
       return SingleChildScrollView(
@@ -2279,7 +2283,7 @@ class _PgsFormDialogState extends State<PgsFormDialog>
             child: Column(
               children: [
                 _tab3GroupRow(widget.officeName),
-                _subHeaderRow(actionLabel: 'ACTION'),
+                _subHeaderRow(actionLabel: 'ACTION', showProgress: true),
               ],
             ),
           ),
@@ -2422,6 +2426,11 @@ class _PgsFormDialogState extends State<PgsFormDialog>
                 ),
               ),
               _fByWhen,
+              rowColor,
+            ),
+            _dataCell(
+              Center(child: _progressCell(_deliverableIds[i] ?? 0)),
+              _fProgress,
               rowColor,
             ),
             _dataCell(
@@ -3014,6 +3023,8 @@ class _PgsFormDialogState extends State<PgsFormDialog>
               ),
             ),
             const SizedBox(height: 8),
+            _progressCellCompact(_deliverableIds[i] ?? 0),
+            const SizedBox(height: 8),
             Row(
               children: [
                 // Expanded(
@@ -3282,30 +3293,34 @@ class _PgsFormDialogState extends State<PgsFormDialog>
     );
   }
 
-  Future<int> _getAttachmentCount(int deliverableId) async {
-    if (deliverableId == 0) return 0;
-    if (_attachmentCountCache.containsKey(deliverableId)) {
-      return _attachmentCountCache[deliverableId]!;
+  Future<Map<String, dynamic>> _getAttachmentInfo(int deliverableId) async {
+    final Map<String, dynamic> empty = {
+      'attachmentCount': 0,
+      'latestPercentAccomplished': null,
+    };
+    if (deliverableId == 0) return empty;
+    if (_attachmentInfoCache.containsKey(deliverableId)) {
+      return _attachmentInfoCache[deliverableId]!;
     }
-    int count = 0;
+    Map<String, dynamic> info = empty;
     try {
       final url = '${ApiEndpoint.baseUrl}/$deliverableId/attachment-count';
       final response = await AuthenticatedRequest.get(_dio, url);
-      if (response.statusCode == 200) {
-        count = response.data['attachmentCount'] ?? 0;
+      if (response.statusCode == 200 && response.data is Map) {
+        info = Map<String, dynamic>.from(response.data);
       }
     } catch (e) {
       debugPrint('$e');
     }
-    _attachmentCountCache[deliverableId] = count;
-    return count;
+    _attachmentInfoCache[deliverableId] = info;
+    return info;
   }
 
   Widget _badgedButton({required Widget button, required int deliverableId}) {
-    return FutureBuilder<int>(
-      future: _getAttachmentCount(deliverableId),
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _getAttachmentInfo(deliverableId),
       builder: (context, snapshot) {
-        final count = snapshot.data ?? 0;
+        final count = (snapshot.data?['attachmentCount'] as num?)?.toInt() ?? 0;
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -3338,6 +3353,165 @@ class _PgsFormDialogState extends State<PgsFormDialog>
                 ),
               ),
           ],
+        );
+      },
+    );
+  }
+
+  Widget _progressCell(int deliverableId) {
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _getAttachmentInfo(deliverableId),
+      builder: (context, snapshot) {
+        final num percent =
+            (snapshot.data?['latestPercentAccomplished'] as num?) ?? 0;
+        final Color color;
+        final String status;
+        if (percent <= 0) {
+          color = Colors.red.shade600;
+          status = 'Not Started';
+        } else if (percent < 100) {
+          color = Colors.orange.shade700;
+          status = 'On Going';
+        } else {
+          color = Colors.green.shade700;
+          status = 'Completed';
+        }
+        final String pct =
+            percent % 1 == 0
+                ? '${percent.toInt()}%'
+                : '${percent.toStringAsFixed(1)}%';
+
+        return Tooltip(
+          message: 'Latest % accomplished posted by the department',
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 46,
+                height: 46,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.expand(
+                      child: CircularProgressIndicator(
+                        value: percent.clamp(0, 100) / 100,
+                        strokeWidth: 5,
+                        backgroundColor: color.withValues(alpha: 0.15),
+                        valueColor: AlwaysStoppedAnimation(color),
+                      ),
+                    ),
+                    Text(
+                      pct,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                status,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _progressCellCompact(int deliverableId) {
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _getAttachmentInfo(deliverableId),
+      builder: (context, snapshot) {
+        final num percent =
+            (snapshot.data?['latestPercentAccomplished'] as num?) ?? 0;
+        final Color color;
+        final String status;
+        if (percent <= 0) {
+          color = Colors.red.shade600;
+          status = 'Not Started';
+        } else if (percent < 100) {
+          color = Colors.orange.shade700;
+          status = 'On Going';
+        } else {
+          color = Colors.green.shade700;
+          status = 'Completed';
+        }
+        final String pct =
+            percent % 1 == 0
+                ? '${percent.toInt()}%'
+                : '${percent.toStringAsFixed(1)}%';
+
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: color.withValues(alpha: 0.3)),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 38,
+                height: 38,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.expand(
+                      child: CircularProgressIndicator(
+                        value: percent.clamp(0, 100) / 100,
+                        strokeWidth: 4,
+                        backgroundColor: color.withValues(alpha: 0.15),
+                        valueColor: AlwaysStoppedAnimation(color),
+                      ),
+                    ),
+                    Text(
+                      pct,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Progress',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    Text(
+                      status,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -3838,7 +4012,7 @@ class _PgsFormDialogState extends State<PgsFormDialog>
       },
     );
     if (!mounted) return;
-    setState(() => _attachmentCountCache.remove(deliverableId));
+    setState(() => _attachmentInfoCache.remove(deliverableId));
   }
 
   void _showBreakthroughDialog(int index) async {

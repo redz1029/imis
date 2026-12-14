@@ -90,8 +90,7 @@ class _DeliverableStatusMonitoringPageState
   int _totalCount = 0;
   String userId = "";
 
-  final Map<int, int> _attachmentCountCache = {};
-
+  final Map<int, Map<String, dynamic>> _attachmentInfoCache = {};
   @override
   void initState() {
     super.initState();
@@ -313,29 +312,32 @@ class _DeliverableStatusMonitoringPageState
     }
   }
 
-  Future<int> _getAttachmentCount(int deliverableId) async {
-    if (_attachmentCountCache.containsKey(deliverableId)) {
-      return _attachmentCountCache[deliverableId]!;
+  Future<Map<String, dynamic>> _getAttachmentInfo(int deliverableId) async {
+    if (_attachmentInfoCache.containsKey(deliverableId)) {
+      return _attachmentInfoCache[deliverableId]!;
     }
     final url = '${ApiEndpoint.baseUrl}/$deliverableId/attachment-count';
-    int count = 0;
+    Map<String, dynamic> info = {
+      'attachmentCount': 0,
+      'latestPercentAccomplished': null,
+    };
     try {
       final response = await AuthenticatedRequest.get(dio, url);
-      if (response.statusCode == 200) {
-        count = response.data['attachmentCount'] ?? 0;
+      if (response.statusCode == 200 && response.data is Map) {
+        info = Map<String, dynamic>.from(response.data);
       }
     } catch (e) {
       debugPrint('$e');
     }
-    _attachmentCountCache[deliverableId] = count;
-    return count;
+    _attachmentInfoCache[deliverableId] = info;
+    return info;
   }
 
   Widget _badgedButton({required Widget button, required int deliverableId}) {
-    return FutureBuilder<int>(
-      future: _getAttachmentCount(deliverableId),
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _getAttachmentInfo(deliverableId),
       builder: (context, snapshot) {
-        final count = snapshot.data ?? 0;
+        final count = (snapshot.data?['attachmentCount'] as num?)?.toInt() ?? 0;
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -366,6 +368,98 @@ class _DeliverableStatusMonitoringPageState
                 ),
               ),
           ],
+        );
+      },
+    );
+  }
+
+  Widget _progressCell(int deliverableId, {bool compact = false}) {
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _getAttachmentInfo(deliverableId),
+      builder: (context, snapshot) {
+        final num percent =
+            (snapshot.data?['latestPercentAccomplished'] as num?) ?? 0;
+        final Color color;
+        final String status;
+        if (percent <= 0) {
+          color = Colors.red.shade600;
+          status = 'Not Started';
+        } else if (percent < 100) {
+          color = Colors.orange.shade700;
+          status = 'On Going';
+        } else {
+          color = Colors.green.shade700;
+          status = 'Completed';
+        }
+        final String pct =
+            percent % 1 == 0
+                ? '${percent.toInt()}%'
+                : '${percent.toStringAsFixed(1)}%';
+        final double size = compact ? 38 : 48;
+
+        final circle = SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox.expand(
+                child: CircularProgressIndicator(
+                  value: percent.clamp(0, 100) / 100,
+                  strokeWidth: compact ? 4 : 5,
+                  backgroundColor: color.withValues(alpha: 0.15),
+                  valueColor: AlwaysStoppedAnimation(color),
+                ),
+              ),
+              Text(
+                pct,
+                style: TextStyle(
+                  fontSize: compact ? 9 : 11,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        );
+
+        final statusText = Text(
+          status,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        );
+
+        return Tooltip(
+          message: 'Latest % accomplished posted by the department',
+          child:
+              compact
+                  ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      circle,
+                      const SizedBox(width: 10),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Progress',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.grey.shade500,
+                            ),
+                          ),
+                          statusText,
+                        ],
+                      ),
+                    ],
+                  )
+                  : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [circle, const SizedBox(height: 6), statusText],
+                  ),
         );
       },
     );
@@ -919,6 +1013,19 @@ class _DeliverableStatusMonitoringPageState
             ),
           ),
           SizedBox(
+            width: 120,
+            child: Center(
+              child: Text(
+                'Progress',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
             width: 220,
             child: Center(
               child: Text(
@@ -1093,6 +1200,13 @@ class _DeliverableStatusMonitoringPageState
                   ),
               ],
             ),
+            SizedBox(
+              width: 120,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: _progressCell(d['pgsDeliverableId']),
+              ),
+            ),
             const SizedBox(height: 12),
             _buildMobileActionButtons(index, d),
           ],
@@ -1117,6 +1231,13 @@ class _DeliverableStatusMonitoringPageState
             ),
           ),
           Expanded(flex: 5, child: _buildDeliverableDetails(d)),
+          SizedBox(
+            width: 120,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: _progressCell(d['pgsDeliverableId']),
+            ),
+          ),
           SizedBox(width: 220, child: _buildActionButtons(index, d)),
         ],
       ),
