@@ -74,14 +74,21 @@ namespace IMIS.Persistence.IQASignatoryModule
             // SubmitForApprovalAsync always populates. Without this fallback
             // every approval read/write for a new entity type silently
             // returned an empty chain.
+            if (string.Equals(auditEntityType, AuditReportSignatorySteps.EntityType, StringComparison.Ordinal))
+                await SyncAuditeeHeadAsync(auditEntityId, cancellationToken);
+
             IEnumerable<IQASignatory> signatories = auditEntityType switch
             {
                 "AuditProgramme" => await _signatoryRepository.GetByAuditProgrammeIdAsync(auditEntityId, cancellationToken),
                 "AuditPlan" => await _signatoryRepository.GetByAuditPlanIdAsync(auditEntityId, cancellationToken),
                 "AuditSchedule" => await _signatoryRepository.GetByAuditScheduleIdAsync(auditEntityId, cancellationToken),
+                // Read-only: the rows are saved back through the repository as
+                // new instances, which must not collide with tracked copies.
                 _ => await _dbContext.Set<IQASignatory>()
+                        .AsNoTracking()
                         .Where(s => s.AuditEntityType == auditEntityType && s.AuditEntityId == auditEntityId)
                         .Include(s => s.IQASignatoryTemplate)
+                        .Include(s => s.Signatory)
                         .ToListAsync(cancellationToken)
             };
 
@@ -168,11 +175,48 @@ namespace IMIS.Persistence.IQASignatoryModule
             if (dto == null)
                 throw new ArgumentNullException(nameof(dto));
 
-            var entity = dto.ToEntity();
-            await _signatoryRepository.SaveOrUpdateAsync(entity, cancellationToken);
+            var entity = await PersistAsync(dto.ToEntity(), cancellationToken);
 
-            var saved = await _signatoryRepository.GetByIdAsync(entity.Id, cancellationToken);
-            return new IQASignatoryDto(saved!);
+            var saved = await _dbContext.Set<IQASignatory>()
+                .AsNoTracking()
+                .Include(s => s.IQASignatoryTemplate)
+                .Include(s => s.Signatory)
+                .FirstAsync(s => s.Id == entity.Id, cancellationToken);
+            return new IQASignatoryDto(saved);
+        }
+
+        /// <summary>
+        /// Inserts a new signatory row or copies the values of an existing one
+        /// onto the stored row, then saves. The base repository's
+        /// SaveOrUpdateAsync only calls SaveChanges and never adds or updates the
+        /// row it is given, so nothing reached the database through it.
+        /// </summary>
+        private async Task<IQASignatory> PersistAsync(IQASignatory entity, CancellationToken cancellationToken)
+        {
+            // Navigations are never written through here: only the foreign keys.
+            entity.IQASignatoryTemplate = null;
+            entity.Signatory = null;
+            entity.AuditProgramme = null;
+            entity.AuditPlan = null;
+            entity.AuditSchedule = null;
+
+            if (entity.Id == 0)
+            {
+                _dbContext.Set<IQASignatory>().Add(entity);
+                await _dbContext.SaveChangesAsync(cancellationToken);
+                return entity;
+            }
+
+            var stored = await _dbContext.Set<IQASignatory>()
+                .FirstOrDefaultAsync(s => s.Id == entity.Id, cancellationToken)
+                ?? throw new InvalidOperationException($"Signatory {entity.Id} not found.");
+
+            stored.ApprovalStatus = entity.ApprovalStatus;
+            stored.DateSigned = entity.DateSigned;
+            stored.Remarks = entity.Remarks;
+            stored.IsDeleted = entity.IsDeleted;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+            return stored;
         }
 
         public async Task SaveOrUpdateAsync<TEntity, TId>(
@@ -182,8 +226,7 @@ namespace IMIS.Persistence.IQASignatoryModule
             if (dto is not IQASignatoryDto signDto)
                 throw new ArgumentException("Invalid DTO type", nameof(dto));
 
-            var entity = signDto.ToEntity();
-            await _signatoryRepository.SaveOrUpdateAsync(entity, cancellationToken);
+            await PersistAsync(signDto.ToEntity(), cancellationToken);
         }
 
         // UNCONFIRMED — does not resolve an office for AuditProgramme, since
@@ -205,10 +248,43 @@ namespace IMIS.Persistence.IQASignatoryModule
                 return false;
 
             var templates = (await _templateRepository.GetByAuditEntityTypeAsync(auditEntityType, cancellationToken))
-                .Where(t => !t.IsDeleted)
+                .Where(t => !t.IsDeleted && t.IsActive)
                 .OrderBy(t => t.OrderLevel)
                 .ToList();
             var reportApprovers = new List<string>();
+
+            // The Audit Report is acknowledged by the auditee: the Department
+            // Head of the audited office. Resolve them before anything is
+            // written, so a report without a head is refused, not half-submitted.
+            var isReport = string.Equals(auditEntityType, AuditReportSignatorySteps.EntityType, StringComparison.Ordinal);
+            string? auditeeHeadId = null;
+            if (isReport)
+            {
+                var alreadySubmitted = await _dbContext.Set<IQASignatory>()
+                    .AsNoTracking()
+                    .AnyAsync(s => s.AuditEntityType == auditEntityType &&
+                                   s.AuditEntityId == auditEntityId &&
+                                   !s.IsDeleted &&
+                                   s.ApprovalStatus != "Disapproved",
+                              cancellationToken);
+                if (alreadySubmitted)
+                    throw new InvalidOperationException("This audit report has already been submitted.");
+
+                var templateAcknowledges = templates.Any(t =>
+                    !string.IsNullOrEmpty(t.DefaultSignatoryId) &&
+                    (t.SignatoryLabel ?? string.Empty).Contains("ACKNOWLEDG", StringComparison.OrdinalIgnoreCase));
+                if (!templateAcknowledges)
+                {
+                    auditeeHeadId = await AuditeeDepartmentHeadAsync(auditEntityId, cancellationToken);
+                    if (auditeeHeadId == null)
+                    {
+                        var office = await ReportOfficeNameAsync(auditEntityId, cancellationToken);
+                        throw new InvalidOperationException(
+                            $"No Department Head is set for {(string.IsNullOrWhiteSpace(office) ? "the audited office" : office)}. " +
+                            "Mark the head of that office (or of its department) in User Offices, then submit again.");
+                    }
+                }
+            }
 
             foreach (var template in templates)
             {
@@ -238,9 +314,25 @@ namespace IMIS.Persistence.IQASignatoryModule
                         break;
                 }
 
-                await _signatoryRepository.SaveOrUpdateAsync(signatory, cancellationToken);
+                await PersistAsync(signatory, cancellationToken);
                 if (string.Equals(auditEntityType, IqaNotifier.Entities.AuditReport, StringComparison.Ordinal))
                     reportApprovers.Add(template.DefaultSignatoryId);
+            }
+
+            // Last step of the report: the auditee's acknowledgement. It has no
+            // template, so it sorts after every templated step.
+            if (auditeeHeadId != null)
+            {
+                await PersistAsync(new IQASignatory
+                {
+                    Id = 0,
+                    AuditEntityType = auditEntityType,
+                    AuditEntityId = auditEntityId,
+                    IQASignatoryTemplateId = null,
+                    SignatoryId = auditeeHeadId,
+                    ApprovalStatus = "Pending"
+                }, cancellationToken);
+                reportApprovers.Add(auditeeHeadId);
             }
 
             if (reportApprovers.Count > 0)
@@ -263,6 +355,89 @@ namespace IMIS.Persistence.IQASignatoryModule
                 .Where(r => r.Id == reportId)
                 .Select(r => r.OfficeAudited == null ? null : (r.OfficeAudited.Office != null ? r.OfficeAudited.Office.Name : r.OfficeAudited.ProcessName))
                 .FirstOrDefaultAsync(cancellationToken);
+
+        /// <summary>
+        /// A report waiting on the auditee's acknowledgement follows the office's
+        /// current Department Head: if the head changed after the report was
+        /// submitted, the still-pending step is handed to the new head.
+        /// </summary>
+        private async Task SyncAuditeeHeadAsync(int reportId, CancellationToken cancellationToken)
+        {
+            var pending = await _dbContext.Set<IQASignatory>()
+                .FirstOrDefaultAsync(s => s.AuditEntityType == AuditReportSignatorySteps.EntityType &&
+                                          s.AuditEntityId == reportId &&
+                                          s.IQASignatoryTemplateId == null &&
+                                          !s.IsDeleted &&
+                                          s.ApprovalStatus == "Pending",
+                                     cancellationToken);
+            if (pending == null) return;
+
+            var head = await AuditeeDepartmentHeadAsync(reportId, cancellationToken);
+            if (head == null || head == pending.SignatoryId) return;
+
+            pending.SignatoryId = head;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        /// <summary>
+        /// The Department Head who acknowledges the report: the head of the
+        /// audited office, or, going up its parent offices, the first head who
+        /// holds the Department Head role. With no such role holder anywhere,
+        /// the head of the nearest office that has one. Null when nobody heads it.
+        /// </summary>
+        private async Task<string?> AuditeeDepartmentHeadAsync(int reportId, CancellationToken cancellationToken)
+        {
+            var audited = await _dbContext.Set<AuditReport>()
+                .AsNoTracking()
+                .Where(r => r.Id == reportId)
+                .Select(r => r.OfficeAudited == null
+                    ? null
+                    : new { r.OfficeAudited.OfficeId, r.OfficeAudited.ProcessName })
+                .FirstOrDefaultAsync(cancellationToken);
+            if (audited == null) return null;
+
+            var officeId = audited.OfficeId;
+            if (officeId == null && !string.IsNullOrWhiteSpace(audited.ProcessName))
+            {
+                var name = audited.ProcessName.Trim().ToUpper();
+                officeId = await _dbContext.Set<Office>()
+                    .AsNoTracking()
+                    .Where(o => !o.IsDeleted && o.Name.Trim().ToUpper() == name)
+                    .Select(o => (int?)o.Id)
+                    .FirstOrDefaultAsync(cancellationToken);
+            }
+            if (officeId == null) return null;
+
+            var departmentHeads = (await IqaNotifier.UsersInRoleAsync(
+                    _dbContext, AuditReportSignatorySteps.DepartmentHeadRole, cancellationToken))
+                .ToHashSet();
+
+            string? nearestHead = null;
+            var seen = new HashSet<int>();
+            int? current = officeId;
+            while (current != null && seen.Add(current.Value))
+            {
+                var id = current.Value;
+                var heads = await _dbContext.Set<UserOffices>()
+                    .AsNoTracking()
+                    .Where(uo => uo.OfficeId == id && uo.IsOfficeHead && uo.IsActive && !uo.IsDeleted)
+                    .OrderBy(uo => uo.Id)
+                    .Select(uo => uo.UserId)
+                    .ToListAsync(cancellationToken);
+
+                var withRole = heads.FirstOrDefault(departmentHeads.Contains);
+                if (withRole != null) return withRole;
+                nearestHead ??= heads.FirstOrDefault();
+
+                current = await _dbContext.Set<Office>()
+                    .AsNoTracking()
+                    .Where(o => o.Id == id)
+                    .Select(o => o.ParentOfficeId)
+                    .FirstOrDefaultAsync(cancellationToken);
+            }
+
+            return nearestHead;
+        }
 
         private async Task<string> ReportOfficeAsync(int reportId, CancellationToken cancellationToken)
         {

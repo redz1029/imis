@@ -110,6 +110,14 @@ namespace IMIS.Application.IQASignatoryModule
             SignatoryLabel = signatory.IQASignatoryTemplate?.SignatoryLabel;
             Position = signatory.IQASignatoryTemplate?.Position;
             OrderLevel = signatory.IQASignatoryTemplate?.OrderLevel;
+
+            // The auditee's acknowledgement of an Audit Report has no template.
+            if (signatory.IQASignatoryTemplate == null &&
+                signatory.AuditEntityType == AuditReportSignatorySteps.EntityType)
+            {
+                SignatoryLabel = AuditReportSignatorySteps.AcknowledgeLabel;
+                Position = AuditReportSignatorySteps.AcknowledgePosition;
+            }
             DateSigned = signatory.DateSigned;
             Remarks = signatory.Remarks;
             ApprovalStatus = signatory.ApprovalStatus;

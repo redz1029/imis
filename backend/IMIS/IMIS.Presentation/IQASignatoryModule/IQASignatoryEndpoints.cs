@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using System.Security.Claims;
 
 namespace IMIS.Presentation.IQASignatoryModule
 {
@@ -237,11 +238,20 @@ namespace IMIS.Presentation.IQASignatoryModule
                 if (IsAuditReportDenied(httpContext, request.AuditEntityType, _reportWorkflow.CanSubmit))
                     return AuditReportForbidden("submit");
 
-                var success = await service.SubmitForApprovalAsync(
-                    request.AuditEntityType, request.AuditEntityId, request.UserId, cancellationToken)
-                    .ConfigureAwait(false);
+                bool success;
+                try
+                {
+                    success = await service.SubmitForApprovalAsync(
+                        request.AuditEntityType, request.AuditEntityId, request.UserId, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    // e.g. already submitted, or no Department Head to acknowledge it
+                    return Results.BadRequest(new { message = ex.Message });
+                }
 
-                if (!success) return Results.BadRequest("Unable to submit for approval.");
+                if (!success) return Results.BadRequest(new { message = "Unable to submit for approval." });
 
                 await cache.EvictByTagAsync(_iqaSignatory, cancellationToken).ConfigureAwait(false);
                 return Results.Ok(new { message = "Submitted for approval." });
@@ -264,6 +274,23 @@ namespace IMIS.Presentation.IQASignatoryModule
                     : new[] { _reportWorkflow.CanReject };
                 if (IsAuditReportDenied(httpContext, request.AuditEntityType, decisionPermissions))
                     return AuditReportForbidden(request.Approve ? "approve or note" : "reject");
+
+                // An Audit Report step is decided by its own signatory, in turn
+                // (an Administrator may act for whoever's turn it is).
+                if (string.Equals(request.AuditEntityType, _auditReportType, StringComparison.Ordinal))
+                {
+                    var next = await service.GetNextSignatoryAsync(
+                        request.AuditEntityType, request.AuditEntityId, cancellationToken).ConfigureAwait(false);
+                    if (next == null || next.SignatoryId != request.SignatoryId)
+                        return Results.BadRequest(new { message = "It is not this signatory's turn on the report." });
+
+                    var currentUserId = httpContext.User.FindFirst("UserId")?.Value;
+                    var isAdmin = httpContext.User.HasClaim(ClaimTypes.Role, "Administrator");
+                    if (!isAdmin && currentUserId != request.SignatoryId)
+                        return Results.Json(
+                            new { message = "Only the signatory whose turn it is can decide this step." },
+                            statusCode: StatusCodes.Status403Forbidden);
+                }
 
                 var success = await service.ApproveOrDisapproveAsync(
                     request.AuditEntityType,
