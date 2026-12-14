@@ -1698,6 +1698,7 @@ class SidebarState extends State<Sidebar> {
             prefixTitle: false,
             children: [
               NavChild('Audit Standard', 26),
+              NavChild('IQA Signatory', 25),
               NavChild('Policy and Procedure Layout', 28),
             ],
           ),
