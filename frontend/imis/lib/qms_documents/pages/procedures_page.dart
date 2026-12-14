@@ -15,6 +15,8 @@ import 'package:imis/qms_documents/office_document_distribution/services/office_
 import 'package:imis/qms_documents/pages/dcrrf_tab.dart';
 import 'package:imis/qms_documents/dcrrf/services/dcrrf_history_service.dart';
 import 'package:imis/qms_documents/pages/flowchart_builder.dart';
+import 'package:imis/qms_documents/pap_overall_document_distribution/pages/overall_document_distribution_tab.dart';
+import 'package:imis/qms_documents/pap_overall_document_distribution/services/overall_document_distrubution_list_service.dart';
 import 'package:imis/qms_documents/policy_procedure_settings/models/policy_procedure.dart';
 import 'package:imis/qms_documents/policy_procedure_settings/services/policy_procedure_settings_service.dart';
 import 'package:imis/qms_documents/services/pap_history_log_service.dart';
@@ -24,6 +26,8 @@ import 'package:imis/qms_documents/print_preview/qms_template.dart';
 import 'package:dio/dio.dart';
 import 'package:imis/utils/auth_util.dart';
 import 'package:imis/utils/permission_service.dart';
+import 'package:imis/utils/ph_holidays.dart';
+import 'package:imis/widgets/common/show_holiday_date_picker.dart';
 import 'package:imis/widgets/permission/permission_widget.dart';
 import 'package:intl/intl.dart';
 import 'package:motion_toast/motion_toast.dart';
@@ -82,7 +86,8 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   final _dcrrfService = PapDcrrfService(Dio());
   final _distService = OfficeDocumentDistributionService(Dio());
   String _initiatorName = '';
-
+  final _overallKey = GlobalKey<OverallDocumentDistributionTabState>();
+  final _overallService = OverallDocumentDistrubutionListService(Dio());
   final _policyService = PolicyProcedureService(Dio());
   List<PolicyProcedure> _sections = [];
   bool _sectionsLoading = true;
@@ -99,9 +104,10 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
     'Policy and Procedures',
     'History Log',
     'DCRRF',
+
     // 'Document Master List',
-    // 'Overall Distribution Masterlist',
     'Document Distribution List',
+    'Overall Distribution Masterlist',
   ];
 
   DateTime? _effectivityDate;
@@ -1222,11 +1228,9 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   }
 
   Future<void> _pickDate() async {
-    final d = await showDatePicker(
+    final d = await showHolidayDatePicker(
       context: context,
-      initialDate: _effectivityDate ?? DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      initialDate: _effectivityDate,
     );
     if (d == null) return;
     setState(() {
@@ -1372,8 +1376,7 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
                                 _buildHistoryTab(),
                                 _buildDcrrfTab(),
                                 _buildDistributionTab(),
-                                for (int i = 3; i < _tabs.length; i++)
-                                  _buildPlaceholderTab(_tabs[i]),
+                                _buildOverallDistributionTab(),
                               ],
                             ),
                           ),
@@ -2102,6 +2105,24 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
       initiatorName: _initiatorName,
       initiatorUserId: _userId,
       service: _dcrrfService,
+    );
+  }
+
+  Widget _buildOverallDistributionTab() {
+    if (_id == null) {
+      return _buildHistoryLocked('Overall Distribution Masterlist');
+    }
+    return OverallDocumentDistributionTab(
+      key: _overallKey,
+      procedureId: _id,
+      documentCode: () => _hdr['docCode']!.text.trim(),
+      documentTitle: () => _hdr['title']!.text.trim(),
+      onLoad: (id) => _overallService.getByProcedureId(id),
+      onSave: (doc) => _overallService.save(doc),
+      offices: [
+        for (final o in _offices)
+          OverallDistributionOffice(id: o.id, name: o.name),
+      ],
     );
   }
 

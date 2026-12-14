@@ -18,6 +18,7 @@ class ProceduresService {
     String? fromDate,
     String? toDate,
     String? search,
+    bool? isMasterCopy,
     required String roleId,
   }) async {
     final paginationUtil = PaginationUtil(dio);
@@ -32,6 +33,7 @@ class ProceduresService {
         if (fromDate != null && fromDate.isNotEmpty) 'fromDate': fromDate,
         if (toDate != null && toDate.isNotEmpty) 'toDate': toDate,
         if (search != null && search.isNotEmpty) 'search': search,
+        if (isMasterCopy != null) 'isMasterCopy': isMasterCopy,
       },
       fromJson: (json) => Procedures.fromJson(json),
     );

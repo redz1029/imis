@@ -37,7 +37,7 @@ class OfficeHeadService {
       final code = response.statusCode ?? 0;
       if (code == 404 || code == 204) return null;
       if (code < 200 || code >= 300) {
-        throw Exception('Failed to load office head. (status $code)');
+        throw Exception('Failed to load office head');
       }
 
       final data = response.data;
@@ -47,10 +47,7 @@ class OfficeHeadService {
       return h.userId.isEmpty ? null : h;
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) return null;
-      throw Exception(
-        'Load failed (${e.response?.statusCode}): '
-        '${e.response?.data ?? e.message}',
-      );
+      throw Exception('Load failed ');
     }
   }
 }
