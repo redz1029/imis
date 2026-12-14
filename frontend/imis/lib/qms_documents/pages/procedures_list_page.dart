@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:imis/constant/constant.dart';
+import 'package:imis/constant/permissions.dart';
 import 'package:imis/qms_documents/models/pap_signatory.dart';
 import 'package:imis/qms_documents/models/procedures.dart';
 import 'package:imis/qms_documents/services/procedures_service.dart';
@@ -13,6 +14,7 @@ import 'package:intl/intl.dart';
 import 'package:motion_toast/motion_toast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/auth_util.dart';
+import '../../utils/permission_service.dart';
 import 'procedures_page.dart';
 
 class ProceduresListPage extends StatefulWidget {
@@ -29,7 +31,7 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
   late final ProceduresService _service = ProceduresService(Dio());
 
   List<Procedures> _allItems = [];
-  String _statusFilter = 'All';
+  // String _statusFilter = 'All';
   bool _isLoading = false;
   int _currentPage = 1;
   String _query = '';
@@ -39,8 +41,22 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
   Procedures? _editingProc;
   int _editorSeed = 0;
 
-  static const _statusTabs = ['All', 'Draft', 'Pending', 'Approved'];
+  // static const _statusTabs = ['All', 'Draft', 'Pending', 'Approved'];
+  String _statusFilter = 'Draft';
+  // static const _statusTabs = ['Draft', 'Pending', 'Master', 'All'];
+  bool _canViewDraft = false;
 
+  List<String> get _statusTabs => [
+    if (_canViewDraft) 'Draft',
+    'Pending',
+    'Master',
+    'All',
+  ];
+
+  List<Procedures> get _visibleItems =>
+      _canViewDraft
+          ? _allItems
+          : _allItems.where((p) => _statusOf(p) != 'Draft').toList();
   static const _months = [
     'January',
     'February',
@@ -77,7 +93,15 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
       _roleId = currentRole.id;
     }
 
+    final canViewDraft = PermissionService().hasPermission(
+      AppPermissions.draftPolicyAndProcedure,
+    );
+
     if (!mounted) return;
+    setState(() {
+      _canViewDraft = canViewDraft;
+      if (!canViewDraft && _statusFilter == 'Draft') _statusFilter = 'Pending';
+    });
     await _load();
   }
 
@@ -126,11 +150,11 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
     if (_signatoriesOf(p).isEmpty || _nextSignatory(p) != null) {
       return 'Pending';
     }
-    return 'Approved';
+    return 'Master';
   }
 
   Color _statusColor(String status) => switch (status) {
-    'Approved' => kSuccess,
+    'Master' => kSuccess,
     'Pending' => Colors.orange.shade600,
     'Draft' => Colors.grey.shade600,
     _ => primaryColor,
@@ -139,7 +163,7 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
   IconData _statusIcon(String status) => switch (status) {
     'Draft' => Icons.edit_note_rounded,
     'Pending' => Icons.pending_actions_rounded,
-    'Approved' => Icons.check_circle_rounded,
+    'Master' => Icons.check_circle_rounded,
     _ => Icons.list_alt_rounded,
   };
 
@@ -147,13 +171,13 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
 
   List<Procedures> get _filtered =>
       _statusFilter == 'All'
-          ? _allItems
-          : _allItems.where((p) => _statusOf(p) == _statusFilter).toList();
+          ? _visibleItems
+          : _visibleItems.where((p) => _statusOf(p) == _statusFilter).toList();
 
   int _countOf(String status) =>
       status == 'All'
-          ? _allItems.length
-          : _allItems.where((p) => _statusOf(p) == status).length;
+          ? _visibleItems.length
+          : _visibleItems.where((p) => _statusOf(p) == status).length;
 
   List<Procedures> get _pageItems =>
       _filtered.skip((_currentPage - 1) * _pageSize).take(_pageSize).toList();
@@ -801,8 +825,7 @@ class _ProceduresListPageState extends State<ProceduresListPage> {
     final width = MediaQuery.of(context).size.width;
     final isSmall = width < 900;
     final isXSmall = width < 700;
-    final count = _allItems.length;
-
+    final count = _visibleItems.length;
     return Container(
       width: double.infinity,
       color: Colors.white,
