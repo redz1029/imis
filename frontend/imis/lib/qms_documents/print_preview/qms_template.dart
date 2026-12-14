@@ -508,7 +508,6 @@ async function paginate() {
   }
   fit();
 }
-
 async function downloadPdf() {
   var btn = document.getElementById('btnPdf');
   var label = btn.textContent;
@@ -523,6 +522,7 @@ async function downloadPdf() {
   btn.disabled = true;
   btn.textContent = 'Generating PDF...';
   wrap.style.zoom = 1;
+  document.body.classList.add('pdf');
 
   try {
     var orient = curW > curH ? 'l' : 'p';
@@ -532,7 +532,7 @@ async function downloadPdf() {
     for (var i = 0; i < pages.length; i++) {
       if (i > 0) pdf.addPage([curW, curH], orient);
       var canvas = await html2canvas(pages[i], {
-        scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false
+        scale: 3, useCORS: true, backgroundColor: '#ffffff', logging: false
       });
       pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, curW, curH - 1);
       btn.textContent = 'Generating ' + (i + 1) + '/' + pages.length + '...';
@@ -542,6 +542,7 @@ async function downloadPdf() {
     console.error(e);
     alert('Hindi na-generate ang PDF. Subukan ang Print at piliin ang Save as PDF.');
   } finally {
+    document.body.classList.remove('pdf');
     wrap.style.zoom = oldZoom;
     btn.disabled = false;
     btn.textContent = label;
@@ -603,13 +604,12 @@ String buildPreviewDocument(
   .wrap { padding: 24px 0; transform-origin: top center; }
 
   /* hidden na pinagkukunan ng laman */
-  #src { position: absolute; left: -99999px; top: 0; width: 170mm; visibility: hidden; }
-
+  #src { position: absolute; left: -99999px; top: 0; width: calc(var(--w) - 2.5in); visibility: hidden; }
   /* ---- One real page ---- */
-  .pg {
+   .pg {
     box-sizing: border-box; position: relative; overflow: hidden;
     width: var(--w); height: calc(var(--h) - 1mm);
-    margin: 0 auto 16px; padding: 20mm 20mm 0 20mm; background: #fff;
+    margin: 0 auto 16px; padding: 20mm 1in 0 1.5in; background: #fff;
     box-shadow: 0 2px 10px rgba(0,0,0,.4);
     font-family: "Times New Roman", Times, serif;
     font-size: 12pt; line-height: 1.3; color: #000;
@@ -653,13 +653,13 @@ String buildPreviewDocument(
   .pg table.hdr td.logo {
     text-align: center; vertical-align: middle; padding: 4px;
   }
-  .pg table.hdr td.logo .logo-box {
-    width: 84px; height: 84px; margin: 0 auto;
+    .pg table.hdr td.logo .logo-box {
+    width: 72px; height: 72px; margin: 0 auto;
     overflow: hidden; position: relative;
   }
   .pg table.hdr td.logo .logo-box img {
     position: absolute; top: 50%; left: 50%;
-    width: 215px; max-width: none; height: auto;
+    width: 184px; max-width: none; height: auto;
     transform: translate(-50%, -50%);
   }
 
@@ -682,7 +682,16 @@ String buildPreviewDocument(
   }
   .pg table.sig td.sig-pos,
   .pg table.sig td.sig-date { text-align: left; font-size: 10pt; }
-
+  /* para sa Download PDF lang */
+  body.pdf .pg table.hdr,
+  body.pdf .pg table.sig {
+    border-collapse: separate; border-spacing: 0;
+    border-width: 1px 0 0 1px;
+  }
+  body.pdf .pg table.hdr td,
+  body.pdf .pg table.sig td {
+    border-width: 0 1px 1px 0;
+  }
   @media print {
     html { background: #fff; }
     .bar, #src { display: none; }
