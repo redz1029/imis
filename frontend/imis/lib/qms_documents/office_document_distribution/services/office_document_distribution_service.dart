@@ -56,7 +56,7 @@ class OfficeDocumentDistributionService {
         return PolicyAndProcedureOfficeDocument.fromJson(data);
       }
       return doc;
-    } on DioException catch (e) {
+    } on DioException {
       throw Exception('Save failed');
     }
   }

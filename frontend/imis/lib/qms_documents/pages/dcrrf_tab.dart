@@ -932,6 +932,9 @@ import 'package:imis/qms_documents/print_preview/dcrrf_print_preview.dart';
 import 'package:intl/intl.dart';
 import 'package:motion_toast/motion_toast.dart';
 
+import '../../constant/permissions.dart';
+import '../../utils/permission_service.dart';
+
 enum DcrrfType { newDoc, revision, deletion }
 
 enum DcrrfDecision { denied, approved }
@@ -997,7 +1000,12 @@ class DcrrfTabState extends State<DcrrfTab> {
 
   bool get _locked => _record == null || (_record!.id ?? 0) == 0;
 
-  // Details are sourced from the latest History Log entry and are read-only.
+  bool get _canApprove => PermissionService().hasPermission(
+    AppPermissions.approvalRequestPolicyAndProcedure,
+  );
+
+  // may permission at naka-save na ang DCRRF
+  bool get _canAct => _canApprove && !_locked;
   bool get _detailsFromHistory => _history.isNotEmpty;
 
   @override
@@ -1540,7 +1548,7 @@ class DcrrfTabState extends State<DcrrfTab> {
           'If denied, state reason/s or suggestion/s for revision',
           minLines: 2,
           maxLines: null,
-          requiredWhen: () => !_locked && _decision == DcrrfDecision.denied,
+          requiredWhen: () => _canAct && _decision == DcrrfDecision.denied,
         ),
       ],
     );
@@ -1603,9 +1611,11 @@ class DcrrfTabState extends State<DcrrfTab> {
   }
 
   Widget _lockable(Widget child) =>
-      _locked
-          ? Opacity(opacity: 0.5, child: IgnorePointer(child: child))
-          : child;
+      _canAct
+          ? child
+          : ExcludeFocus(
+            child: Opacity(opacity: 0.5, child: IgnorePointer(child: child)),
+          );
 
   @override
   Widget build(BuildContext context) {
@@ -1725,11 +1735,11 @@ class DcrrfTabState extends State<DcrrfTab> {
                       ),
                       _typeBox(),
                     ]),
-                    if (_history.isNotEmpty) ...[
-                      const SizedBox(height: 16),
-                      _label('Previous revisions (from History Log)'),
-                      _historyTable(),
-                    ],
+                    // if (_history.isNotEmpty) ...[
+                    //   const SizedBox(height: 16),
+                    //   _label('Previous revisions (from History Log)'),
+                    //   _historyTable(),
+                    // ],
                     _divider(),
                     _section(
                       '2. DETAILS OF REQUEST',
@@ -1764,13 +1774,14 @@ class DcrrfTabState extends State<DcrrfTab> {
                     _divider(),
                     _section('5. ACTION BY THE DOCUMENTS CONTROL OFFICER'),
                     _lockable(_actionRows()),
-                    if (_locked)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 4),
+                    if (!_canAct)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          'Sections 4 and 5 are for the approver and Documents '
-                          'Control Officer. They unlock once this request is saved.',
-                          style: TextStyle(
+                          _canApprove
+                              ? 'Sections 4 and 5 unlock once this request is saved.'
+                              : 'You do not have permission to edit Sections 4 and 5.',
+                          style: const TextStyle(
                             fontSize: 11,
                             fontStyle: FontStyle.italic,
                             color: Colors.grey,
