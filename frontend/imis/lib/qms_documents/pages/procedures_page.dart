@@ -26,7 +26,6 @@ import 'package:imis/qms_documents/print_preview/qms_template.dart';
 import 'package:dio/dio.dart';
 import 'package:imis/utils/auth_util.dart';
 import 'package:imis/utils/permission_service.dart';
-import 'package:imis/utils/ph_holidays.dart';
 import 'package:imis/widgets/common/show_holiday_date_picker.dart';
 import 'package:imis/widgets/permission/permission_widget.dart';
 import 'package:intl/intl.dart';
@@ -661,7 +660,6 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   Future<void> _save({bool close = false}) async {
     if (_saving) return;
 
-    // pigilan ang autosave at hintayin kung may tumatakbo
     _autoTimer?.cancel();
     while (_autoSaving) {
       await Future.delayed(const Duration(milliseconds: 100));
@@ -751,7 +749,6 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
   Future<void> _submit() async {
     if (_saving) return;
 
-    // pigilan ang autosave at hintayin kung may tumatakbo
     _autoTimer?.cancel();
     while (_autoSaving) {
       await Future.delayed(const Duration(milliseconds: 100));
@@ -1479,13 +1476,13 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
     }
   }
 
-  void _addLogRow() => setState(() {
-    final r = _LogRow();
-    r.code.text = _hdr['docCode']!.text.trim();
-    r.page.text = _hdr['pages']!.text;
-    _logRows.add(r);
-    _logDirty = true;
-  });
+  // void _addLogRow() => setState(() {
+  //   final r = _LogRow();
+  //   r.code.text = _hdr['docCode']!.text.trim();
+  //   r.page.text = _hdr['pages']!.text;
+  //   _logRows.add(r);
+  //   _logDirty = true;
+  // });
 
   void _removeLogRow(int i) {
     setState(() {
@@ -2123,36 +2120,6 @@ class _ProceduresEditorPageState extends State<ProceduresPage> {
         for (final o in _offices)
           OverallDistributionOffice(id: o.id, name: o.name),
       ],
-    );
-  }
-
-  Widget _buildPlaceholderTab(String title) {
-    return _card(
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.table_chart_outlined,
-              size: 40,
-              color: Colors.grey.shade400,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Coming soon',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
