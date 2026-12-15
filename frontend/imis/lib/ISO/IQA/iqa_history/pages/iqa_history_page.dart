@@ -181,7 +181,7 @@ class _IqaHistoryPageState extends State<IqaHistoryPage> {
           'report findings',
         ),
         _tolerate(
-          () => NcarService(dio).getAllNcars(pageSize: 1000),
+          () => NcarService(dio).getEveryNcar(),
           <NonconformingActionReport>[],
           'NCARs',
         ),
