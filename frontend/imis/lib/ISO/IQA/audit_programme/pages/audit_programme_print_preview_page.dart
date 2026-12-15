@@ -41,7 +41,6 @@ const double _kML = 48, _kMR = 48, _kMT = 30, _kMB = 30;
 const double _kBorderW = 0.8;
 const double _kFont = 10.5;
 const double _kTeamFont = 7.5;
-const double _kBannerH = 19.0;
 const double _kLogoBox = 86.0;
 const double _kSideW = 104.0;
 const double _kLabelW = 122.0;
@@ -169,12 +168,14 @@ class _PdfAssets {
     required this.regular,
     required this.bold,
     required this.unicode,
+    required this.boldItalic,
     this.crmc,
     this.iso,
   });
 
   final pw.Font regular;
   final pw.Font bold;
+  final pw.Font boldItalic;
   final bool unicode;
   final pw.MemoryImage? crmc;
   final pw.MemoryImage? iso;
@@ -208,21 +209,6 @@ int _compareClause(String a, String b) {
     }
   }
   return ap.length.compareTo(bp.length);
-}
-
-String _ordSuffix(int n) {
-  final m100 = n % 100;
-  if (m100 >= 11 && m100 <= 13) return 'TH';
-  switch (n % 10) {
-    case 1:
-      return 'ST';
-    case 2:
-      return 'ND';
-    case 3:
-      return 'RD';
-    default:
-      return 'TH';
-  }
 }
 
 /// The server stores UTC but serializes it without a "Z"; read it as UTC.
@@ -582,6 +568,7 @@ Future<_Data> _loadPrintData(int programmeId) async {
 Future<_PdfAssets> _loadAssets() async {
   pw.Font regular;
   pw.Font bold;
+  pw.Font boldItalic;
   var unicode = true;
   try {
     regular = await PdfGoogleFonts.tinosRegular().timeout(
@@ -590,9 +577,13 @@ Future<_PdfAssets> _loadAssets() async {
     bold = await PdfGoogleFonts.tinosBold().timeout(
       const Duration(seconds: 10),
     );
+    boldItalic = await PdfGoogleFonts.tinosBoldItalic().timeout(
+      const Duration(seconds: 10),
+    );
   } catch (_) {
     regular = pw.Font.times();
     bold = pw.Font.timesBold();
+    boldItalic = pw.Font.timesBoldItalic();
     unicode = false;
   }
 
@@ -609,6 +600,7 @@ Future<_PdfAssets> _loadAssets() async {
   return _PdfAssets(
     regular: regular,
     bold: bold,
+    boldItalic: boldItalic,
     unicode: unicode,
     crmc: await logo(_kLogoCrmc),
     iso: await logo(_kLogoIso),
@@ -1017,74 +1009,6 @@ class _ProgrammePdfBuilder {
     );
   }
 
-  // ------------------------------------------------------------- banners ---
-  pw.Widget _banner(
-    pw.Widget child, {
-    bool top = false,
-    double height = _kBannerH,
-  }) {
-    return pw.Container(
-      width: _contentW,
-      height: height,
-      alignment: pw.Alignment.center,
-      decoration: pw.BoxDecoration(
-        border: pw.Border(
-          top: top ? _bs : pw.BorderSide.none,
-          left: _bs,
-          right: _bs,
-          bottom: _bs,
-        ),
-      ),
-      child: child,
-    );
-  }
-
-  pw.Widget _batchBanner(int number, {required bool top}) {
-    return _banner(
-      top: top,
-      height: 21,
-      pw.Row(
-        mainAxisAlignment: pw.MainAxisAlignment.center,
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          _t('$number', bold: true, size: 11),
-          _t(_ordSuffix(number), bold: true, size: 7),
-          _t(' BATCH', bold: true, size: 11),
-        ],
-      ),
-    );
-  }
-
-  /// "DAY n OF DAY total" for audit days; plain "DAY n" for an input-only day.
-  pw.Widget _dayBanner(int day, int total, {bool showTotal = true}) {
-    return _banner(
-      _t(
-        showTotal ? 'DAY $day OF DAY $total' : 'DAY $day',
-        bold: true,
-        size: 11,
-      ),
-    );
-  }
-
-  /// Row for an input-only day (e.g. "Reporting"): just the typed text,
-  /// no date.
-  pw.Widget _closingBanner(String text) {
-    return pw.Container(
-      width: _contentW,
-      alignment: pw.Alignment.center,
-      padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-      decoration: pw.BoxDecoration(
-        border: pw.Border(left: _bs, right: _bs, bottom: _bs),
-      ),
-      child: _t(
-        text.trim().toUpperCase(),
-        bold: true,
-        size: 11,
-        align: pw.TextAlign.center,
-      ),
-    );
-  }
-
   // ---------------------------------------------------------------- rows ---
   List<String> _standardLines(String raw) {
     final tokens = raw
@@ -1107,8 +1031,7 @@ class _ProgrammePdfBuilder {
     return lines;
   }
 
-  pw.Widget _entryRow(_Entry e, _Batch batch) {
-    final date = e.date ?? batch.start?.add(Duration(days: e.dayNumber - 1));
+  pw.Widget _entryRow(_Entry e, DateTime? date) {
     final dateText = date == null ? '' : DateFormat('MMMM d, yyyy').format(date);
 
     final persons = e.persons.isNotEmpty
@@ -1228,38 +1151,66 @@ class _ProgrammePdfBuilder {
     return groups;
   }
 
-  List<pw.Widget> _batchWidgets(_Batch b, {required bool first}) {
+  /// The column heads of the schedule table, as on the standard form.
+  pw.Widget _tableHeader() {
+    pw.Widget cell(String text) => pw.Container(
+          alignment: pw.Alignment.center,
+          padding: const pw.EdgeInsets.fromLTRB(3, 4, 3, 5),
+          child: pw.Text(
+            _s(text),
+            textAlign: pw.TextAlign.center,
+            style: pw.TextStyle(
+              font: assets.boldItalic,
+              fontSize: _kFont,
+              color: PdfColors.black,
+            ),
+          ),
+        );
+    return pw.Table(
+      columnWidths: {
+        for (var i = 0; i < 4; i++) i: pw.FixedColumnWidth(_colW[i]),
+      },
+      border: pw.TableBorder(
+        left: _bs,
+        right: _bs,
+        bottom: _bs,
+        verticalInside: _bs,
+      ),
+      defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
+      children: [
+        pw.TableRow(
+          children: [
+            cell('ORGANIZATIONAL UNIT AND PROCESSES'),
+            cell('STANDARD CHAPTER'),
+            cell('PROPOSED SCHEDULE'),
+            cell('AUDITORS'),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The schedule as one continuous table: every line of every audit, in
+  /// date order, with no batch or day headings (as on the standard form).
+  List<pw.Widget> _scheduleWidgets() {
+    final lines = <MapEntry<DateTime?, _Entry>>[];
+    for (final b in data.batches) {
+      for (final g in _dayGroups(b)) {
+        for (final e in g.rows) {
+          lines.add(MapEntry(g.date ?? e.date, e));
+        }
+      }
+    }
+    if (lines.isEmpty) return const <pw.Widget>[];
+
     final out = <pw.Widget>[];
-    if (!first) out.add(pw.SizedBox(height: 14));
-
-    final groups = _dayGroups(b);
-    if (groups.isEmpty) return out;
-
-    // "DAY n OF DAY total" counts only real audit days, not input-only days.
-    final auditDays = groups.where((g) => !g.textOnly).toList();
-    final total =
-        auditDays.isNotEmpty ? auditDays.last.number : groups.last.number;
-
-    var pendingBatchBanner = true;
-
-    for (final g in groups) {
-      // An input-only day (e.g. Reporting): plain "DAY n" banner, no date.
-      pw.Widget rowFor(_Entry e) =>
-          g.textOnly ? _closingBanner(e.office) : _entryRow(e, b);
-
-      // A group that opens with a batch banner for a non-first batch already
-      // draws its own top edge; every other group needs the page-top rule.
-      final ownTop = pendingBatchBanner && !first;
-      final head = <pw.Widget>[
-        if (pendingBatchBanner) _batchBanner(b.number, top: !first),
-        _dayBanner(g.number, total, showTotal: !g.textOnly),
-        rowFor(g.rows.first),
-      ];
-      pendingBatchBanner = false;
-      out.add(ownTop ? _group(head) : _ruled(_group(head)));
-
-      for (var i = 1; i < g.rows.length; i++) {
-        out.add(_ruled(rowFor(g.rows[i])));
+    for (var i = 0; i < lines.length; i++) {
+      final row = _entryRow(lines[i].value, lines[i].key);
+      if (i == 0) {
+        // The heading never sits alone at the bottom of a page.
+        out.add(_ruled(_group([_tableHeader(), row])));
+      } else {
+        out.add(_ruled(row));
       }
     }
     return out;
@@ -1463,19 +1414,13 @@ class _ProgrammePdfBuilder {
       _labelBox('Scope of Audit:', data.scope),
     ];
 
-    for (var i = 0; i < data.batches.length; i++) {
-      w.addAll(_batchWidgets(data.batches[i], first: i == 0));
-    }
-
-    final hasBatches = data.batches.isNotEmpty;
-    if (hasBatches) w.add(pw.SizedBox(height: 16));
+    w.addAll(_scheduleWidgets());
 
     w.addAll([
       _section(
         'IV.',
         'Audit Criteria',
         _paragraphs(data.criteria),
-        top: hasBatches,
       ),
       _section('V.', 'Audit Methodology', _paragraphs(data.methodology)),
       _section(

@@ -1427,7 +1427,7 @@ class _AuditProgrammePageState extends State<AuditProgrammePage> {
         MotionToast.error(
           toastAlignment: Alignment.topCenter,
           description: Text(
-            'Day $emptyDay: enter its text (e.g. Reporting) or remove the day.',
+            '${_dayDates[emptyDay] == null ? 'A line' : DateFormat('MMMM d, yyyy').format(_dayDates[emptyDay]!)}: enter its text (e.g. Reporting) or remove the date.',
           ),
         ).show(context);
       }
@@ -2359,20 +2359,20 @@ class _AuditPlanEntriesSectionState extends State<AuditPlanEntriesSection> {
   /// day such as Reporting.
   Widget _buildAddDayMenu() {
     return PopupMenuButton<bool>(
-      tooltip: 'Add Day',
+      tooltip: 'Add Date',
       onSelected: widget.onAddDay,
       itemBuilder: (context) => const [
         PopupMenuItem<bool>(
           value: false,
           child: Text(
-            'Day with schedule rows',
+            'Date with schedule rows',
             style: TextStyle(fontSize: 12),
           ),
         ),
         PopupMenuItem<bool>(
           value: true,
           child: Text(
-            'Input-only day (e.g. Reporting)',
+            'Input-only line (e.g. Reporting)',
             style: TextStyle(fontSize: 12),
           ),
         ),
@@ -2389,7 +2389,7 @@ class _AuditPlanEntriesSectionState extends State<AuditPlanEntriesSection> {
             Icon(Icons.calendar_month, size: 16, color: Colors.white),
             SizedBox(width: 6),
             Text(
-              'Add Day',
+              'Add Date',
               style: TextStyle(color: Colors.white, fontSize: 12),
             ),
             Icon(Icons.arrow_drop_down, size: 18, color: Colors.white),
@@ -2537,7 +2537,7 @@ class _AuditPlanEntriesSectionState extends State<AuditPlanEntriesSection> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'DAY $day — ${DateFormat('MMMM d, yyyy').format(date).toUpperCase()}',
+                          DateFormat('MMMM d, yyyy').format(date).toUpperCase(),
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
@@ -2560,7 +2560,7 @@ class _AuditPlanEntriesSectionState extends State<AuditPlanEntriesSection> {
                       size: 18,
                       color: Colors.redAccent,
                     ),
-                    tooltip: 'Remove Day',
+                    tooltip: 'Remove this date',
                     onPressed: () => widget.onRemoveDay(day),
                   ),
               ],
@@ -2597,7 +2597,7 @@ class _AuditPlanEntriesSectionState extends State<AuditPlanEntriesSection> {
                 onPressed: () => widget.onAddRowToDay(day),
                 icon: const Icon(Icons.add, size: 16, color: primaryThemeColor),
                 label: Text(
-                  'Add Row to Day $day',
+                  'Add Row to this date',
                   style: const TextStyle(
                     fontSize: 12,
                     color: primaryThemeColor,
