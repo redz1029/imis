@@ -7,6 +7,7 @@ import 'package:imis/constant/constant.dart';
 import 'package:imis/qms_documents/office_document_distribution/services/office_head_service.dart';
 import 'package:imis/qms_documents/pap_overall_document_distribution/models/overall_document_distribution_list.dart';
 import 'package:imis/qms_documents/pap_overall_document_distribution/models/pap_overall_document_distribution.dart';
+import 'package:imis/qms_documents/print_preview/office_distribution_print_preview.dart';
 import 'package:motion_toast/motion_toast.dart';
 
 class OverallDistributionOffice {
@@ -17,6 +18,7 @@ class OverallDistributionOffice {
 
 class OverallDocumentDistributionTab extends StatefulWidget {
   final int? procedureId;
+  final String formCode;
   final String Function() documentCode;
   final String Function() documentTitle;
   final List<OverallDistributionOffice> offices;
@@ -35,6 +37,7 @@ class OverallDocumentDistributionTab extends StatefulWidget {
     required this.onLoad,
     required this.onSave,
     this.offices = const [],
+    this.formCode = '',
   });
 
   @override
@@ -188,6 +191,33 @@ class OverallDocumentDistributionTabState
       }
     }
     return null;
+  }
+
+  void _printPreview() {
+    String officeName(int? id) {
+      final match = _officeOptions.where((o) => o.id == id);
+      return match.isEmpty ? '' : match.first.name;
+    }
+
+    DistributionPrintPreview.open(
+      DistributionPrintData(
+        documentCode: widget.documentCode(),
+        documentTitle: widget.documentTitle(),
+        formCode: widget.formCode,
+        rows: [
+          for (var i = 0; i < _rows.length; i++)
+            DistributionPrintRow(
+              copyNo: '${i + 1}',
+              office: officeName(_rows[i].officeId),
+              holderName: _holderNames[_rows[i].userId] ?? '',
+              issuanceDate: _rows[i].issuanceDate,
+              issuanceRevision: _rows[i].issuanceRev.text,
+              retrievalDate: _rows[i].retrievalDate,
+              retrievalRevision: _rows[i].retrievalRev.text,
+            ),
+        ],
+      ),
+    );
   }
 
   Future<void> save() async {
@@ -648,6 +678,22 @@ class OverallDocumentDistributionTabState
                 onPressed: _addRow,
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text('Add Copy', style: TextStyle(fontSize: 12)),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: primaryColor,
+                  side: BorderSide(color: primaryColor),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: _officesLoading ? null : _printPreview,
+                icon: const Icon(Icons.print_outlined, size: 18),
+                label: const Text(
+                  'Print Preview',
+                  style: TextStyle(fontSize: 12),
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: primaryColor,
                   side: BorderSide(color: primaryColor),
