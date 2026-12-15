@@ -116,18 +116,12 @@ class _AuditScheduleListPageState extends State<AuditScheduleListPage> {
           .where((s) => IqaPeriod.matches(_range, s.startDate, s.endDate))
           .toList();
 
-  /// One row per audit plan: an audit plan of 2026 has one "Audit Schedule
-  /// 2026" holding the schedule of every office it audits. The rows keep the
-  /// order of the plans.
-  List<_PlanGroup> get _groups {
-    final byPlan = <int, List<AuditSchedules>>{};
-    for (final s in _inRange) {
-      byPlan.putIfAbsent(s.auditPlanId, () => <AuditSchedules>[]).add(s);
-    }
-    return [
-      for (final e in byPlan.entries) _PlanGroup(e.key, e.value),
-    ];
-  }
+  /// One row per office schedule: every office an approved audit plan audits
+  /// is listed here with its own date and status, in the order of the plan.
+  /// The period filter (this year by default) decides which ones show.
+  List<_PlanGroup> get _groups => [
+    for (final s in _inRange) _PlanGroup(s.auditPlanId, [s]),
+  ];
 
   int _countFor(String tab) {
     final groups = _groups;
@@ -238,15 +232,17 @@ class _AuditScheduleListPageState extends State<AuditScheduleListPage> {
     }
   }
 
-  /// Opens the read-only schedule viewer for the plan the schedule belongs
-  /// to, in a modal dialog — same navigation style as
-  /// AuditPlanListPage._openForm.
+  /// Opens the schedule form of the row's office directly, in a modal dialog
+  /// — same navigation style as AuditPlanListPage._openForm.
   Future<void> _openSchedule(_PlanGroup group) async {
     if (group.planId <= 0) return;
     await showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => AuditSchedulePage(auditPlanId: group.planId),
+      builder: (_) => AuditSchedulePage(
+        auditPlanId: group.planId,
+        initialOfficeName: group.schedules.first.officeName,
+      ),
     );
     // A confirmation, rejection or reschedule decision may have been made in
     // the dialog; bring the rows and badges up to date without a spinner.
@@ -704,7 +700,7 @@ class _AuditScheduleListPageState extends State<AuditScheduleListPage> {
   }
 }
 
-/// The schedules of one audit plan: what a row of the list stands for.
+/// What a row of the list stands for: the schedule of one office.
 class _PlanGroup {
   _PlanGroup(this.planId, this.schedules);
 

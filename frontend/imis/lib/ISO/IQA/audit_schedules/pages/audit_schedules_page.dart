@@ -70,7 +70,16 @@ class AuditSchedulePage extends StatefulWidget {
   // No longer used now that this page is a read-only viewer.
   final int? auditScheduleId;
 
-  const AuditSchedulePage({super.key, this.auditPlanId, this.auditScheduleId});
+  /// When set, the schedule form of this office opens right away instead of
+  /// the list of the plan's offices.
+  final String? initialOfficeName;
+
+  const AuditSchedulePage({
+    super.key,
+    this.auditPlanId,
+    this.auditScheduleId,
+    this.initialOfficeName,
+  });
 
   @override
   State<AuditSchedulePage> createState() => _AuditSchedulePageState();
@@ -243,6 +252,21 @@ class _AuditSchedulePageState extends State<AuditSchedulePage> {
       // not theirs and is not listed.
       if (!_isAdmin) {
         _officeGroups.removeWhere((g) => g.schedule == null);
+      }
+
+      // Go straight to the schedule form: the office that was clicked, or the
+      // only office of the plan. Otherwise the offices are listed to pick one.
+      final wanted = widget.initialOfficeName?.trim().toLowerCase();
+      final chosen = wanted == null || wanted.isEmpty
+          ? const <_OfficeGroup>[]
+          : _officeGroups
+              .where((g) => g.officeName.trim().toLowerCase() == wanted)
+              .toList();
+      _openedDirectly = chosen.isNotEmpty;
+      if (chosen.isNotEmpty) {
+        _openOffice(chosen.first);
+      } else if (_officeGroups.length == 1) {
+        _openOffice(_officeGroups.first);
       }
     } catch (e) {
       _errorMessage = 'Error loading Audit Plan schedule: $e';
@@ -1030,17 +1054,25 @@ class _AuditSchedulePageState extends State<AuditSchedulePage> {
   // ===========================================================================
   // Navigation helpers
   // ===========================================================================
+  /// With a single office, or an office opened from the schedule list, there
+  /// is no office list to go back to.
+  bool get _hasOfficeList => _officeGroups.length != 1 && !_openedDirectly;
+
+  /// True once the form of the clicked office was opened without the list.
+  bool _openedDirectly = false;
+
   bool get _canGoBack =>
-      _selectedOffice != null ||
+      (_selectedOffice != null && _hasOfficeList) ||
       (_resolvedAuditPlanId != null && widget.auditPlanId == null);
 
   void _goBack() {
-    if (_selectedOffice != null) {
+    if (_selectedOffice != null && _hasOfficeList) {
       setState(() => _selectedOffice = null);
       return;
     }
     if (_resolvedAuditPlanId != null && widget.auditPlanId == null) {
       setState(() {
+        _selectedOffice = null;
         _resolvedAuditPlanId = null;
         _plan = null;
         _officeGroups = [];
@@ -1315,7 +1347,7 @@ class _AuditSchedulePageState extends State<AuditSchedulePage> {
               onPressed: _goBack,
               icon: const Icon(Icons.arrow_back, color: Colors.white),
               tooltip:
-                  _selectedOffice != null
+                  (_selectedOffice != null && _hasOfficeList)
                       ? 'Back to offices'
                       : 'Back to Audit Plans',
               splashRadius: 20,
