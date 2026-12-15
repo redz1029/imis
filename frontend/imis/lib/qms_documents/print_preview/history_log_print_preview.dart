@@ -212,7 +212,19 @@ class HistoryLogPrintPreview {
   table.log th { font-weight: normal; text-align: center; height: 7mm; vertical-align: middle; }
   table.log tbody tr { height: 38mm; }
   table.log td.c { text-align: center; }
-
+  /* para sa Download PDF lang */
+  body.pdf table.log {
+    border-collapse: separate; border-spacing: 0;
+    border-top: 1px solid #333; border-left: 1px solid #333;
+  }
+  body.pdf table.log th, body.pdf table.log td {
+    border-width: 0 1px 1px 0;
+  }
+  body.pdf .meta u { text-decoration: none; }
+  body.pdf .meta u span {
+    display: inline-block; white-space: pre;
+    padding-bottom: 3px; border-bottom: 1px solid #000;
+  }
   @media print {
     html { background: #fff; }
     .bar { display: none; }
@@ -249,6 +261,19 @@ async function downloadPdf() {
   btn.disabled = true;
   btn.textContent = 'Generating PDF...';
   wrap.style.zoom = 1;
+  document.body.classList.add('pdf');
+
+  var unders = Array.prototype.slice.call(document.querySelectorAll('.meta u'));
+  var originals = unders.map(function (u) { return u.innerHTML; });
+  unders.forEach(function (u) {
+    var words = u.textContent.match(/[^ ]+ */g) || [];
+    u.textContent = '';
+    words.forEach(function (w) {
+      var s = document.createElement('span');
+      s.textContent = w;
+      u.appendChild(s);
+    });
+  });
 
   try {
     var pdf = new window.jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: [210, 297] });
@@ -256,7 +281,7 @@ async function downloadPdf() {
     for (var i = 0; i < pages.length; i++) {
       if (i > 0) pdf.addPage([210, 297], 'p');
       var canvas = await html2canvas(pages[i], {
-        scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false
+        scale: 3, useCORS: true, backgroundColor: '#ffffff', logging: false
       });
       pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 296);
       btn.textContent = 'Generating ' + (i + 1) + '/' + pages.length + '...';
@@ -266,6 +291,8 @@ async function downloadPdf() {
     console.error(e);
     alert('Hindi na-generate ang PDF. Subukan ang Print at piliin ang Save as PDF.');
   } finally {
+    unders.forEach(function (u, i) { u.innerHTML = originals[i]; });
+    document.body.classList.remove('pdf');
     wrap.style.zoom = oldZoom;
     btn.disabled = false;
     btn.textContent = label;
