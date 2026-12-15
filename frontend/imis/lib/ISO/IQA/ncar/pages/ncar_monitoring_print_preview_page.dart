@@ -11,18 +11,19 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
-import 'package:imis/ISO/IQA/ncar/models/ncar_monitoring_log.dart';
+import 'package:imis/ISO/IQA/ncar/models/ncar_attachment.dart';
+import 'package:imis/ISO/IQA/ncar/models/nonconforming_action_report.dart';
 import 'package:imis/ISO/IQA/ncar/services/ncar_service.dart';
 import 'package:imis/ISO/IQA/widgets/iqa_list_toolbar.dart';
 import 'package:imis/constant/constant.dart';
 import 'package:imis/utils/pdf_download.dart';
 
-/// Opens the native print preview of the NCAR Monitoring Log (QP-03-F-09): one
-/// landscape table listing every NCAR with who issued it, who it went to and
-/// when it was verified and validated.
+/// Opens the native print preview of the NCAR Monitoring Report: the monitoring
+/// table (QP-03-F-09) listing every issued NCAR, followed by everything written
+/// on each of those NCARs, with its attached pictures.
 ///
-/// [period] limits the log to the NCARs issued in that period (the NCAR list's
-/// period filter); null prints all of them.
+/// [period] limits the report to the NCARs issued in that period (the NCAR
+/// list's period filter); null prints all of them.
 Future<void> openNcarMonitoringPrintPreview(
   BuildContext context, {
   DateTimeRange? period,
@@ -56,9 +57,17 @@ const int _kMinRows = 8;
 /// Height of one row of the table.
 const double _kRowH = 30;
 
+/// One NCAR of the report: the full record and its attached pictures.
+class NcarReportEntry {
+  const NcarReportEntry(this.ncar, [this.attachments = const []]);
+
+  final NonconformingActionReport ncar;
+  final List<NcarAttachment> attachments;
+}
+
 class _Loaded {
   const _Loaded({
-    required this.logs,
+    required this.entries,
     required this.regular,
     required this.bold,
     required this.unicode,
@@ -67,7 +76,7 @@ class _Loaded {
     this.iso,
   });
 
-  final List<NcarMonitoringLog> logs;
+  final List<NcarReportEntry> entries;
   final DateTimeRange? period;
   final pw.Font regular;
   final pw.Font bold;
@@ -76,24 +85,16 @@ class _Loaded {
   final pw.MemoryImage? iso;
 }
 
-/// The log is read page by page until the server has nothing new to give.
-Future<List<NcarMonitoringLog>> _fetchAllLogs(NcarService service) async {
-  const pageSize = 100;
-  final byId = <int, NcarMonitoringLog>{};
-  for (var page = 1; page <= 100; page++) {
-    final batch = await service.getMonitoringLogs(
-      page: page,
-      pageSize: pageSize,
-    );
-    final before = byId.length;
-    for (final l in batch) {
-      byId[l.id] = l;
-    }
-    // Nothing new: the last page was already read (a server that ignores the
-    // page number, or one that caps the page size, ends up here too).
-    if (batch.isEmpty || byId.length == before) break;
-  }
-  return byId.values.toList();
+/// An NCAR is issued when it is raised; older rows may lack the date.
+DateTime _issued(NonconformingActionReport n) => n.issuedDate ?? n.auditDate;
+
+/// The list leaves out the root causes, the actions and most names, so every
+/// NCAR of the report is read in full, a few at a time.
+Future<NcarReportEntry> _fetchEntry(NcarService service, int id) async {
+  final ncar = await service.getNcarById(id);
+  if (ncar == null) throw Exception('Failed to load one of the NCARs.');
+  final attachments = await service.getAttachments(id);
+  return NcarReportEntry(ncar, attachments);
 }
 
 /// The TUV mark is a 7170 px wide JPEG that is printed about 104 pt wide.
@@ -117,21 +118,31 @@ Future<pw.MemoryImage> _scaledLogo(Uint8List bytes, int width) async {
 DateTime _local(DateTime v) => v.isUtc ? v.toLocal() : v;
 
 Future<_Loaded> _loadAll(DateTimeRange? period) async {
-  final all = await _fetchAllLogs(NcarService(Dio()));
+  final service = NcarService(Dio());
 
   // In the order the NCARs were issued, like the paper log.
-  final logs =
-      all
+  final wanted =
+      (await service.getEveryNcar())
           .where(
-            (l) =>
+            (n) =>
                 period == null ||
-                IqaPeriod.matches(period, _local(l.dateIssued)),
+                IqaPeriod.matches(period, _local(_issued(n))),
           )
           .toList()
         ..sort((a, b) {
-          final c = a.dateIssued.compareTo(b.dateIssued);
-          return c != 0 ? c : a.ncarNo.compareTo(b.ncarNo);
+          final c = _issued(a).compareTo(_issued(b));
+          return c != 0 ? c : a.referenceNumber.compareTo(b.referenceNumber);
         });
+
+  const atOnce = 6;
+  final entries = <NcarReportEntry>[];
+  for (var i = 0; i < wanted.length; i += atOnce) {
+    entries.addAll(
+      await Future.wait([
+        for (final n in wanted.skip(i).take(atOnce)) _fetchEntry(service, n.id),
+      ]),
+    );
+  }
 
   pw.Font regular;
   pw.Font bold;
@@ -166,7 +177,7 @@ Future<_Loaded> _loadAll(DateTimeRange? period) async {
   }
 
   return _Loaded(
-    logs: logs,
+    entries: entries,
     period: period,
     regular: regular,
     bold: bold,
@@ -217,10 +228,10 @@ class _NcarMonitoringPrintPreviewPageState
 
   @override
   Widget build(BuildContext context) {
-    const fileName = 'NCAR_Monitoring_Log.pdf';
+    const fileName = 'NCAR_Monitoring_Report.pdf';
     return Scaffold(
       appBar: AppBar(
-        title: const Text('NCAR Monitoring Log — Print Preview'),
+        title: const Text('NCAR Monitoring Report — Print Preview'),
         backgroundColor: primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -289,17 +300,17 @@ class _NcarMonitoringPrintPreviewPageState
   }
 }
 
-/// Builds the log PDF from already-loaded data (no network, no assets), so the
-/// layout can be exercised in a unit test.
+/// Builds the report PDF from already-loaded data (no network, no assets), so
+/// the layout can be exercised in a unit test.
 @visibleForTesting
 Future<Uint8List> buildNcarMonitoringPdfForTest(
-  List<NcarMonitoringLog> logs,
+  List<NcarReportEntry> entries,
   PdfPageFormat format, {
   DateTimeRange? period,
 }) {
   return _NcarMonitoringPdfBuilder(
     _Loaded(
-      logs: logs,
+      entries: entries,
       period: period,
       regular: pw.Font.times(),
       bold: pw.Font.timesBold(),
@@ -446,7 +457,7 @@ class _NcarMonitoringPdfBuilder {
       child: pw.Center(
         child: pw.Column(
           children: [
-            _t('NCAR MONITORING LOG', bold: true, size: 12),
+            _t('NCAR MONITORING REPORT', bold: true, size: 12),
             if (periodText != null) ...[
               pw.SizedBox(height: 2),
               _t(periodText, size: 9),
@@ -488,38 +499,47 @@ class _NcarMonitoringPdfBuilder {
     children: [for (final h in _heads) _cell(h, bold: true, size: _kHead)],
   );
 
-  pw.TableRow _row(NcarMonitoringLog? l) {
+  String _remarks(NonconformingActionReport n) =>
+      n.isClosed ? 'Closed' : 'Active';
+
+  String _auditee(NonconformingActionReport n) =>
+      n.acknowledgedByAuditeeName ?? n.proposedByAuditeeName ?? '';
+
+  pw.TableRow _row(NonconformingActionReport? n) {
     final cells =
-        l == null
+        n == null
             ? List<String>.filled(_heads.length, '')
             : [
-              l.ncarNo,
-              l.deptSectionUnit,
-              _date(l.dateIssued),
-              l.issuedByName,
-              l.itemNoRelevantStandard,
-              l.auditeeName,
-              _date(l.dateVerified),
-              (l.verifiedByAuditorName ?? '').trim(),
-              _date(l.dateValidated),
-              l.remarks,
+              n.referenceNumber,
+              n.office,
+              _date(_issued(n)),
+              n.issuedByAuditorName ?? '',
+              n.relevantStandard,
+              _auditee(n),
+              _date(n.verifiedDate),
+              n.verifiedByAuditorName ?? '',
+              _date(n.validatedDate),
+              _remarks(n),
             ];
     return pw.TableRow(children: [for (final c in cells) _cell(c.trim())]);
   }
 
   pw.Widget _table() {
     // Blank rows only while every row is short: wrapped rows are taller, and a
-    // blank row must never be what pushes the log onto a second page.
-    final wrapped = d.logs.any(
-      (l) => [
-        l.deptSectionUnit,
-        l.issuedByName,
-        l.auditeeName,
-        l.verifiedByAuditorName ?? '',
+    // blank row must never be what pushes the table onto a second page.
+    final wrapped = d.entries.any(
+      (e) => [
+        e.ncar.office,
+        e.ncar.issuedByAuditorName ?? '',
+        e.ncar.relevantStandard,
+        _auditee(e.ncar),
+        e.ncar.verifiedByAuditorName ?? '',
       ].any((t) => t.length > 28),
     );
     final blanks =
-        (!wrapped && d.logs.length < _kMinRows) ? _kMinRows - d.logs.length : 0;
+        (!wrapped && d.entries.length < _kMinRows)
+            ? _kMinRows - d.entries.length
+            : 0;
     return pw.Table(
       border: pw.TableBorder.all(width: _kBorderW),
       columnWidths: {
@@ -527,22 +547,191 @@ class _NcarMonitoringPdfBuilder {
       },
       children: [
         _head(),
-        for (final l in d.logs) _row(l),
+        for (final e in d.entries) _row(e.ncar),
         for (var i = 0; i < blanks; i++) _row(null),
       ],
+    );
+  }
+
+  // ------------------------------------------------------------- details ----
+  /// Cuts a long text into pieces that each fit on a page: a table breaks
+  /// between its rows only, so one very tall cell could not be printed.
+  List<String> _pieces(String text) {
+    const perLine = 120;
+    const linesPerPiece = 20;
+    final lines = <String>[];
+    for (final paragraph in text.replaceAll('\r', '').split('\n')) {
+      var rest = paragraph;
+      while (rest.length > perLine) {
+        var cut = rest.lastIndexOf(' ', perLine);
+        if (cut <= 0) cut = perLine;
+        lines.add(rest.substring(0, cut));
+        rest = rest.substring(cut).trimLeft();
+      }
+      lines.add(rest);
+    }
+    return [
+      for (var i = 0; i < lines.length; i += linesPerPiece)
+        lines.skip(i).take(linesPerPiece).join('\n'),
+    ];
+  }
+
+  List<pw.TableRow> _field(String label, String? value) {
+    final pieces = _pieces((value ?? '').trim());
+    return [
+      for (var i = 0; i < pieces.length; i++)
+        pw.TableRow(
+          children: [
+            _detailCell(i == 0 ? label : '', bold: true),
+            _detailCell(pieces[i]),
+          ],
+        ),
+    ];
+  }
+
+  pw.Widget _detailCell(String text, {bool bold = false}) => pw.Padding(
+    padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+    child: _t(text, bold: bold),
+  );
+
+  String _numbered(List<String> items) => [
+    for (var i = 0; i < items.length; i++) '${i + 1}. ${items[i]}',
+  ].join('\n');
+
+  /// "Name - date" of a sign-off, empty while the step is not done.
+  String _signed(String? name, DateTime? when) => [
+    (name ?? '').trim(),
+    _date(when),
+  ].where((v) => v.isNotEmpty).join(' - ');
+
+  String _chosen(Map<String, bool> options) =>
+      options.entries.where((o) => o.value).map((o) => o.key).join(', ');
+
+  List<pw.Widget> _details(NcarReportEntry e) {
+    final n = e.ncar;
+    return [
+      pw.NewPage(freeSpace: 110),
+      pw.Padding(
+        padding: const pw.EdgeInsets.only(top: 12, bottom: 4),
+        child: _t(
+          '${n.referenceNumber} - ${n.office} (${_remarks(n)})',
+          bold: true,
+          size: 11,
+        ),
+      ),
+      pw.Table(
+        border: pw.TableBorder.all(width: _kBorderW),
+        columnWidths: const {
+          0: pw.FlexColumnWidth(1),
+          1: pw.FlexColumnWidth(4),
+        },
+        children: [
+          ..._field('Audit date', _date(n.auditDate)),
+          ..._field(
+            'Type of report',
+            _chosen({
+              'Internal Audit': n.isInternalAudit,
+              'External Audit': n.isExternalAudit,
+              'Nonconformity': n.isNonconformity,
+              'Opportunity for Improvement': !n.isNonconformity,
+              'Internal Customer': n.isInternalCustomer,
+              'External Customer': n.isExternalCustomer,
+              'Complaint': n.isComplaint,
+              'Response Rate': n.isResponseRate,
+              'Operations': n.isOperations,
+            }),
+          ),
+          ..._field('Relevant standard', n.relevantStandard),
+          ..._field('Standard requirement', n.standardRequirement),
+          ..._field('Legal or policy reference', n.legalOrPolicyReference),
+          ..._field('Audit findings', n.auditFindings),
+          ..._field(
+            'Issued by',
+            _signed(n.issuedByAuditorName, _issued(n)),
+          ),
+          ..._field(
+            'Acknowledged by',
+            _signed(n.acknowledgedByAuditeeName, n.acknowledgedDate),
+          ),
+          ..._field('Root cause analysis', _numbered(n.rootCauses)),
+          ..._field('Correction', _numbered(n.corrections)),
+          ..._field('Corrective action', _numbered(n.correctiveActions)),
+          ..._field(
+            'Proposed by',
+            _signed(n.proposedByAuditeeName, n.proposedDate),
+          ),
+          ..._field(
+            'Approved by',
+            _signed(n.approvedByHeadName, n.approvedDate),
+          ),
+          ..._field('Verification details', n.verificationDetails),
+          ..._field(
+            'Verified by',
+            _signed(n.verifiedByAuditorName, n.verifiedDate),
+          ),
+          ..._field(
+            'Validated by',
+            _signed(n.validatedByLeadAuditorName, n.validatedDate),
+          ),
+        ],
+      ),
+      if (e.attachments.isNotEmpty) ...[
+        pw.NewPage(freeSpace: 230),
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 6, bottom: 4),
+          child: _t('Attached pictures', bold: true),
+        ),
+        pw.Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [for (final a in e.attachments) _picture(a)],
+        ),
+      ],
+    ];
+  }
+
+  pw.Widget _picture(NcarAttachment a) {
+    pw.ImageProvider? image;
+    try {
+      image = pw.MemoryImage(a.bytes);
+    } catch (_) {
+      image = null;
+    }
+    return pw.SizedBox(
+      width: 250,
+      child: pw.Column(
+        mainAxisSize: pw.MainAxisSize.min,
+        children: [
+          pw.Container(
+            height: 170,
+            alignment: pw.Alignment.center,
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(width: _kBorderW),
+            ),
+            child:
+                image == null
+                    ? _t('The picture cannot be printed.')
+                    : pw.Image(image, fit: pw.BoxFit.contain),
+          ),
+          pw.SizedBox(height: 2),
+          _t(a.caption ?? a.fileName, size: _kSmall),
+        ],
+      ),
     );
   }
 
   // -------------------------------------------------------------- compose --
   pw.Document _compose() {
     final doc = pw.Document(
-      title: 'NCAR Monitoring Log',
+      title: 'NCAR Monitoring Report',
       author: 'Cotabato Regional and Medical Center',
     );
 
     doc.addPage(
       pw.MultiPage(
         pageFormat: format,
+        // The details of many NCARs run past the default limit of 20 pages.
+        maxPages: 2000,
         margin: const pw.EdgeInsets.all(_kMargin),
         footer:
             (ctx) => pw.Row(
@@ -555,7 +744,13 @@ class _NcarMonitoringPdfBuilder {
                 _t(_kFormCode, bold: true, size: _kSmall),
               ],
             ),
-        build: (_) => [_letterhead(), _title(), _table()],
+        build:
+            (_) => [
+              _letterhead(),
+              _title(),
+              _table(),
+              for (final e in d.entries) ..._details(e),
+            ],
       ),
     );
     return doc;

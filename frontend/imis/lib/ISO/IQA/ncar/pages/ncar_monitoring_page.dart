@@ -67,7 +67,7 @@ class _NcarMonitoringPageState extends State<NcarMonitoringPage> {
           children: [
             buildPageHeader(
               isMobile: isMobile,
-              title: 'NCAR Monitoring Log (QP-03-F-09)',
+              title: 'NCAR Monitoring Report (QP-03-F-09)',
               totalCount: _logs.length,
               itemLabel: 'log',
               icon: Icons.track_changes_outlined,

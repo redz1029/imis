@@ -39,6 +39,37 @@ class NcarService {
     }
   }
 
+  /// Every NCAR, page by page (without the root causes and actions: read each
+  /// one with [getNcarById] for those). Throws when a page cannot be read, so a
+  /// report is never silently printed blank or cut short.
+  Future<List<NonconformingActionReport>> getEveryNcar() async {
+    const pageSize = 100;
+    final byId = <int, NonconformingActionReport>{};
+    for (var page = 1; page <= 100; page++) {
+      final response = await AuthenticatedRequest.get(
+        dio,
+        '${ApiEndpoint().ncar}/page?page=$page&pageSize=$pageSize',
+      );
+      if (response.statusCode != 200) {
+        throw Exception('Failed to load the NCARs (${response.statusCode}).');
+      }
+      // The server answers with an empty body when there are no NCARs at all.
+      final data = response.data;
+      final items =
+          data is Map ? data['items'] : (data is List ? data : null);
+      if (items is! List || items.isEmpty) break;
+
+      final before = byId.length;
+      for (final e in items) {
+        final n = NonconformingActionReport.fromJson(e as Map<String, dynamic>);
+        byId[n.id] = n;
+      }
+      // Nothing new: the last page was already read.
+      if (byId.length == before) break;
+    }
+    return byId.values.toList();
+  }
+
   Future<NonconformingActionReport?> getNcarById(int id) async {
     final url = '${ApiEndpoint().ncar}/$id';
     try {
