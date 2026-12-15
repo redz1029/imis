@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:motion_toast/motion_toast.dart';
-import 'package:imis/ISO/IQA/ncar/dialogs/ncar_attachments_dialog.dart';
 import 'package:imis/ISO/IQA/ncar/models/nonconforming_action_report.dart';
 import 'package:imis/ISO/IQA/ncar/pages/ncar_form_page.dart';
 import 'package:imis/ISO/IQA/ncar/pages/ncar_monitoring_print_preview_page.dart';
@@ -59,7 +58,7 @@ class _NcarListPageState extends State<NcarListPage> {
     try {
       isAdmin = await AuthUtil.isCurrentUserAdmin();
       // One audit can raise many NCARs (one per non-conforming clause).
-      final ncars = await _service.getAllNcars(pageSize: 500);
+      final ncars = await _service.getEveryNcar();
       if (mounted) {
         setState(() {
           _allNcars = ncars;
@@ -281,7 +280,7 @@ class _NcarListPageState extends State<NcarListPage> {
                 ),
                 icon: const Icon(Icons.print_outlined, color: Colors.white),
                 label: const Text(
-                  'Monitoring Log',
+                  'Monitoring Report',
                   style: TextStyle(color: Colors.white),
                 ),
               ),
@@ -419,19 +418,6 @@ class _NcarListPageState extends State<NcarListPage> {
                                       spacing: 8,
                                       runSpacing: 8,
                                       children: [
-                                        OutlinedButton.icon(
-                                          onPressed: () => showNcarAttachmentsDialog(
-                                            context,
-                                            service: _service,
-                                            ncar: n,
-                                            canEdit:
-                                                !n.isClosed &&
-                                                (_can(AppPermissions.editNonconformingActionReport) ||
-                                                    _can(AppPermissions.nonconformingActionReportRespond)),
-                                          ),
-                                          icon: const Icon(Icons.photo_library_outlined, size: 16),
-                                          label: const Text('Pictures'),
-                                        ),
                                         OutlinedButton.icon(
                                           onPressed: () => ApprovalHistoryDialog.showLoaded(
                                             context,

@@ -7,23 +7,12 @@ import 'package:imis/ISO/IQA/ncar/models/nonconforming_action_report.dart';
 import 'package:imis/ISO/IQA/ncar/services/ncar_service.dart';
 import 'package:imis/constant/constant.dart';
 
-/// Manages the pictures attached to an NCAR as proof the nonconformity was
-/// resolved. They are printed on the second page of the NCAR form.
-Future<void> showNcarAttachmentsDialog(
-  BuildContext context, {
-  required NcarService service,
-  required NonconformingActionReport ncar,
-  required bool canEdit,
-}) {
-  return showDialog<void>(
-    context: context,
-    builder: (_) =>
-        _NcarAttachmentsDialog(service: service, ncar: ncar, canEdit: canEdit),
-  );
-}
-
-class _NcarAttachmentsDialog extends StatefulWidget {
-  const _NcarAttachmentsDialog({
+/// The pictures attached to an NCAR as proof the nonconformity was resolved,
+/// shown under CORRECTIVE in the NCAR form. They are printed on the second
+/// page of the NCAR form. Adding or removing one is saved straight away.
+class NcarPicturesSection extends StatefulWidget {
+  const NcarPicturesSection({
+    super.key,
     required this.service,
     required this.ncar,
     required this.canEdit,
@@ -34,10 +23,10 @@ class _NcarAttachmentsDialog extends StatefulWidget {
   final bool canEdit;
 
   @override
-  State<_NcarAttachmentsDialog> createState() => _NcarAttachmentsDialogState();
+  State<NcarPicturesSection> createState() => _NcarPicturesSectionState();
 }
 
-class _NcarAttachmentsDialogState extends State<_NcarAttachmentsDialog> {
+class _NcarPicturesSectionState extends State<NcarPicturesSection> {
   static const int _maxBytes = 5 * 1024 * 1024;
   static const int _maxPictures = 10;
 
@@ -163,99 +152,145 @@ class _NcarAttachmentsDialogState extends State<_NcarAttachmentsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final ref = widget.ncar.referenceNumber.isNotEmpty
-        ? widget.ncar.referenceNumber
-        : 'NCAR #${widget.ncar.id}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'PICTURES',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: primaryColor,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Pictures showing the nonconformity was resolved. They print on '
+          'page 2 of the NCAR form (PNG or JPEG, up to 5 MB each).',
+          style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+        ),
+        const SizedBox(height: 8),
+        if (widget.canEdit) ...[
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _caption,
+                  enabled: !_busy,
+                  decoration: const InputDecoration(
+                    labelText: 'Caption for the next picture (optional)',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(backgroundColor: primaryColor),
+                onPressed: _busy ? null : _add,
+                icon: const Icon(
+                  Icons.add_photo_alternate_outlined,
+                  size: 18,
+                  color: Colors.white,
+                ),
+                label: const Text(
+                  'Add picture',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (_busy) const LinearProgressIndicator(color: primaryColor),
+        if (_loading)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator(color: primaryColor)),
+          )
+        else if (_error != null)
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(_error!, style: const TextStyle(color: Colors.red)),
+          )
+        else if (_items.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              'No pictures attached.',
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+            ),
+          )
+        else
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [for (final a in _items) _tile(a)],
+          ),
+      ],
+    );
+  }
 
-    return AlertDialog(
-      title: Text('Pictures - $ref'),
-      content: SizedBox(
-        width: 560,
+  /// Full-size view of one picture (pinch / scroll to zoom).
+  void _view(NcarAttachment a) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog(
+        insetPadding: const EdgeInsets.all(24),
+        clipBehavior: Clip.antiAlias,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Pictures showing the nonconformity was resolved. They print on '
-              'page 2 of the NCAR form (PNG or JPEG, up to 5 MB each).',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
-            ),
-            const SizedBox(height: 12),
-            if (widget.canEdit) ...[
-              Row(
+            Container(
+              color: primaryColor,
+              padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+              child: Row(
                 children: [
                   Expanded(
-                    child: TextField(
-                      controller: _caption,
-                      enabled: !_busy,
-                      decoration: const InputDecoration(
-                        labelText: 'Caption for the next picture (optional)',
-                        border: OutlineInputBorder(),
-                        isDense: true,
+                    child: Text(
+                      a.caption ?? a.fileName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryColor,
-                    ),
-                    onPressed: _busy ? null : _add,
-                    icon: const Icon(
-                      Icons.add_photo_alternate_outlined,
-                      size: 18,
-                      color: Colors.white,
-                    ),
-                    label: const Text(
-                      'Add picture',
-                      style: TextStyle(color: Colors.white),
-                    ),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.pop(ctx),
+                    icon: const Icon(Icons.close, color: Colors.white),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-            ],
-            if (_busy) const LinearProgressIndicator(color: primaryColor),
+            ),
             Flexible(
-              child: _loading
-                  ? const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(
-                        child: CircularProgressIndicator(color: primaryColor),
+              child: Container(
+                color: Colors.black,
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(ctx).size.height * .8,
+                ),
+                child: InteractiveViewer(
+                  maxScale: 6,
+                  child: Image.memory(
+                    a.bytes,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Center(
+                      child: Icon(
+                        Icons.broken_image_outlined,
+                        color: Colors.white,
+                        size: 48,
                       ),
-                    )
-                  : _error != null
-                      ? Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(
-                            _error!,
-                            style: const TextStyle(color: Colors.red),
-                          ),
-                        )
-                      : _items.isEmpty
-                          ? const Padding(
-                              padding: EdgeInsets.all(24),
-                              child: Center(child: Text('No pictures attached.')),
-                            )
-                          : SingleChildScrollView(
-                              child: Wrap(
-                                spacing: 10,
-                                runSpacing: 10,
-                                children: [
-                                  for (final a in _items) _tile(a),
-                                ],
-                              ),
-                            ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
-        ),
-      ],
     );
   }
 
@@ -268,13 +303,19 @@ class _NcarAttachmentsDialogState extends State<_NcarAttachmentsDialog> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: 120,
-              child: Image.memory(
-                a.bytes,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
-                    const Center(child: Icon(Icons.broken_image_outlined)),
+            InkWell(
+              onTap: () => _view(a),
+              child: Tooltip(
+                message: 'Click to view',
+                child: SizedBox(
+                  height: 120,
+                  child: Image.memory(
+                    a.bytes,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) =>
+                        const Center(child: Icon(Icons.broken_image_outlined)),
+                  ),
+                ),
               ),
             ),
             Padding(

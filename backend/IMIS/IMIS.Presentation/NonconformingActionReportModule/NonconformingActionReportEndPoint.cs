@@ -150,9 +150,11 @@ namespace IMIS.Presentation.NonconformingActionReportModule
                 return Results.Ok(result);
             })
             .WithTags(_ncarTag)
+            // Pictures change as soon as one is added or removed: never serve a cached list.
+            .WithMetadata(new OutputCacheAttribute { NoStore = true })
             .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _permission.View));
 
-            app.MapPost("/{id:long}/attachments", async (long id, HttpRequest request, INonconformingActionReportService service, CancellationToken cancellationToken) =>
+            app.MapPost("/{id:long}/attachments", async (long id, HttpRequest request, INonconformingActionReportService service, IOutputCacheStore cache, CancellationToken cancellationToken) =>
             {
                 if (!request.HasFormContentType)
                     return Results.BadRequest("Send the picture as multipart form data.");
@@ -175,6 +177,8 @@ namespace IMIS.Presentation.NonconformingActionReportModule
                 if (attachment == null)
                     return Results.BadRequest(error ?? "The picture could not be attached.");
 
+                await cache.EvictByTagAsync(_ncarTag, cancellationToken);
+
                 return Results.Ok(attachment);
             })
             .WithTags(_ncarTag)
@@ -183,9 +187,10 @@ namespace IMIS.Presentation.NonconformingActionReportModule
                 ctx.User.HasClaim(PermissionClaimType.Claim, _permission.Edit) ||
                 ctx.User.HasClaim(PermissionClaimType.Claim, _workflowPermission.CanRespond)));
 
-            app.MapDelete("/{id:long}/attachments/{attachmentId:long}", async (long id, long attachmentId, INonconformingActionReportService service, CancellationToken cancellationToken) =>
+            app.MapDelete("/{id:long}/attachments/{attachmentId:long}", async (long id, long attachmentId, INonconformingActionReportService service, IOutputCacheStore cache, CancellationToken cancellationToken) =>
             {
                 var success = await service.DeleteAttachmentAsync(id, attachmentId, cancellationToken).ConfigureAwait(false);
+                await cache.EvictByTagAsync(_ncarTag, cancellationToken);
                 return success ? Results.Ok(new { Message = "Deleted Successfully" }) : Results.NotFound();
             })
             .WithTags(_ncarTag)

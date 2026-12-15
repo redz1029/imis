@@ -872,6 +872,18 @@ class _NcarFormPageState extends State<NcarFormPage> {
             controllers: _correctives,
             enabled: enabled,
           ),
+          _gap(12),
+          NcarPicturesSection(
+            service: _service,
+            ncar: n,
+            // Same rule as the server: Edit (the auditor who issued it) or
+            // Respond (the office).
+            canEdit:
+                !n.isClosed &&
+                (_can(AppPermissions.editNonconformingActionReport) ||
+                    _can(AppPermissions.nonconformingActionReportRespond)),
+          ),
+          _gap(8),
           _signed('Prepared by (Auditee):', _responded ? n.proposedByAuditeeName : null, n.proposedDate),
           if (enabled)
             _saveButton(
@@ -888,7 +900,7 @@ class _NcarFormPageState extends State<NcarFormPage> {
     title: '4. APPROVAL OF THE PROPOSED ACTIONS',
     side: 'DEPARTMENT / SECTION HEAD',
     note: _canApprove
-        ? 'Approving puts the NCAR on the monitoring log and locks the response.'
+        ? 'Approving locks the response.'
         : !_responded
         ? 'Open once the audited office has submitted its response.'
         : null,
@@ -1086,22 +1098,6 @@ class _NcarFormPageState extends State<NcarFormPage> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      if (n != null)
-                        OutlinedButton.icon(
-                          onPressed: () => showNcarAttachmentsDialog(
-                            context,
-                            service: _service,
-                            ncar: n,
-                            // Same rule as the server: Edit (the auditor who
-                            // issued it) or Respond (the office).
-                            canEdit:
-                                !n.isClosed &&
-                                (_can(AppPermissions.editNonconformingActionReport) ||
-                                    _can(AppPermissions.nonconformingActionReportRespond)),
-                          ),
-                          icon: const Icon(Icons.photo_library_outlined, size: 16),
-                          label: const Text('Pictures'),
-                        ),
                       if (n != null)
                         OutlinedButton.icon(
                           onPressed: () => ApprovalHistoryDialog.showLoaded(
