@@ -51,10 +51,10 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
             return true;
         }
-      
-        public async Task<DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long>> GetFilteredAsync(PolicyAndProcedureFilter filter, string roleId, CancellationToken cancellationToken)
+        
+        public async Task<PolicyAndProcedureDtoPageList> GetFilteredAsync(PolicyAndProcedureFilter filter, string roleId, CancellationToken cancellationToken)
         {
-            DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long> Empty() => DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long>.Create(new List<PolicyAndProcedure>(), filter.page, filter.pageSize, 0);
+            PolicyAndProcedureDtoPageList Empty() => PolicyAndProcedureDtoPageList.Create(new List<PolicyAndProcedure>(), filter.page, filter.pageSize, 0, 0, 0, 0);
 
             var currentUser = await GetCurrentUserAsync();
 
@@ -171,13 +171,18 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                 .ToList();
 
             var totalCount = sorted.Count;
+            var totalCountMasterList = sorted.Count(p => p.IsMasterCopy == true);
+            var isDraftTotal = sorted.Count(p => IsDraftPap(p));
+            var forApprovalTotal = nextForMe.Count;
 
             var pageEntities = sorted
                 .Skip((filter.page - 1) * filter.pageSize)
                 .Take(filter.pageSize)
                 .ToList();
 
-            var result = DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long>.Create(pageEntities, filter.page, filter.pageSize, totalCount);
+            var result = PolicyAndProcedureDtoPageList.Create(
+                pageEntities, filter.page, filter.pageSize,
+                totalCount, totalCountMasterList, isDraftTotal, forApprovalTotal);
 
             var byId = pageEntities.ToDictionary(e => e.Id);
 
@@ -198,6 +203,8 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
             return result;
         }
+
+        private static bool IsDraftPap(PolicyAndProcedure pap) => pap.PAPSignatories == null || !pap.PAPSignatories.Any(s => !s.IsDeleted);
 
 
         private async Task<User?> GetCurrentUserAsync()

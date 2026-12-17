@@ -43,7 +43,7 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
             return ids.ToHashSet();
         }
-
+        
         public async Task<List<PolicyAndProcedure>> GetFilteredCandidatesAsync(PolicyAndProcedureFilter filter, string userId, bool viewAll, bool includeChildOffices, CancellationToken cancellationToken)
         {
             IQueryable<PolicyAndProcedure> query = _entities

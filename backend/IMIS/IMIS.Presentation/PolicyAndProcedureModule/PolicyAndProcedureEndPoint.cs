@@ -55,9 +55,10 @@ namespace IMIS.Presentation.PolicyAndProcedureModule
             })
             .WithTags(_policyAndProcedureEndPoint)
             .RequireAuthorization(e => e.RequireClaim(PermissionClaimType.Claim, _policyAndProcedurePermission.Delete));
-        
-            app.MapGet("/filter", async ([AsParameters] PolicyAndProcedureFilter filter, string roleId,
-                IPolicyAndProcedureService service, CancellationToken cancellationToken) =>
+
+          
+
+            app.MapGet("/filter", async ([AsParameters] PolicyAndProcedureFilter filter, string roleId, IPolicyAndProcedureService service, CancellationToken cancellationToken) =>
             {
                 var result = await service.GetFilteredAsync(filter, roleId, cancellationToken);
                 return Results.Ok(result);

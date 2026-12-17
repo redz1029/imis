@@ -12,7 +12,7 @@ namespace IMIS.Application.PolicyAndProcedureModule
         public Task<DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long>> GetPaginatedAsync(int page, int pageSize, CancellationToken cancellationToken);
         Task<PolicyAndProcedureDto> SubmitAsync(PolicyAndProcedureDto dto, string userId, CancellationToken cancellationToken);
         Task<PolicyAndProcedureDto> DraftAsync(PolicyAndProcedureDto dto, string userId, CancellationToken cancellationToken);
-        Task<DtoPageList<PolicyAndProcedureDto, PolicyAndProcedure, long>> GetFilteredAsync(PolicyAndProcedureFilter filter, string roleId, CancellationToken cancellationToken);
+        Task<PolicyAndProcedureDtoPageList> GetFilteredAsync(PolicyAndProcedureFilter filter, string roleId, CancellationToken cancellationToken);
     }
 }
  
