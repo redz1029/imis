@@ -51,10 +51,11 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
             return true;
         }
-      
+        
         public async Task<PolicyAndProcedureDtoPageList> GetFilteredAsync(PolicyAndProcedureFilter filter, string roleId, CancellationToken cancellationToken)
         {
-            PolicyAndProcedureDtoPageList Empty() => PolicyAndProcedureDtoPageList.Create(new List<PolicyAndProcedureDto>(), filter.page, filter.pageSize, 0, 0, 0, 0);
+            PolicyAndProcedureDtoPageList Empty() =>
+                PolicyAndProcedureDtoPageList.Create(new List<PolicyAndProcedureDto>(), filter.page, filter.pageSize, 0, 0, 0, 0);
 
             var currentUser = await GetCurrentUserAsync();
 
@@ -170,7 +171,6 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                 .ThenByDescending(p => p.Id)
                 .ToList();
 
-            
             var allDtos = new List<PolicyAndProcedureDto>(sorted.Count);
 
             foreach (var entity in sorted)
@@ -192,7 +192,7 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
             var totalCount = allDtos.Count;
             var totalCountMasterList = allDtos.Count(d => d.IsMasterCopy == true);
             var isDraftTotal = allDtos.Count(d => d.IsDraft);
-            var forApprovalTotal = allDtos.Count(d => !d.IsDraft);  
+            var forApprovalTotal = allDtos.Count(d => !d.IsDraft && d.IsMasterCopy != true);
 
             var pageDtos = allDtos
                 .Skip((filter.page - 1) * filter.pageSize)
