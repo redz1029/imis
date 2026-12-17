@@ -17,6 +17,7 @@ import 'package:imis/ISO/IQA/audit_standard/pages/audit_standard_page.dart';
 import 'package:imis/ISO/IQA/iqa_signatory/pages/iqa_signatory_template_page.dart';
 import 'package:imis/ISO/IQA/iso_standard/page/iso_standard_page.dart';
 import 'package:imis/ISO/IQA/ncar/pages/ncar_list_page.dart';
+import 'package:imis/ISO/IQA/widgets/iqa_page_permissions.dart';
 import 'package:imis/ISO/IQA/notifications/models/iqa_notification.dart';
 import 'package:imis/ISO/IQA/notifications/services/iqa_notification_service.dart';
 import 'package:imis/announcements/models/announcement.dart';
@@ -469,6 +470,10 @@ class SidebarState extends State<Sidebar> {
         return AppPermissions.viewAuditReport;
       case 5:
         return AppPermissions.viewNonconformingActionReport;
+      case 6:
+        return IqaPagePermissions.viewClauseLibrary;
+      case 7:
+        return IqaPagePermissions.viewIqaHistory;
     }
     return null;
   }
@@ -1623,8 +1628,18 @@ class SidebarState extends State<Sidebar> {
             viewPerm: AppPermissions.viewNonconformingActionReport,
             permLabel: 'NCAR',
           ),
-          NavChild('Clause Library', 6),
-          NavChild('IQA History', 7),
+          NavChild(
+            'Clause Library',
+            6,
+            viewPerm: IqaPagePermissions.viewClauseLibrary,
+            prefixTitle: false,
+          ),
+          NavChild(
+            'IQA History',
+            7,
+            viewPerm: IqaPagePermissions.viewIqaHistory,
+            prefixTitle: false,
+          ),
         ],
       ),
       NavGroup(

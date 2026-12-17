@@ -16,6 +16,7 @@ using IMIS.Application.CalendarActivityModule;
 using IMIS.Application.ImpactStrategicGoalScoreCardModule;
 using IMIS.Application.ImpactStrategicGoalScoreCardPeriodModule;
 using IMIS.Application.ISATModule;
+using IMIS.Application.IqaPagesModule;
 using IMIS.Application.IsoStandardModule;
 using IMIS.Application.KraRoadmapAccomplishmentModule;
 using IMIS.Application.KraRoadmapKpiAccomplishmentModule;
@@ -1019,6 +1020,30 @@ namespace IMIS.Infrastructure.Auths
             await PermissionSeeder.SeedViewOnlyPermissionForRole<LeadAuditor, IdentityRole>(_roleManager, iqaLookups);
             await PermissionSeeder.SeedViewOnlyPermissionForRole<AuditorTeamLeader, IdentityRole>(_roleManager, iqaLookups);
             await PermissionSeeder.SeedViewOnlyPermissionForRole<DepartmentHead, IdentityRole>(_roleManager, iqaLookups);
+
+            // The Clause Library and IQA History pages show only to the roles that
+            // hold their View permission: the IQA roles get it here, any other
+            // role (the PGS roles) gets it only when it is switched on in Roles.
+            var iqaPages = new BaseOperationPermission[]
+            {
+                new ClauseLibraryPermission(),
+                new IqaHistoryPermission()
+            };
+            var iqaPageValues = iqaPages.Select(p => p.View).ToArray();
+            await PermissionSeeder.SeedViewOnlyPermissionForRole<QMR, IdentityRole>(_roleManager, iqaPages);
+            await PermissionSeeder.SeedViewOnlyPermissionForRole<QMS, IdentityRole>(_roleManager, iqaPages);
+            await PermissionSeeder.SeedViewOnlyPermissionForRole<LeadAuditor, IdentityRole>(_roleManager, iqaPages);
+            await PermissionSeeder.SeedViewOnlyPermissionForRole<AuditorTeamLeader, IdentityRole>(_roleManager, iqaPages);
+            await PermissionSeeder.SeedViewOnlyPermissionForRole<DepartmentHead, IdentityRole>(_roleManager, iqaPages);
+            await PermissionSeeder.SeedViewOnlyPermissionForRole<PgsAuditorRole, IdentityRole>(_roleManager, iqaPages);
+            foreach (var roleName in new[]
+            {
+                new QMR().Name!, new QMS().Name!, new LeadAuditor().Name!,
+                new AuditorTeamLeader().Name!, new DepartmentHead().Name!, new PgsAuditorRole().Name!
+            })
+            {
+                await GrantRoleUserClaimsAsync(roleName, iqaPageValues);
+            }
 
             // The menu reads each user's own claims, not the role's pool. Give
             // every Auditor Team Leader the permissions of the role so the ISO
