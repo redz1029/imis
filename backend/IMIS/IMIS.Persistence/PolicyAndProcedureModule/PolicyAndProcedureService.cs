@@ -51,10 +51,10 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
             return true;
         }
-        
+      
         public async Task<PolicyAndProcedureDtoPageList> GetFilteredAsync(PolicyAndProcedureFilter filter, string roleId, CancellationToken cancellationToken)
         {
-            PolicyAndProcedureDtoPageList Empty() => PolicyAndProcedureDtoPageList.Create(new List<PolicyAndProcedure>(), filter.page, filter.pageSize, 0, 0, 0, 0);
+            PolicyAndProcedureDtoPageList Empty() => PolicyAndProcedureDtoPageList.Create(new List<PolicyAndProcedureDto>(), filter.page, filter.pageSize, 0, 0, 0, 0);
 
             var currentUser = await GetCurrentUserAsync();
 
@@ -170,43 +170,39 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                 .ThenByDescending(p => p.Id)
                 .ToList();
 
-            var totalCount = sorted.Count;
-            var totalCountMasterList = sorted.Count(p => p.IsMasterCopy == true);
-            var isDraftTotal = sorted.Count(p => IsDraftPap(p));
-            var forApprovalTotal = nextForMe.Count;
+            
+            var allDtos = new List<PolicyAndProcedureDto>(sorted.Count);
 
-            var pageEntities = sorted
+            foreach (var entity in sorted)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var dto = new PolicyAndProcedureDto(entity);
+
+                await ApplySignatoriesAsync(dto, entity, cancellationToken);
+
+                dto.ForSignature = dto.PAPSignatories?.Any(s =>
+                        s.SignatoryId == uid &&
+                        s.IsNextStatus &&
+                        s.Status == PolicyAndProcedureStatus.Pending) ?? false;
+
+                allDtos.Add(dto);
+            }
+
+            var totalCount = allDtos.Count;
+            var totalCountMasterList = allDtos.Count(d => d.IsMasterCopy == true);
+            var isDraftTotal = allDtos.Count(d => d.IsDraft);
+            var forApprovalTotal = allDtos.Count(d => !d.IsDraft);  
+
+            var pageDtos = allDtos
                 .Skip((filter.page - 1) * filter.pageSize)
                 .Take(filter.pageSize)
                 .ToList();
 
-            var result = PolicyAndProcedureDtoPageList.Create(
-                pageEntities, filter.page, filter.pageSize,
+            return PolicyAndProcedureDtoPageList.Create(
+                pageDtos, filter.page, filter.pageSize,
                 totalCount, totalCountMasterList, isDraftTotal, forApprovalTotal);
-
-            var byId = pageEntities.ToDictionary(e => e.Id);
-
-            foreach (var item in result.Items)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                if (!byId.TryGetValue(item.Id, out var entity))
-                    continue;
-
-                await ApplySignatoriesAsync(item, entity, cancellationToken);
-
-                item.ForSignature = item.PAPSignatories?.Any(s =>
-                        s.SignatoryId == uid &&
-                        s.IsNextStatus &&
-                        s.Status == PolicyAndProcedureStatus.Pending) ?? false;
-            }
-
-            return result;
         }
-
-        private static bool IsDraftPap(PolicyAndProcedure pap) => pap.PAPSignatories == null || !pap.PAPSignatories.Any(s => !s.IsDeleted);
-
-
         private async Task<User?> GetCurrentUserAsync()
         {
             var currentUserService = CurrentUserHelper<User>.GetCurrentUserService();

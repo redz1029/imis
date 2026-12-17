@@ -13,7 +13,7 @@ namespace IMIS.Application.PolicyAndProcedureModule
         private PolicyAndProcedureDtoPageList() { }
 
         public static PolicyAndProcedureDtoPageList Create(
-            List<PolicyAndProcedure> entities,
+            List<PolicyAndProcedureDto> items,
             int page,
             int pageSize,
             int totalCount,
@@ -23,7 +23,7 @@ namespace IMIS.Application.PolicyAndProcedureModule
         {
             return new PolicyAndProcedureDtoPageList
             {
-                Items = entities.Select(e => new PolicyAndProcedureDto(e)).ToList(),
+                Items = items,
                 Page = page,
                 PageSize = pageSize,
                 TotalCount = totalCount,
