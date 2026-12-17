@@ -39,9 +39,6 @@ const double _kSmall = 8;
 const double _kPad = 4;
 const double _kSealBox = 86;
 
-/// Height of one picture frame; two columns x two rows fill an attachment page.
-const double _kPictureH = 300;
-
 class _Loaded {
   const _Loaded({
     required this.ncar,
@@ -155,8 +152,8 @@ class _NcarPrintPreviewPageState extends State<NcarPrintPreviewPage> {
     }
   }
 
-  Future<Uint8List> _buildPdf(PdfPageFormat format) =>
-      _NcarPdfBuilder(_data!, format).build();
+  Future<Uint8List> _buildPdf(PdfPageFormat _) =>
+      _NcarPdfBuilder(_data!, PdfPageFormat.a4).build();
 
   @override
   Widget build(BuildContext context) {
@@ -201,14 +198,13 @@ class _NcarPrintPreviewPageState extends State<NcarPrintPreviewPage> {
                 )
               : PdfPreview(
                   build: _buildPdf,
+                  // The NCAR is printed on A4 only.
                   initialPageFormat: PdfPageFormat.a4,
                   pageFormats: const <String, PdfPageFormat>{
                     'A4': PdfPageFormat.a4,
-                    'Letter': PdfPageFormat.letter,
-                    'Legal': PdfPageFormat.legal,
                   },
                   canChangeOrientation: false,
-                  canChangePageFormat: true,
+                  canChangePageFormat: false,
                   canDebug: false,
                   maxPageWidth: 760,
                   pdfFileName: 'NCAR_${ref.isEmpty ? widget.ncarId : ref}.pdf',
@@ -762,28 +758,31 @@ class _NcarPdfBuilder {
   }
 
   // ---------------------------------------------------------- attachments --
-  pw.Widget _picture(NcarAttachment a, int number, double width) {
+  /// The frame of one picture. It takes all the room the page has left, and the
+  /// picture is scaled to fit it whole, whatever its shape.
+  pw.Widget _picture(NcarAttachment a, int number) {
     pw.Widget image;
     try {
-      image = pw.Image(pw.MemoryImage(a.bytes), fit: pw.BoxFit.contain);
+      image = pw.Image(
+        pw.MemoryImage(a.bytes),
+        fit: pw.BoxFit.contain,
+        alignment: pw.Alignment.center,
+      );
     } catch (_) {
       image = pw.Center(child: _t('Picture could not be displayed', size: _kSmall));
     }
-    final caption = a.caption ?? 'Picture $number';
+    final caption = (a.caption ?? '').trim().isEmpty ? 'Picture $number' : a.caption!.trim();
     return pw.Container(
-      width: width,
+      // The frame spans the whole width of the page; the picture is centred in it.
+      width: double.infinity,
       padding: const pw.EdgeInsets.all(6),
       decoration: pw.BoxDecoration(border: pw.Border.all(width: _kBorderW)),
       child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
-          pw.SizedBox(
-            height: _kPictureH,
-            width: width - 12,
-            child: pw.Center(child: image),
-          ),
+          pw.Expanded(child: pw.Center(child: image)),
           pw.SizedBox(height: 4),
-          _t(caption, size: 9),
+          _t(caption, size: 9, align: pw.TextAlign.center),
         ],
       ),
     );
@@ -796,7 +795,6 @@ class _NcarPdfBuilder {
       author: 'Cotabato Regional and Medical Center',
     );
 
-    final contentW = format.width - 2 * _kMargin;
     pw.Widget footer(pw.Context ctx) => ctx.pageNumber <= 1
         ? pw.SizedBox()
         : pw.Align(
@@ -817,42 +815,36 @@ class _NcarPdfBuilder {
       ),
     );
 
-    if (d.attachments.isNotEmpty) {
-      const gap = 10.0;
-      final w = (contentW - gap) / 2;
+    // One picture on each page, scaled to fill it.
+    for (var i = 0; i < d.attachments.length; i++) {
+      final attachment = d.attachments[i];
       doc.addPage(
-        pw.MultiPage(
+        pw.Page(
           pageFormat: format,
           margin: const pw.EdgeInsets.all(_kMargin),
-          footer: footer,
-          build: (_) => [
-            pw.Center(
-              child: _t(
-                'NONCONFORMING ACTION REPORT (NCAR) — ATTACHMENTS',
-                bold: true,
-                size: 11,
+          build: (ctx) => pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Center(
+                child: _t(
+                  'NONCONFORMING ACTION REPORT (NCAR) — ATTACHMENTS',
+                  bold: true,
+                  size: 11,
+                ),
               ),
-            ),
-            pw.SizedBox(height: 4),
-            pw.Center(
-              child: _t(
-                'Evidence that the nonconformity was resolved',
-                size: 9,
+              pw.SizedBox(height: 4),
+              pw.Center(
+                child: _t('Evidence that the nonconformity was resolved', size: 9),
               ),
-            ),
-            pw.SizedBox(height: 6),
-            _labelled('Reference Number:', n.referenceNumber),
-            _labelled('Office:', n.office),
-            pw.SizedBox(height: 10),
-            pw.Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (var i = 0; i < d.attachments.length; i++)
-                  _picture(d.attachments[i], i + 1, w),
-              ],
-            ),
-          ],
+              pw.SizedBox(height: 6),
+              _labelled('Reference Number:', n.referenceNumber),
+              _labelled('Office:', n.office),
+              pw.SizedBox(height: 8),
+              pw.Expanded(child: _picture(attachment, i + 1)),
+              pw.SizedBox(height: 4),
+              footer(ctx),
+            ],
+          ),
         ),
       );
     }
