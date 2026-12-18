@@ -51,7 +51,7 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
             return true;
         }
-        
+    
         public async Task<PolicyAndProcedureDtoPageList> GetFilteredAsync(PolicyAndProcedureFilter filter, string roleId, CancellationToken cancellationToken)
         {
             PolicyAndProcedureDtoPageList Empty() =>
@@ -188,13 +188,29 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
 
                 allDtos.Add(dto);
             }
+                   
+            static bool IsDraftItem(PolicyAndProcedureDto d) => d.IsDraft;
+            static bool IsMasterItem(PolicyAndProcedureDto d) => !d.IsDraft && d.IsMasterCopy == true;
+            static bool IsForApprovalItem(PolicyAndProcedureDto d) => !d.IsDraft && d.IsMasterCopy != true;
+            static bool IsSubmittedItem(PolicyAndProcedureDto d) => !d.IsDraft;
 
             var totalCount = allDtos.Count;
-            var totalCountMasterList = allDtos.Count(d => d.IsMasterCopy == true);
-            var isDraftTotal = allDtos.Count(d => d.IsDraft);
-            var forApprovalTotal = allDtos.Count(d => !d.IsDraft && d.IsMasterCopy != true);
+            var totalCountMasterList = allDtos.Count(IsMasterItem);
+            var isDraftTotal = allDtos.Count(IsDraftItem);
+            var forApprovalTotal = allDtos.Count(IsForApprovalItem);
 
-            var pageDtos = allDtos
+            var status = filter.status?.Trim();
+
+            var filtered = status?.ToLowerInvariant() switch
+            {
+                PolicyAndProcedureListStatus.Draft => allDtos.Where(IsDraftItem).ToList(),
+                PolicyAndProcedureListStatus.ForApproval => allDtos.Where(IsForApprovalItem).ToList(),
+                PolicyAndProcedureListStatus.Master => allDtos.Where(IsMasterItem).ToList(),
+                PolicyAndProcedureListStatus.Submitted => allDtos.Where(IsSubmittedItem).ToList(),
+                _ => allDtos
+            };
+
+            var pageDtos = filtered
                 .Skip((filter.page - 1) * filter.pageSize)
                 .Take(filter.pageSize)
                 .ToList();
@@ -203,6 +219,8 @@ namespace IMIS.Persistence.PolicyAndProcedureModule
                 pageDtos, filter.page, filter.pageSize,
                 totalCount, totalCountMasterList, isDraftTotal, forApprovalTotal);
         }
+
+
         private async Task<User?> GetCurrentUserAsync()
         {
             var currentUserService = CurrentUserHelper<User>.GetCurrentUserService();

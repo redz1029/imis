@@ -8,6 +8,7 @@
         public DateTime? fromDate { get; set; }  
         public DateTime? toDate { get; set; }
         public string? search { get; set; }
-        public bool? isMasterCopy { get; set; }  
+        public bool? isMasterCopy { get; set; }
+        public string? status { get; set; }
     }
 }
